@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Lounge Control — Design Spec</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..900&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #080B0F; --surface: #0D1218; --s1: #131C27; --s2: #192330;
+      --primary: #4A94D0; --on: #DFE8F2; --onv: #8B9BAD;
+      --outline: #2B3A4B; --outv: #1B2B3B;
+      --success: #4CAE84; --warn: #E8A54A; --error: #E06060;
+      --font: 'Roboto Flex', Roboto, sans-serif;
+      --gold: #C4974A; --exec: #2E72AD;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #05070A; font-family: var(--font); color: var(--on); -webkit-font-smoothing: antialiased; }
+    .material-symbols-rounded { font-family: 'Material Symbols Rounded'; font-weight: normal; font-style: normal; font-variation-settings: 'FILL' 1; line-height: 1; display: inline-block; }
+
+    /* ── Page shell ─────────────────────────── */
+    .page {
+      width: 210mm; min-height: 297mm; margin: 0 auto 8mm;
+      background: var(--bg); padding: 14mm 14mm 12mm;
+      position: relative; overflow: hidden;
+      page-break-after: always;
+    }
+    @media print {
+      body { background: #000; }
+      .page { margin: 0; page-break-after: always; }
+    }
+    @page { size: A4; margin: 0; }
+
+    /* ── Typography ─────────────────────────── */
+    .page-label { font-size: 9px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--onv); margin-bottom: 6mm; }
+    h1 { font-size: 32px; font-weight: 800; color: var(--on); line-height: 1.15; }
+    h2 { font-size: 18px; font-weight: 700; color: var(--on); margin-bottom: 4mm; }
+    h3 { font-size: 13px; font-weight: 700; color: var(--on); margin-bottom: 3mm; letter-spacing: 0.3px; }
+    p  { font-size: 11px; color: var(--onv); line-height: 1.6; }
+    .overline { font-size: 8px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--onv); }
+
+    /* ── Shared components ──────────────────── */
+    .card  { background: var(--surface); border-radius: 10px; border: 1px solid var(--outv); padding: 5mm; }
+    .divider { border: none; border-top: 1px solid var(--outv); margin: 4mm 0; }
+    .row { display: flex; align-items: center; gap: 3mm; }
+    .col { display: flex; flex-direction: column; gap: 2mm; }
+    .tag  { display: inline-flex; align-items: center; gap: 2mm; padding: 1.5mm 3mm; border-radius: 20px; background: var(--s2); border: 1px solid var(--outline); font-size: 9px; color: var(--onv); font-weight: 500; white-space: nowrap; }
+    .tag .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--primary); flex-shrink: 0; }
+    .badge { background: rgba(74,148,208,0.15); border-radius: 20px; padding: 1.5mm 4mm; font-size: 10px; font-weight: 700; color: var(--primary); letter-spacing: 1px; }
+
+    /* ── Cover page ─────────────────────────── */
+    .cover-glow { position: absolute; top: -60mm; right: -40mm; width: 160mm; height: 160mm; border-radius: 50%; background: radial-gradient(circle, rgba(74,148,208,0.15) 0%, transparent 70%); pointer-events: none; }
+    .cover-logo svg { display: block; }
+    .cover-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; margin-top: 6mm; }
+    .cover-stat { background: var(--s1); border-radius: 8px; padding: 4mm; border: 1px solid var(--outv); }
+    .cover-stat .val { font-size: 22px; font-weight: 800; color: var(--on); line-height: 1; margin: 2mm 0 1mm; }
+    .cover-stat .lbl { font-size: 9px; color: var(--onv); letter-spacing: 0.5px; }
+
+    /* ── Colour palette ─────────────────────── */
+    .swatch { width: 100%; height: 22mm; border-radius: 8px; margin-bottom: 2mm; }
+    .swatch-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3mm; }
+    .swatch-item { display: flex; flex-direction: column; gap: 1.5mm; }
+    .swatch-name { font-size: 8.5px; font-weight: 600; color: var(--on); }
+    .swatch-hex  { font-size: 8px; color: var(--onv); font-family: monospace; }
+
+    /* ── Type scale ─────────────────────────── */
+    .type-row { display: flex; align-items: baseline; gap: 4mm; padding: 2.5mm 0; border-bottom: 1px solid var(--outv); }
+    .type-label { width: 32mm; font-size: 8.5px; color: var(--onv); flex-shrink: 0; }
+    .type-spec  { width: 28mm; font-size: 8px; color: var(--outline); flex-shrink: 0; font-family: monospace; }
+    .type-sample { flex: 1; color: var(--on); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+    /* ── Screen thumbnails ──────────────────── */
+    .screens-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; margin-top: 4mm; }
+    .screen-thumb { display: flex; flex-direction: column; gap: 2mm; }
+    .screen-frame { border-radius: 10px; overflow: hidden; border: 1px solid var(--outv); background: var(--s1); }
+    .screen-label { font-size: 9px; font-weight: 600; color: var(--onv); text-align: center; }
+    .screen-header { background: var(--surface); padding: 3mm 4mm; border-bottom: 1px solid var(--outv); display: flex; align-items: center; gap: 2mm; }
+    .screen-content { padding: 3mm 4mm; }
+
+    /* ── Component showcase ─────────────────── */
+    .comp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+    .comp-box { background: var(--s1); border-radius: 8px; border: 1px solid var(--outv); padding: 4mm; }
+
+    /* ── Credit card visual ─────────────────── */
+    .cc-card { border-radius: 10px; padding: 4mm 5mm; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; aspect-ratio: 1.586; }
+    .cc-glow { position: absolute; top: -8mm; right: -4mm; width: 28mm; height: 28mm; border-radius: 50%; pointer-events: none; }
+    .cc-chip { width: 8mm; height: 6mm; border-radius: 2px; margin-bottom: 2mm; }
+
+    /* ── Lounge card ────────────────────────── */
+    .lc-card { display: flex; border-radius: 8px; overflow: hidden; border: 1px solid var(--outv); background: var(--s1); }
+    .lc-airport { width: 18mm; flex-shrink: 0; border-right: 1px dashed var(--outline); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3mm 1mm; gap: 1mm; background: linear-gradient(160deg, rgba(74,148,208,0.12), rgba(74,148,208,0.03)); }
+    .lc-detail { flex: 1; padding: 3mm; }
+
+    /* ── Bottom nav ─────────────────────────── */
+    .bnav { display: flex; background: var(--surface); border-top: 1px solid var(--outv); border-radius: 0 0 8px 8px; }
+    .bnav-item { flex: 1; padding: 2mm 1mm; display: flex; flex-direction: column; align-items: center; gap: 1mm; position: relative; }
+    .bnav-pill { position: absolute; top: 2mm; width: 14mm; height: 7mm; border-radius: 4mm; background: rgba(74,148,208,0.15); }
+    .bnav-icon { font-size: 14px; }
+    .bnav-lbl  { font-size: 7px; }
+
+    /* ── Access dots ────────────────────────── */
+    .adot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+    /* ── Boarding pass trip card ─────────────── */
+    .trip-card { background: linear-gradient(135deg, #091C36 0%, #0F2D52 55%, #091F40 100%); border-radius: 10px; padding: 5mm; position: relative; overflow: hidden; }
+    .trip-glow { position: absolute; top: -8mm; right: -6mm; width: 32mm; height: 32mm; border-radius: 50%; background: radial-gradient(circle, rgba(74,148,208,0.2), transparent 70%); }
+
+    /* ── Logo showcase ──────────────────────── */
+    .logo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; margin-top: 3mm; }
+    .logo-cell { background: var(--s1); border-radius: 8px; border: 1px solid var(--outv); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2mm; padding: 4mm; }
+    .logo-cell.inverted { background: var(--primary); }
+    .logo-cell.light-bg { background: #EFF4FA; }
+    .logo-cell.dark-bg  { background: #080B0F; border: 1px solid #2B3A4B; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     PAGE 1 — COVER
+══════════════════════════════════════ -->
+<div class="page">
+  <div class="cover-glow"></div>
+  <div style="position:relative;">
+    <div class="page-label">Design Specification · v1.0 · Junho 2026</div>
+
+    <!-- Logo + name -->
+    <div class="row" style="gap:5mm; margin-bottom:5mm;">
+      <svg width="52" height="52" viewBox="0 0 28 28" fill="none">
+        <path d="M6 25 L6 14 Q6 5 14 5 Q22 5 22 14 L22 25" stroke="#4A94D0" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        <line x1="3" y1="25" x2="25" y2="25" stroke="#4A94D0" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="14" cy="2.5" r="2.5" fill="#4A94D0"/>
+      </svg>
+      <div>
+        <h1>Lounge Control</h1>
+        <p style="font-size:13px; color:var(--onv); margin-top:2mm;">Gestão inteligente de acessos a Salas VIP</p>
+      </div>
+    </div>
+
+    <hr class="divider"/>
+
+    <!-- Positioning statement -->
+    <div style="margin:5mm 0;">
+      <p style="font-size:12px; color:var(--on); line-height:1.8; max-width:130mm;">
+        Aplicativo Android pessoal para centralizar o controle de benefícios de acesso a salas VIP de aeroportos, organizando cartões de crédito, programas de fidelidade, cotas disponíveis e histórico de utilizações em um único lugar.
+      </p>
+    </div>
+
+    <hr class="divider"/>
+
+    <!-- Key numbers -->
+    <div class="cover-grid" style="margin-top:4mm;">
+      <div class="cover-stat">
+        <span class="material-symbols-rounded" style="font-size:18px;color:var(--primary);">flight_class</span>
+        <div class="val">6</div>
+        <div class="lbl">Telas principais</div>
+      </div>
+      <div class="cover-stat">
+        <span class="material-symbols-rounded" style="font-size:18px;color:var(--success);">credit_card</span>
+        <div class="val">3+</div>
+        <div class="lbl">Programas suportados</div>
+      </div>
+      <div class="cover-stat">
+        <span class="material-symbols-rounded" style="font-size:18px;color:var(--warn);">star</span>
+        <div class="val">MD3</div>
+        <div class="lbl">Material Design 3</div>
+      </div>
+    </div>
+
+    <div style="margin-top:5mm; display:grid; grid-template-columns:1fr 1fr; gap:3mm;">
+      <div>
+        <div class="overline" style="margin-bottom:2mm;">Plataforma</div>
+        <p>Android · Kotlin · Jetpack Compose</p>
+      </div>
+      <div>
+        <div class="overline" style="margin-bottom:2mm;">Tema</div>
+        <p>Dark Mode (padrão) · Light Mode opcional</p>
+      </div>
+      <div>
+        <div class="overline" style="margin-bottom:2mm;">Tipografia</div>
+        <p>Roboto Flex (variável, 100–900)</p>
+      </div>
+      <div>
+        <div class="overline" style="margin-bottom:2mm;">Ícones</div>
+        <p>Material Symbols Rounded</p>
+      </div>
+    </div>
+
+    <hr class="divider" style="margin-top:6mm;"/>
+
+    <!-- Accent variants -->
+    <div class="overline" style="margin-bottom:3mm;">Variantes de cor de destaque</div>
+    <div style="display:flex; gap:3mm;">
+      <div style="display:flex; align-items:center; gap:2mm; background:var(--s1); border-radius:20px; padding:2mm 4mm; border:1px solid var(--outv);">
+        <div style="width:12px;height:12px;border-radius:50%;background:#4A94D0;"></div>
+        <span style="font-size:10px;color:var(--on);font-weight:600;">Azul Petróleo</span>
+        <span style="font-size:8px;color:var(--onv);font-family:monospace;">#4A94D0</span>
+        <span style="font-size:8px;color:var(--primary);font-weight:600;">DEFAULT</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:2mm; background:var(--s1); border-radius:20px; padding:2mm 4mm; border:1px solid var(--outv);">
+        <div style="width:12px;height:12px;border-radius:50%;background:#2E72AD;"></div>
+        <span style="font-size:10px;color:var(--on);font-weight:600;">Azul Executivo</span>
+        <span style="font-size:8px;color:var(--onv);font-family:monospace;">#2E72AD</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:2mm; background:var(--s1); border-radius:20px; padding:2mm 4mm; border:1px solid var(--outv);">
+        <div style="width:12px;height:12px;border-radius:50%;background:#C4974A;"></div>
+        <span style="font-size:10px;color:var(--on);font-weight:600;">Dourado</span>
+        <span style="font-size:8px;color:var(--onv);font-family:monospace;">#C4974A</span>
+      </div>
+    </div>
+
+    <!-- Logotype large display -->
+    <div style="position:absolute; bottom:0; right:0; opacity:0.04;">
+      <svg width="180" height="180" viewBox="0 0 28 28" fill="none">
+        <path d="M6 25 L6 14 Q6 5 14 5 Q22 5 22 14 L22 25" stroke="#4A94D0" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        <line x1="3" y1="25" x2="25" y2="25" stroke="#4A94D0" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="14" cy="2.5" r="2.5" fill="#4A94D0"/>
+      </svg>
+    </div>
+
+    <div style="margin-top:8mm; font-size:9px; color:var(--outv);">by Dantweet · Confidencial</div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     PAGE 2 — IDENTITY + COLOURS
+══════════════════════════════════════ -->
+<div class="page">
+  <div class="page-label">Identidade Visual · Cores</div>
+
+  <!-- Logo showcase -->
+  <h2 style="margin-bottom:3mm;">Símbolo da Marca</h2>
+  <p style="margin-bottom:4mm;">Arco de entrada + ponto VIP. Representa a porta de acesso a um lounge exclusivo. Sem texto, escalável de 16px a qualquer tamanho.</p>
+  <div class="logo-grid">
+    <div class="logo-cell dark-bg">
+      <svg width="40" height="40" viewBox="0 0 28 28" fill="none">
+        <path d="M6 25 L6 14 Q6 5 14 5 Q22 5 22 14 L22 25" stroke="#4A94D0" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        <line x1="3" y1="25" x2="25" y2="25" stroke="#4A94D0" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="14" cy="2.5" r="2.5" fill="#4A94D0"/>
+      </svg>
+      <span style="font-size:8px;color:var(--onv);">Dark (padrão)</span>
+    </div>
+    <div class="logo-cell light-bg">
+      <svg width="40" height="40" viewBox="0 0 28 28" fill="none">
+        <path d="M6 25 L6 14 Q6 5 14 5 Q22 5 22 14 L22 25" stroke="#4A94D0" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        <line x1="3" y1="25" x2="25" y2="25" stroke="#4A94D0" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="14" cy="2.5" r="2.5" fill="#4A94D0"/>
+      </svg>
+      <span style="font-size:8px;color:#4A5870;">Light</span>
+    </div>
+    <div class="logo-cell inverted">
+      <svg width="40" height="40" viewBox="0 0 28 28" fill="none">
+        <path d="M6 25 L6 14 Q6 5 14 5 Q22 5 22 14 L22 25" stroke="white" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        <line x1="3" y1="25" x2="25" y2="25" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="14" cy="2.5" r="2.5" fill="white"/>
+      </svg>
+      <span style="font-size:8px;color:rgba(255,255,255,0.8);">Invertido</span>
+    </div>
+    <div class="logo-cell dark-bg" style="background: linear-gradient(135deg,#091C36,#0F2D52);">
+      <svg width="40" height="40" viewBox="0 0 28 28" fill="none">
+        <path d="M6 25 L6 14 Q6 5 14 5 Q22 5 22 14 L22 25" stroke="#4A94D0" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        <line x1="3" y1="25" x2="25" y2="25" stroke="#4A94D0" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="14" cy="2.5" r="2.5" fill="#4A94D0"/>
+      </svg>
+      <span style="font-size:8px;color:rgba(255,255,255,0.5);">Sobre gradiente</span>
+    </div>
+  </div>
+
+  <hr class="divider" style="margin-top:5mm;"/>
+  <h2 style="margin-bottom:4mm;">Paleta de Cores — Dark Mode</h2>
+
+  <div class="swatch-grid">
+    <div class="swatch-item">
+      <div class="swatch" style="background:#080B0F; border:1px solid #1B2B3B;"></div>
+      <div class="swatch-name">Background</div>
+      <div class="swatch-hex">#080B0F</div>
+    </div>
+    <div class="swatch-item">
+      <div class="swatch" style="background:#0D1218;"></div>
+      <div class="swatch-name">Surface</div>
+      <div class="swatch-hex">#0D1218</div>
+    </div>
+    <div class="swatch-item">
+      <div class="swatch" style="background:#131C27;"></div>
+      <div class="swatch-name">Surface +1</div>
+      <div class="swatch-hex">#131C27</div>
+    </div>
+    <div class="swatch-item">
+      <div class="swatch" style="background:#192330;"></div>
+      <div class="swatch-name">Surface +2</div>
+      <div class="swatch-hex">#192330</div>
+    </div>
+    <div class="swatch-item">
+      <div class="swatch" style="background:#1F2B3A;"></div>
+      <div class="swatch-name">Surface +3</div>
+      <div class="swatch-hex">#1F2B3A</div>
+    </div>
+    <div class="swatch-item">
+      <div class="swatch" style="background:#4A94D0;"></div>
+      <div class="swatch-name">Primary</div>
+      <div class="swatch-hex">#4A94D0</div>
+    </div>
+    <div class="swatch-item">
+      <div class="swatch" style="background:#2E72AD;"></div>
+      <div class="swatch-name">Exec. Blue</div>
+      <div class="swatch-hex">#2E72AD</div>
+    </div>
+    <div class="swatch-item">
+      <div class="swatch" style="background:#C4974A;"></div>
+      <div class="swatch-name">Gold</div>
+      <div class="swatch-hex">#C4974A</div>
+    </div>
+    <div class="swatch-item">
+      <div class="swatch" style="background:#4CAE84;"></div>
+      <div class="swatch-name">Success</div>
+      <div class="swatch-hex">#4CAE84</div>
+    </div>
+    <div class="swatch-item">
+      <div class="swatch" style="background:#E06060;"></div>
+      <div class="swatch-name">Error</div>
+      <div class="swatch-hex">#E06060</div>
+    </div>
+  </div>
+
+  <hr class="divider" style="margin-top:5mm;"/>
+  <h2 style="margin-bottom:3mm;">Escala Tipográfica</h2>
+
+  <div class="type-row">
+    <span class="type-label">Display Large</span>
+    <span class="type-spec">36sp · 800 · LS 2</span>
+    <span class="type-sample" style="font-size:22px;font-weight:800;letter-spacing:2px;">GRU</span>
+  </div>
+  <div class="type-row">
+    <span class="type-label">Title Large</span>
+    <span class="type-spec">20sp · 700</span>
+    <span class="type-sample" style="font-size:14px;font-weight:700;">GRU Premium Lounge</span>
+  </div>
+  <div class="type-row">
+    <span class="type-label">Title Medium</span>
+    <span class="type-spec">18sp · 700</span>
+    <span class="type-sample" style="font-size:13px;font-weight:700;">Lounge Control</span>
+  </div>
+  <div class="type-row">
+    <span class="type-label">Body Medium</span>
+    <span class="type-spec">13sp · 400</span>
+    <span class="type-sample" style="font-size:11px;">São Paulo, BR · 24 horas</span>
+  </div>
+  <div class="type-row">
+    <span class="type-label">Label / Chip</span>
+    <span class="type-spec">11sp · 500 · LS 0.5</span>
+    <span class="type-sample" style="font-size:9px;font-weight:500;letter-spacing:0.5px;">Priority Pass · LoungeKey</span>
+  </div>
+  <div class="type-row">
+    <span class="type-label">Overline</span>
+    <span class="type-spec">10sp · 600 · CAPS · LS 1.2</span>
+    <span class="type-sample" style="font-size:8px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;">PRÓXIMA VIAGEM</span>
+  </div>
+  <div class="type-row">
+    <span class="type-label">Card Number</span>
+    <span class="type-spec">13sp · mono · LS 3</span>
+    <span class="type-sample" style="font-size:11px;font-family:monospace;letter-spacing:3px;">•••• •••• •••• 4821</span>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     PAGE 3 — SCREENS OVERVIEW
+══════════════════════════════════════ -->
+<div class="page">
+  <div class="page-label">Telas · Visão Geral</div>
+  <h2 style="margin-bottom:5mm;">6 telas principais + Bottom Navigation</h2>
+
+  <div class="screens-grid">
+
+    <!-- Home -->
+    <div class="screen-thumb">
+      <div class="screen-frame">
+        <div class="screen-header">
+          <svg width="14" height="14" viewBox="0 0 28 28" fill="none"><path d="M6 25 L6 14 Q6 5 14 5 Q22 5 22 14 L22 25" stroke="#4A94D0" stroke-width="2.5" stroke-linecap="round" fill="none"/><line x1="3" y1="25" x2="25" y2="25" stroke="#4A94D0" stroke-width="2" stroke-linecap="round"/><circle cx="14" cy="2.5" r="2.5" fill="#4A94D0"/></svg>
+          <span style="font-size:10px;font-weight:700;color:var(--on);">Lounge Control</span>
+          <div style="flex:1;"></div>
+          <div style="width:18px;height:18px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#fff;">C</div>
+        </div>
+        <div class="screen-content">
+          <div class="overline" style="margin-bottom:2mm;">Próxima Viagem</div>
+          <!-- Mini trip card -->
+          <div class="trip-card" style="margin-bottom:3mm;">
+            <div class="trip-glow"></div>
+            <div style="display:flex;align-items:center;gap:2mm;position:relative;">
+              <div style="font-size:16px;font-weight:800;color:#fff;letter-spacing:2px;">GRU</div>
+              <div style="flex:1;height:1px;background:rgba(74,148,208,0.4);"></div>
+              <span class="material-symbols-rounded" style="font-size:11px;color:rgba(74,148,208,0.8);">flight</span>
+              <div style="flex:1;height:1px;background:rgba(74,148,208,0.4);"></div>
+              <div style="font-size:16px;font-weight:800;color:#fff;letter-spacing:2px;">MIA</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:2mm;position:relative;">
+              <span style="font-size:7px;color:rgba(255,255,255,0.45);">São Paulo</span>
+              <span style="font-size:7px;color:rgba(255,255,255,0.45);">Miami</span>
+            </div>
+            <div style="border-top:1px dashed rgba(74,148,208,0.2);margin:2mm -5mm;"></div>
+            <div style="display:flex;gap:3mm;position:relative;">
+              <span style="font-size:7px;color:rgba(255,255,255,0.6);">LA 8083 · 10 Jun · 23:45</span>
+            </div>
+          </div>
+          <!-- Stats -->
+          <div style="display:flex;gap:2mm;margin-bottom:3mm;">
+            <div style="flex:1;background:var(--s1);border-radius:5px;border:1px solid var(--outv);padding:2mm;">
+              <span class="material-symbols-rounded" style="font-size:10px;color:var(--primary);">credit_card</span>
+              <div style="font-size:12px;font-weight:800;color:var(--on);">3</div>
+              <div style="font-size:7px;color:var(--onv);">Cartões</div>
+            </div>
+            <div style="flex:1;background:var(--s1);border-radius:5px;border:1px solid var(--outv);padding:2mm;">
+              <span class="material-symbols-rounded" style="font-size:10px;color:var(--primary);">confirmation_number</span>
+              <div style="font-size:12px;font-weight:800;color:var(--on);">7</div>
+              <div style="font-size:7px;color:var(--onv);">Acessos</div>
+            </div>
+            <div style="flex:1;background:var(--s1);border-radius:5px;border:1px solid var(--outv);padding:2mm;">
+              <span class="material-symbols-rounded" style="font-size:10px;color:var(--primary);">star</span>
+              <div style="font-size:12px;font-weight:800;color:var(--on);">2</div>
+              <div style="font-size:7px;color:var(--onv);">Favoritas</div>
+            </div>
+          </div>
+          <div style="font-size:9px;font-weight:700;color:var(--on);margin-bottom:2mm;">Salas Favoritas</div>
+          <!-- Lounge card mini -->
+          <div class="lc-card" style="margin-bottom:2mm;">
+            <div class="lc-airport"><span style="font-size:9px;font-weight:800;color:var(--primary);">GRU</span><span style="font-size:6px;color:var(--onv);">T3</span></div>
+            <div class="lc-detail"><div style="font-size:8px;font-weight:600;color:var(--on);">GRU Premium Lounge</div><div style="font-size:6px;color:var(--onv);">São Paulo, BR · 24h</div></div>
+          </div>
+        </div>
+        <div class="bnav">
+          <div class="bnav-item"><div class="bnav-pill"></div><span class="material-symbols-rounded bnav-icon" style="color:var(--primary);position:relative;z-index:1;">home</span><span class="bnav-lbl" style="color:var(--primary);font-weight:600;">Início</span></div>
+          <div class="bnav-item"><span class="material-symbols-rounded bnav-icon" style="color:var(--onv);font-variation-settings:'FILL' 0;">flight_class</span><span class="bnav-lbl" style="color:var(--onv);">Salas</span></div>
+          <div class="bnav-item"><span class="material-symbols-rounded bnav-icon" style="color:var(--onv);font-variation-settings:'FILL' 0;">credit_card</span><span class="bnav-lbl" style="color:var(--onv);">Cartões</span></div>
+          <div class="bnav-item"><span class="material-symbols-rounded bnav-icon" style="color:var(--onv);font-variation-settings:'FILL' 0;">history</span><span class="bnav-lbl" style="color:var(--onv);">Hist.</span></div>
+          <div class="bnav-item"><span class="material-symbols-rounded bnav-icon" style="color:var(--onv);font-variation-settings:'FILL' 0;">settings</span><span class="bnav-lbl" style="color:var(--onv);">Config.</span></div>
+        </div>
+      </div>
+      <div class="screen-label">01 · Home</div>
+    </div>
+
+    <!-- Lounges -->
+    <div class="screen-thumb">
+      <div class="screen-frame">
+        <div class="screen-header">
+          <span style="font-size:10px;font-weight:700;color:var(--on);">Salas VIP</span>
+          <div style="flex:1;"></div>
+          <span class="material-symbols-rounded" style="font-size:14px;color:var(--onv);">tune</span>
+        </div>
+        <div class="screen-content">
+          <div style="background:var(--s2);border-radius:14px;padding:2mm 3mm;display:flex;align-items:center;gap:2mm;border:1px solid var(--outline);margin-bottom:2mm;">
+            <span class="material-symbols-rounded" style="font-size:11px;color:var(--onv);">search</span>
+            <span style="font-size:8px;color:var(--onv);">Buscar salas...</span>
+          </div>
+          <div style="display:flex;gap:1.5mm;margin-bottom:3mm;overflow:hidden;">
+            <div style="background:var(--primary);border-radius:20px;padding:1.5mm 3mm;font-size:8px;color:#fff;font-weight:600;white-space:nowrap;">Todos</div>
+            <div style="background:var(--s2);border-radius:20px;padding:1.5mm 3mm;font-size:8px;color:var(--onv);border:1px solid var(--outline);white-space:nowrap;">Favoritos</div>
+            <div style="background:var(--s2);border-radius:20px;padding:1.5mm 3mm;font-size:8px;color:var(--onv);border:1px solid var(--outline);white-space:nowrap;">GRU</div>
+            <div style="background:var(--s2);border-radius:20px;padding:1.5mm 3mm;font-size:8px;color:var(--onv);border:1px solid var(--outline);white-space:nowrap;">MIA</div>
+          </div>
+          <div class="lc-card" style="margin-bottom:2mm;">
+            <div class="lc-airport"><span style="font-size:9px;font-weight:800;color:var(--primary);">GRU</span><span style="font-size:6px;color:var(--onv);">T3</span><span class="material-symbols-rounded" style="font-size:8px;color:var(--warn);">star</span></div>
+            <div class="lc-detail"><div style="display:flex;justify-content:space-between;"><span style="font-size:8px;font-weight:600;color:var(--on);">GRU Premium Lounge</span><span class="material-symbols-rounded" style="font-size:10px;color:var(--success);">check_circle</span></div><div style="font-size:6px;color:var(--onv);">São Paulo, BR · 24h</div><div style="display:flex;gap:1.5mm;margin-top:2mm;"><div class="tag" style="padding:1mm 2mm;font-size:7px;"><div class="dot"></div>PP</div><div class="tag" style="padding:1mm 2mm;font-size:7px;"><div class="dot"></div>VAC</div></div></div>
+          </div>
+          <div class="lc-card" style="margin-bottom:2mm;">
+            <div class="lc-airport"><span style="font-size:9px;font-weight:800;color:var(--primary);">MIA</span><span style="font-size:6px;color:var(--onv);">TD</span><span class="material-symbols-rounded" style="font-size:8px;color:var(--warn);">star</span></div>
+            <div class="lc-detail"><div style="display:flex;justify-content:space-between;"><span style="font-size:8px;font-weight:600;color:var(--on);">Admirals Club</span><span class="material-symbols-rounded" style="font-size:10px;color:var(--success);">check_circle</span></div><div style="font-size:6px;color:var(--onv);">Miami, EUA · 05–23h</div><div style="display:flex;gap:1.5mm;margin-top:2mm;"><div class="tag" style="padding:1mm 2mm;font-size:7px;"><div class="dot"></div>PP</div></div></div>
+          </div>
+          <div class="lc-card">
+            <div class="lc-airport"><span style="font-size:9px;font-weight:800;color:var(--primary);">MIA</span><span style="font-size:6px;color:var(--onv);">TD</span></div>
+            <div class="lc-detail"><div style="display:flex;justify-content:space-between;"><span style="font-size:8px;font-weight:600;color:var(--on);">Centurion Lounge</span><span class="material-symbols-rounded" style="font-size:10px;color:var(--success);">check_circle</span></div><div style="font-size:6px;color:var(--onv);">Miami, EUA · 06–22h</div><div style="display:flex;gap:1.5mm;margin-top:2mm;"><div class="tag" style="padding:1mm 2mm;font-size:7px;"><div class="dot"></div>CX</div></div></div>
+          </div>
+        </div>
+        <div class="bnav">
+          <div class="bnav-item"><span class="material-symbols-rounded bnav-icon" style="color:var(--onv);font-variation-settings:'FILL' 0;">home</span><span class="bnav-lbl" style="color:var(--onv);">Início</span></div>
+          <div class="bnav-item"><div class="bnav-pill"></div><span class="material-symbols-rounded bnav-icon" style="color:var(--primary);position:relative;z-index:1;">flight_class</span><span class="bnav-lbl" style="color:var(--primary);font-weight:600;">Salas</span></div>
+          <div class="bnav-item"><span class="material-symbols-rounded bnav-icon" style="color:var(--onv);font-variation-settings:'FILL' 0;">credit_card</span><span class="bnav-lbl" style="color:var(--onv);">Cartões</span></div>
+          <div class="bnav-item"><span class="material-symbols-rounded bnav-icon" style="color:var(--onv);font-variation-settings:'FILL' 0;">history</span><span class="bnav-lbl" style="color:var(--onv);">Hist.</span></div>
+          <div class="bnav-item"><span class="material-symbols-rounded bnav-icon" style="color:var(--onv);font-variation-settings:'FILL' 0;">settings</span><span class="bnav-lbl" style="color:var(--onv);">Config.</span></div>
+        </div>
+      </div>
+      <div class="screen-label">02 · Salas VIP</div>
+    </div>
+
+    <!-- Lounge Detail -->
+    <div class="screen-thumb">
+      <div class="screen-frame">
+        <div class="screen-header">
+          <span class="material-symbols-rounded" style="font-size:14px;color:var(--on);">arrow_back</span>
+          <div style="flex:1;"></div>
+          <div class="badge" style="font-size:9px;padding:1mm 3mm;">GRU</div>
+          <span class="material-symbols-rounded" style="font-size:13px;color:var(--onv);margin-left:2mm;">bookmark_border</span>
+        </div>
+        <div class="screen-content">
+          <div style="height:18mm;border-radius:7px;background:var(--s2);border:1px solid var(--outv);display:flex;align-items:center;justify-content:center;margin-bottom:3mm;">
+            <span class="material-symbols-rounded" style="font-size:18px;color:var(--outline);">photo_camera</span>
+          </div>
+          <div style="font-size:13px;font-weight:700;color:var(--on);margin-bottom:1mm;">GRU Premium Lounge</div>
+          <div style="display:flex;align-items:center;gap:2mm;margin-bottom:3mm;">
+            <span class="material-symbols-rounded" style="font-size:9px;color:var(--warn);">star</span><span class="material-symbols-rounded" style="font-size:9px;color:var(--warn);">star</span><span class="material-symbols-rounded" style="font-size:9px;color:var(--warn);">star</span><span class="material-symbols-rounded" style="font-size:9px;color:var(--warn);">star</span><span class="material-symbols-rounded" style="font-size:9px;color:var(--outline);">star</span>
+            <span style="font-size:8px;color:var(--onv);">4.5</span>
+          </div>
+          <div style="display:flex;gap:2mm;margin-bottom:3mm;flex-wrap:wrap;">
+            <div class="tag" style="font-size:7px;"><div class="dot"></div>PP</div>
+            <div class="tag" style="font-size:7px;"><div class="dot"></div>VAC</div>
+          </div>
+          <div class="overline" style="margin-bottom:2mm;">Comodidades</div>
+          <div style="display:flex;gap:2mm;flex-wrap:wrap;margin-bottom:3mm;">
+            <div style="background:var(--s2);border-radius:6px;padding:2mm;text-align:center;min-width:14mm;"><span class="material-symbols-rounded" style="font-size:11px;color:var(--primary);">wifi</span><div style="font-size:6px;color:var(--onv);">Wi-Fi</div></div>
+            <div style="background:var(--s2);border-radius:6px;padding:2mm;text-align:center;min-width:14mm;"><span class="material-symbols-rounded" style="font-size:11px;color:var(--primary);">restaurant</span><div style="font-size:6px;color:var(--onv);">Refeições</div></div>
+            <div style="background:var(--s2);border-radius:6px;padding:2mm;text-align:center;min-width:14mm;"><span class="material-symbols-rounded" style="font-size:11px;color:var(--primary);">local_bar</span><div style="font-size:6px;color:var(--onv);">Bar</div></div>
+            <div style="background:var(--s2);border-radius:6px;padding:2mm;text-align:center;min-width:14mm;"><span class="material-symbols-rounded" style="font-size:11px;color:var(--primary);">shower</span><div style="font-size:6px;color:var(--onv);">Ducha</div></div>
+          </div>
+          <div style="background:var(--primary);border-radius:20px;padding:2.5mm;text-align:center;display:flex;align-items:center;justify-content:center;gap:2mm;">
+            <span class="material-symbols-rounded" style="font-size:12px;color:#fff;">check_circle</span>
+            <span style="font-size:9px;font-weight:600;color:#fff;">Verificar Acesso</span>
+          </div>
+        </div>
+      </div>
+      <div class="screen-label">03 · Detalhe da Sala</div>
+    </div>
+
+    <!-- Cards -->
+    <div class="screen-thumb">
+      <div class="screen-frame">
+        <div class="screen-header">
+          <span style="font-size:10px;font-weight:700;color:var(--on);">Meus Cartões</span>
+          <div style="flex:1;"></div>
+          <div style="width:18px;height:18px;border-radius:9px;border:1px solid var(--outline);display:flex;align-items:center;justify-content:center;"><span class="material-symbols-rounded" style="font-size:11px;color:var(--primary);">add</span></div>
+        </div>
+        <div class="screen-content">
+          <div class="cc-card" style="background:linear-gradient(135deg,#12213A,#1D3460);margin-bottom:2mm;">
+            <div class="cc-glow" style="background:radial-gradient(circle,rgba(201,169,110,0.3),transparent 70%);"></div>
+            <div style="display:flex;justify-content:space-between;position:relative;"><span style="font-size:8px;font-weight:600;color:rgba(255,255,255,0.65);">Itaú</span><span style="font-size:7px;font-weight:700;color:#C9A96E;letter-spacing:1px;">VISA</span></div>
+            <div style="position:relative;"><div class="cc-chip" style="background:linear-gradient(135deg,rgba(201,169,110,0.7),rgba(201,169,110,0.4));border:1px solid rgba(201,169,110,0.5);"></div><span style="font-size:8px;letter-spacing:2px;color:rgba(255,255,255,0.88);font-family:monospace;">•••• 4821</span></div>
+            <div style="position:relative;"><div style="font-size:6px;color:rgba(255,255,255,0.35);letter-spacing:1px;text-transform:uppercase;">Cartão</div><div style="font-size:8px;font-weight:600;color:rgba(255,255,255,0.9);">Personnalité VI</div></div>
+          </div>
+          <div style="display:flex;gap:2mm;margin-bottom:1.5mm;">
+            <div class="tag" style="font-size:7px;"><div class="dot"></div>PP</div>
+            <div class="tag" style="font-size:7px;"><div class="dot"></div>VAC</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:1.5mm;margin-bottom:3mm;">
+            <div class="adot" style="background:var(--primary);"></div>
+            <div class="adot" style="background:var(--primary);"></div>
+            <div class="adot" style="background:var(--primary);"></div>
+            <div class="adot" style="background:var(--outline);"></div>
+            <span style="font-size:7px;color:var(--onv);margin-left:1mm;">3 de 4 acessos</span>
+          </div>
+          <div class="cc-card" style="background:linear-gradient(135deg,#161616,#2E2E2E);">
+            <div class="cc-glow" style="background:radial-gradient(circle,rgba(178,178,178,0.2),transparent 70%);"></div>
+            <div style="display:flex;justify-content:space-between;position:relative;"><span style="font-size:8px;font-weight:600;color:rgba(255,255,255,0.65);">Bradesco</span><span style="font-size:7px;font-weight:700;color:#B2B2B2;letter-spacing:1px;">MC</span></div>
+            <div style="position:relative;"><div class="cc-chip" style="background:linear-gradient(135deg,rgba(178,178,178,0.5),rgba(178,178,178,0.3));border:1px solid rgba(178,178,178,0.4);"></div><span style="font-size:8px;letter-spacing:2px;color:rgba(255,255,255,0.88);font-family:monospace;">•••• 7703</span></div>
+            <div style="position:relative;"><div style="font-size:6px;color:rgba(255,255,255,0.35);letter-spacing:1px;text-transform:uppercase;">Cartão</div><div style="font-size:8px;font-weight:600;color:rgba(255,255,255,0.9);">Mastercard Black</div></div>
+          </div>
+        </div>
+        <div class="bnav">
+          <div class="bnav-item"><span class="material-symbols-rounded bnav-icon" style="color:var(--onv);font-variation-settings:'FILL' 0;">home</span><span class="bnav-lbl" style="color:var(--onv);">Início</span></div>
+          <div class="bnav-item"><span class="material-symbols-rounded bnav-icon" style="color:var(--onv);font-variation-settings:'FILL' 0;">flight_class</span><span class="bnav-lbl" style="color:var(--onv);">Salas</span></div>
+          <div class="bnav-item"><div class="bnav-pill"></div><span class="material-symbols-rounded bnav-icon" style="color:var(--primary);position:relative;z-index:1;">credit_card</span><span class="bnav-lbl" style="color:var(--primary);font-weight:600;">Cartões</span></div>
+          <div class="bnav-item"><span class="material-symbols-rounded bnav-icon" style="color:var(--onv);font-variation-settings:'FILL' 0;">history</span><span class="bnav-lbl" style="color:var(--onv);">Hist.</span></div>
+          <div class="bnav-item"><span class="material-symbols-rounded bnav-icon" style="color:var(--onv);font-variation-settings:'FILL' 0;">settings</span><span class="bnav-lbl" style="color:var(--onv);">Config.</span></div>
+        </div>
+      </div>
+      <div class="screen-label">04 · Cartões</div>
+    </div>
+
+    <!-- History -->
+    <div class="screen-thumb">
+      <div class="screen-frame">
+        <div class="screen-header"><span style="font-size:10px;font-weight:700;color:var(--on);">Histórico</span></div>
+        <div class="screen-content">
+          <div style="display:flex;gap:2mm;margin-bottom:2mm;">
+            <div style="display:flex;flex-direction:column;align-items:center;width:14px;flex-shrink:0;"><div style="width:12px;height:12px;border-radius:6px;background:rgba(74,148,208,0.15);border:1px solid var(--primary);display:flex;align-items:center;justify-content:center;"><span class="material-symbols-rounded" style="font-size:7px;color:var(--primary);">flight_class</span></div><div style="flex:1;width:1px;background:var(--outv);margin:2mm 0;"></div></div>
+            <div style="background:var(--s1);border-radius:6px;padding:2mm 3mm;flex:1;border:1px solid var(--outv);margin-bottom:2mm;"><div style="display:flex;justify-content:space-between;"><span style="font-size:8px;font-weight:600;color:var(--on);">GRU Premium Lounge</span><div class="badge" style="font-size:7px;padding:0.5mm 2mm;">GRU</div></div><div style="font-size:7px;color:var(--onv);margin-top:1mm;">15 Mai 2026 · LA 8083 · 1h 45min</div><div style="display:flex;gap:2mm;margin-top:2mm;"><div class="tag" style="font-size:6.5px;padding:1mm 2mm;">Priority Pass</div></div></div>
+          </div>
+          <div style="display:flex;gap:2mm;margin-bottom:2mm;">
+            <div style="display:flex;flex-direction:column;align-items:center;width:14px;flex-shrink:0;"><div style="width:12px;height:12px;border-radius:6px;background:rgba(74,148,208,0.15);border:1px solid var(--primary);display:flex;align-items:center;justify-content:center;"><span class="material-symbols-rounded" style="font-size:7px;color:var(--primary);">flight_class</span></div><div style="flex:1;width:1px;background:var(--outv);margin:2mm 0;"></div></div>
+            <div style="background:var(--s1);border-radius:6px;padding:2mm 3mm;flex:1;border:1px solid var(--outv);margin-bottom:2mm;"><div style="display:flex;justify-content:space-between;"><span style="font-size:8px;font-weight:600;color:var(--on);">Admirals Club</span><div class="badge" style="font-size:7px;padding:0.5mm 2mm;">MIA</div></div><div style="font-size:7px;color:var(--onv);margin-top:1mm;">28 Abr 2026 · AA 1204 · 2h 10min</div><div style="display:flex;gap:2mm;margin-top:2mm;align-items:center;"><span class="material-symbols-rounded" style="font-size:8px;color:var(--onv);">group</span><span style="font-size:6.5px;color:var(--onv);">1 acompanhante</span></div></div>
+          </div>
+          <div style="display:flex;gap:2mm;">
+            <div style="display:flex;flex-direction:column;align-items:center;width:14px;flex-shrink:0;"><div style="width:12px;height:12px;border-radius:6px;background:rgba(74,148,208,0.15);border:1px solid var(--primary);display:flex;align-items:center;justify-content:center;"><span class="material-symbols-rounded" style="font-size:7px;color:var(--primary);">flight_class</span></div></div>
+            <div style="background:var(--s1);border-radius:6px;padding:2mm 3mm;flex:1;border:1px solid var(--outv);"><div style="display:flex;justify-content:space-between;"><span style="font-size:8px;font-weight:600;color:var(--on);">No1 Lounge Heathrow</span><div class="badge" style="font-size:7px;padding:0.5mm 2mm;">LHR</div></div><div style="font-size:7px;color:var(--onv);margin-top:1mm;">12 Mar 2026 · BA 0248 · 1h 20min</div></div>
+          </div>
+        </div>
+        <div class="bnav">
+          <div class="bnav-item"><span class="material-symbols-rounded bnav-icon" style="color:var(--onv);font-variation-settings:'FILL' 0;">home</span><span class="bnav-lbl" style="color:var(--onv);">Início</span></div>
+          <div class="bnav-item"><span class="material-symbols-rounded bnav-icon" style="color:var(--onv);font-variation-settings:'FILL' 0;">flight_class</span><span class="bnav-lbl" style="color:var(--onv);">Salas</span></div>
+          <div class="bnav-item"><span class="material-symbols-rounded bnav-icon" style="color:var(--onv);font-variation-settings:'FILL' 0;">credit_card</span><span class="bnav-lbl" style="color:var(--onv);">Cartões</span></div>
+          <div class="bnav-item"><div class="bnav-pill"></div><span class="material-symbols-rounded bnav-icon" style="color:var(--primary);position:relative;z-index:1;">history</span><span class="bnav-lbl" style="color:var(--primary);font-weight:600;">Hist.</span></div>
+          <div class="bnav-item"><span class="material-symbols-rounded bnav-icon" style="color:var(--onv);font-variation-settings:'FILL' 0;">settings</span><span class="bnav-lbl" style="color:var(--onv);">Config.</span></div>
+        </div>
+      </div>
+      <div class="screen-label">05 · Histórico</div>
+    </div>
+
+    <!-- Settings -->
+    <div class="screen-thumb">
+      <div class="screen-frame">
+        <div class="screen-header"><span style="font-size:10px;font-weight:700;color:var(--on);">Configurações</span></div>
+        <div class="screen-content">
+          <div style="background:var(--surface);border-radius:8px;border:1px solid var(--outv);padding:3mm;display:flex;align-items:center;gap:2mm;margin-bottom:3mm;">
+            <div style="width:24px;height:24px;border-radius:12px;background:var(--primary);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;">C</div>
+            <div><div style="font-size:10px;font-weight:700;color:var(--on);">Carlos</div><div style="font-size:7.5px;color:var(--primary);font-weight:500;">Premium</div></div>
+          </div>
+          <div class="overline" style="margin-bottom:2mm;">Aparência</div>
+          <div style="background:var(--surface);border-radius:8px;border:1px solid var(--outv);margin-bottom:3mm;overflow:hidden;">
+            <div style="display:flex;align-items:center;gap:2mm;padding:2.5mm 3mm;border-bottom:1px solid var(--outv);">
+              <div style="width:20px;height:20px;border-radius:10px;background:var(--s2);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><span class="material-symbols-rounded" style="font-size:11px;color:var(--primary);">dark_mode</span></div>
+              <span style="font-size:9px;font-weight:500;color:var(--on);flex:1;">Modo escuro</span>
+              <div style="width:22px;height:13px;border-radius:7px;background:var(--primary);position:relative;flex-shrink:0;"><div style="position:absolute;top:2px;left:10px;width:9px;height:9px;border-radius:5px;background:#fff;"></div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:2mm;padding:2.5mm 3mm;">
+              <div style="width:20px;height:20px;border-radius:10px;background:var(--s2);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><span class="material-symbols-rounded" style="font-size:11px;color:var(--primary);">palette</span></div>
+              <span style="font-size:9px;font-weight:500;color:var(--on);flex:1;">Cor de destaque</span>
+              <span class="material-symbols-rounded" style="font-size:11px;color:var(--outline);">chevron_right</span>
+            </div>
+          </div>
+          <div class="overline" style="margin-bottom:2mm;">Sobre</div>
+          <div style="background:var(--surface);border-radius:8px;border:1px solid var(--outv);padding:2.5mm 3mm;">
+            <div style="display:flex;align-items:center;gap:2mm;"><div style="width:20px;height:20px;border-radius:10px;background:var(--s2);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><span class="material-symbols-rounded" style="font-size:11px;color:var(--primary);">info</span></div><div><div style="font-size:9px;font-weight:500;color:var(--on);">Lounge Control</div><div style="font-size:7.5px;color:var(--onv);">Versão 1.0.0</div></div></div>
+            <div style="text-align:center;margin-top:3mm;font-size:8px;color:var(--onv);">by <span style="color:var(--primary);font-weight:600;">Dantweet</span></div>
+          </div>
+        </div>
+        <div class="bnav">
+          <div class="bnav-item"><span class="material-symbols-rounded bnav-icon" style="color:var(--onv);font-variation-settings:'FILL' 0;">home</span><span class="bnav-lbl" style="color:var(--onv);">Início</span></div>
+          <div class="bnav-item"><span class="material-symbols-rounded bnav-icon" style="color:var(--onv);font-variation-settings:'FILL' 0;">flight_class</span><span class="bnav-lbl" style="color:var(--onv);">Salas</span></div>
+          <div class="bnav-item"><span class="material-symbols-rounded bnav-icon" style="color:var(--onv);font-variation-settings:'FILL' 0;">credit_card</span><span class="bnav-lbl" style="color:var(--onv);">Cartões</span></div>
+          <div class="bnav-item"><span class="material-symbols-rounded bnav-icon" style="color:var(--onv);font-variation-settings:'FILL' 0;">history</span><span class="bnav-lbl" style="color:var(--onv);">Hist.</span></div>
+          <div class="bnav-item"><div class="bnav-pill"></div><span class="material-symbols-rounded bnav-icon" style="color:var(--primary);position:relative;z-index:1;">settings</span><span class="bnav-lbl" style="color:var(--primary);font-weight:600;">Config.</span></div>
+        </div>
+      </div>
+      <div class="screen-label">06 · Configurações</div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     PAGE 4 — COMPONENTS
+══════════════════════════════════════ -->
+<div class="page" style="page-break-after: avoid;">
+  <div class="page-label">Componentes UI</div>
+  <h2 style="margin-bottom:5mm;">Biblioteca de Componentes</h2>
+
+  <div class="comp-grid">
+
+    <!-- Boarding Pass Card -->
+    <div class="comp-box">
+      <h3>Lounge Card (Boarding Pass)</h3>
+      <p style="margin-bottom:3mm;">Coluna esquerda: código IATA (15sp 800w) + terminal + estrela favorito. Borda dashed. Coluna direita: nome + cidade + chips de programa + ícone de acesso.</p>
+      <div class="lc-card">
+        <div class="lc-airport"><span style="font-size:12px;font-weight:800;color:var(--primary);letter-spacing:1px;">GRU</span><span style="font-size:7.5px;color:var(--onv);">T3</span><span class="material-symbols-rounded" style="font-size:9px;color:var(--warn);">star</span></div>
+        <div class="lc-detail"><div style="display:flex;justify-content:space-between;gap:2mm;"><span style="font-size:10px;font-weight:600;color:var(--on);">GRU Premium Lounge</span><span class="material-symbols-rounded" style="font-size:12px;color:var(--success);">check_circle</span></div><div style="font-size:8px;color:var(--onv);">São Paulo, BR · 24h</div><div style="display:flex;gap:2mm;margin-top:2mm;"><div class="tag" style="font-size:7.5px;"><div class="dot"></div>PP</div><div class="tag" style="font-size:7.5px;"><div class="dot"></div>VAC</div></div></div>
+      </div>
+    </div>
+
+    <!-- Credit Card -->
+    <div class="comp-box">
+      <h3>Credit Card Visual</h3>
+      <p style="margin-bottom:3mm;">Aspect ratio 1.586. Gradiente customizado por cartão. Chip decorativo. Número mascarado em monospace. Brilho radial no canto superior direito.</p>
+      <div class="cc-card" style="background:linear-gradient(135deg,#12213A,#1D3460);">
+        <div class="cc-glow" style="background:radial-gradient(circle,rgba(201,169,110,0.3),transparent 70%);"></div>
+        <div style="display:flex;justify-content:space-between;position:relative;"><span style="font-size:9px;font-weight:600;color:rgba(255,255,255,0.65);">Itaú</span><span style="font-size:8px;font-weight:700;color:#C9A96E;letter-spacing:1.5px;">VISA</span></div>
+        <div style="position:relative;"><div class="cc-chip" style="background:linear-gradient(135deg,rgba(201,169,110,0.7),rgba(201,169,110,0.4));border:1px solid rgba(201,169,110,0.5);"></div><span style="font-size:9.5px;letter-spacing:2.5px;color:rgba(255,255,255,0.88);font-family:monospace;">•••• •••• •••• 4821</span></div>
+        <div style="position:relative;"><div style="font-size:7px;color:rgba(255,255,255,0.35);letter-spacing:1px;text-transform:uppercase;">Cartão</div><div style="font-size:10px;font-weight:600;color:rgba(255,255,255,0.9);">Personnalité Visa Infinite</div></div>
+      </div>
+    </div>
+
+    <!-- Access Dots -->
+    <div class="comp-box">
+      <h3>Access Dots</h3>
+      <p style="margin-bottom:3mm;">Pontos 7dp: preenchidos (Primary) = restantes, vazios (Outline) = usados. Variante infinita: ícone + "Ilimitado".</p>
+      <div style="display:flex;flex-direction:column;gap:3mm;">
+        <div>
+          <div style="font-size:8px;color:var(--onv);margin-bottom:1mm;">4 acessos totais, 1 usado:</div>
+          <div style="display:flex;align-items:center;gap:3px;">
+            <div class="adot" style="background:var(--primary);"></div>
+            <div class="adot" style="background:var(--primary);"></div>
+            <div class="adot" style="background:var(--primary);"></div>
+            <div class="adot" style="background:var(--outline);"></div>
+            <span style="font-size:9px;color:var(--onv);margin-left:3mm;">3 de 4 acessos</span>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:8px;color:var(--onv);margin-bottom:1mm;">6 acessos totais, 2 usados:</div>
+          <div style="display:flex;align-items:center;gap:3px;">
+            <div class="adot" style="background:var(--primary);"></div>
+            <div class="adot" style="background:var(--primary);"></div>
+            <div class="adot" style="background:var(--primary);"></div>
+            <div class="adot" style="background:var(--primary);"></div>
+            <div class="adot" style="background:var(--outline);"></div>
+            <div class="adot" style="background:var(--outline);"></div>
+            <span style="font-size:9px;color:var(--onv);margin-left:3mm;">4 de 6 acessos</span>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:8px;color:var(--onv);margin-bottom:1mm;">Ilimitado (Amex Platinum):</div>
+          <div style="display:flex;align-items:center;gap:3mm;">
+            <span class="material-symbols-rounded" style="font-size:13px;color:var(--primary);">all_inclusive</span>
+            <span style="font-size:11px;color:var(--primary);font-weight:600;">Ilimitado</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Program Chips + Buttons -->
+    <div class="comp-box">
+      <h3>Chips de Programa · Botões</h3>
+      <p style="margin-bottom:3mm;">Chips: ponto colorido + nome curto. Botões: Filled (Primary), Outlined, Toggle switch.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:2mm;margin-bottom:4mm;">
+        <div class="tag"><div class="dot"></div>Priority Pass</div>
+        <div class="tag"><div class="dot"></div>VAC</div>
+        <div class="tag"><div class="dot"></div>LoungeKey</div>
+        <div class="tag"><div class="dot"></div>Centurion</div>
+      </div>
+      <div style="display:flex;gap:3mm;align-items:center;flex-wrap:wrap;">
+        <div style="background:var(--primary);border-radius:20px;padding:3mm 5mm;font-size:10px;font-weight:600;color:#fff;display:flex;align-items:center;gap:2mm;">
+          <span class="material-symbols-rounded" style="font-size:12px;color:#fff;">check_circle</span>
+          Verificar Acesso
+        </div>
+        <div style="border:1px solid var(--outline);border-radius:20px;padding:3mm 5mm;font-size:10px;font-weight:600;color:var(--on);">
+          Ver todas
+        </div>
+      </div>
+      <div style="margin-top:3mm;display:flex;align-items:center;gap:3mm;">
+        <div style="width:36px;height:20px;border-radius:10px;background:var(--primary);position:relative;"><div style="position:absolute;top:2px;left:17px;width:16px;height:16px;border-radius:8px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,0.3);"></div></div>
+        <span style="font-size:9px;color:var(--on);">Toggle ligado</span>
+        <div style="width:36px;height:20px;border-radius:10px;background:var(--outline);position:relative;"><div style="position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:8px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,0.3);"></div></div>
+        <span style="font-size:9px;color:var(--on);">Toggle desligado</span>
+      </div>
+    </div>
+
+    <!-- Access Sheet -->
+    <div class="comp-box">
+      <h3>Bottom Sheet — Verificar Acesso</h3>
+      <p style="margin-bottom:3mm;">Modal que confirma ou nega acesso ao lounge. Aparece ao pressionar "Verificar Acesso".</p>
+      <div style="background:var(--surface);border-radius:10px;padding:3mm;border:1px solid var(--outv);">
+        <div style="width:24px;height:3px;border-radius:2px;background:var(--outline);margin:0 auto 3mm;"></div>
+        <div style="display:flex;gap:2mm;align-items:center;margin-bottom:3mm;">
+          <div style="width:30px;height:30px;border-radius:15px;background:rgba(76,174,132,0.15);border:1.5px solid var(--success);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><span class="material-symbols-rounded" style="font-size:16px;color:var(--success);">check</span></div>
+          <div><div style="font-size:11px;font-weight:700;color:var(--on);">Acesso Confirmado</div><div style="font-size:8px;color:var(--onv);">Você pode acessar este lounge</div></div>
+        </div>
+        <div style="background:var(--s2);border-radius:7px;padding:2.5mm;margin-bottom:3mm;">
+          <div style="font-size:7.5px;color:var(--onv);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:1mm;">Via cartão</div>
+          <div style="font-size:10px;font-weight:600;color:var(--on);">Personnalité Visa Infinite</div>
+          <div style="display:flex;gap:2mm;margin-top:2mm;align-items:center;"><div class="tag" style="font-size:7.5px;"><div class="dot"></div>PP</div><div style="display:flex;gap:1.5px;"><div class="adot" style="background:var(--primary);"></div><div class="adot" style="background:var(--primary);"></div><div class="adot" style="background:var(--primary);"></div><div class="adot" style="background:var(--outline);"></div></div></div>
+        </div>
+        <div style="background:var(--primary);border-radius:20px;padding:2.5mm;text-align:center;font-size:10px;font-weight:600;color:#fff;">Entendido</div>
+      </div>
+    </div>
+
+    <!-- Amenity Tags -->
+    <div class="comp-box">
+      <h3>Amenity Tags · StarRating · Filter Chips</h3>
+      <p style="margin-bottom:3mm;">Tags de comodidades: ícone + label. Estrelas: 1-5. Chips de filtro: ativo = Primary, inativo = Surface2.</p>
+      <div style="display:flex;gap:2mm;flex-wrap:wrap;margin-bottom:3mm;">
+        <div style="background:var(--s2);border-radius:7px;padding:2mm 2.5mm;text-align:center;min-width:32px;"><span class="material-symbols-rounded" style="font-size:13px;color:var(--primary);">wifi</span><div style="font-size:7px;color:var(--onv);">Wi-Fi</div></div>
+        <div style="background:var(--s2);border-radius:7px;padding:2mm 2.5mm;text-align:center;min-width:32px;"><span class="material-symbols-rounded" style="font-size:13px;color:var(--primary);">restaurant</span><div style="font-size:7px;color:var(--onv);">Refeições</div></div>
+        <div style="background:var(--s2);border-radius:7px;padding:2mm 2.5mm;text-align:center;min-width:32px;"><span class="material-symbols-rounded" style="font-size:13px;color:var(--primary);">local_bar</span><div style="font-size:7px;color:var(--onv);">Bar</div></div>
+        <div style="background:var(--s2);border-radius:7px;padding:2mm 2.5mm;text-align:center;min-width:32px;"><span class="material-symbols-rounded" style="font-size:13px;color:var(--primary);">shower</span><div style="font-size:7px;color:var(--onv);">Ducha</div></div>
+        <div style="background:var(--s2);border-radius:7px;padding:2mm 2.5mm;text-align:center;min-width:32px;"><span class="material-symbols-rounded" style="font-size:13px;color:var(--primary);">spa</span><div style="font-size:7px;color:var(--onv);">Spa</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:2px;margin-bottom:3mm;">
+        <span class="material-symbols-rounded" style="font-size:11px;color:var(--warn);">star</span><span class="material-symbols-rounded" style="font-size:11px;color:var(--warn);">star</span><span class="material-symbols-rounded" style="font-size:11px;color:var(--warn);">star</span><span class="material-symbols-rounded" style="font-size:11px;color:var(--warn);">star</span><span class="material-symbols-rounded" style="font-size:11px;color:var(--warn);">star_half</span>
+        <span style="font-size:9px;color:var(--onv);margin-left:2mm;">4.5</span>
+      </div>
+      <div style="display:flex;gap:2mm;flex-wrap:wrap;">
+        <div style="background:var(--primary);border-radius:20px;padding:1.5mm 3mm;font-size:8.5px;color:#fff;font-weight:600;">Todos</div>
+        <div style="background:var(--s2);border-radius:20px;padding:1.5mm 3mm;font-size:8.5px;color:var(--onv);border:1px solid var(--outline);">Favoritos</div>
+        <div style="background:var(--s2);border-radius:20px;padding:1.5mm 3mm;font-size:8.5px;color:var(--onv);border:1px solid var(--outline);">GRU</div>
+        <div style="background:var(--s2);border-radius:20px;padding:1.5mm 3mm;font-size:8.5px;color:var(--onv);border:1px solid var(--outline);">MIA</div>
+      </div>
+    </div>
+
+  </div>
+
+  <hr class="divider" style="margin-top:6mm;"/>
+  <div style="display:flex;align-items:center;justify-content:space-between;">
+    <div>
+      <div class="overline">Arquivos incluídos neste pacote</div>
+      <p style="margin-top:1mm;">README.md · PRODUCT_SPEC.md · DESIGN_SYSTEM.md · DATA_MODEL.md · design-tokens.json · prototype/ (7 arquivos) · Lounge Control — Standalone.html</p>
+    </div>
+    <div style="font-size:9px;color:var(--outv);text-align:right;">Lounge Control v1.0<br/>by Dantweet</div>
+  </div>
+</div>
+
+</body>
+</html>

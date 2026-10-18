@@ -1,0 +1,232 @@
+Quero atualizar toda a documentação `.md` do projeto com base nas alterações reais de código desde a última atualização dos docs.
+
+IMPORTANTE:
+
+* Não usar apenas contexto de conversa
+* A verdade é o código atual
+* Basear-se no que REALMENTE foi alterado no projeto
+* Auditar via git diff / arquivos alterados / estado atual da codebase
+
+---
+
+# Objetivo
+
+Atualizar todos os arquivos `.md` relevantes para refletir com precisão o estado atual do app.
+
+Quero que a documentação reflita o que existe HOJE no código.
+
+---
+
+# TASK 1 — Descobrir docs existentes
+
+Localizar todos os `.md` do projeto.
+
+Exemplos:
+
+* README.md
+* ARCHITECTURE.md
+* DATA_MODEL.md
+* BACKUP.md
+* CHANGELOG.md
+* docs/*.md
+* qualquer outro markdown interno
+
+Listar todos antes de editar.
+
+---
+
+# TASK 2 — Auditar mudanças desde última atualização dos docs
+
+Usar:
+
+* git diff
+  ou
+* histórico de commits
+  ou
+* comparação entre docs e codebase atual
+
+Identificar TUDO que mudou desde a última atualização dos markdowns.
+
+Não confiar em memória de conversa.
+
+---
+
+# TASK 3 — Atualizar documentação com as mudanças reais
+
+Garantir que os docs reflitam pelo menos estas áreas (SE existirem no código):
+
+---
+
+## Lounge Seed System
+
+Documentar:
+
+* remoção da seed hardcoded antiga
+* seed versionada
+* `salasSeedVersion`
+* assets JSON
+* `lounges_seed.json`
+* `lounge_programs_seed.json`
+* 32 lounges Brasil
+* 90 crossRefs
+* carga via `DatabaseSeeder`
+
+---
+
+## Lounge Amenities
+
+Documentar:
+
+Catálogo atual:
+
+```text
+wifi
+food
+bar
+shower
+quiet
+coffee
+business
+```
+
+Registrar que:
+
+* `spa` foi removido
+* `coffee` substituiu `spa`
+
+Documentar seed de amenidades, se existir.
+
+---
+
+## Backup / Restore
+
+Atualizar docs para refletir:
+
+* import de salas agora sobrescreve dados existentes por ID
+* matching por `sala.id`
+* import vence sobre seed
+* overrides continuam suportados
+
+Documentar restore flow real.
+
+---
+
+## Card Access Logic
+
+Atualizar:
+
+* cartões com múltiplos programas
+* lógica de acessos limitados vs ilimitados
+* se qualquer programa for ilimitado → cartão mostra ilimitado
+
+---
+
+## Lounge Filters
+
+Documentar UX atual:
+
+Na tela de lounges:
+
+* busca textual
+* chips:
+
+  * Todos
+  * Favoritos
+  * Bradesco Lounge
+  * BRB Lounge
+  * Priority Pass
+  * LoungeKey
+  * DragonPass
+
+Documentar que chips de IATA foram removidos.
+
+---
+
+## UI Headers
+
+Documentar componente compartilhado de header:
+
+Aplicado em:
+
+* Home
+* Salas VIP
+* Meus Voos
+* Meus Cartões
+* Configurações
+
+Se existir componente reutilizável:
+documentar API dele.
+
+---
+
+## Flights
+
+Documentar:
+
+* card “Outros voos” agora mostra localizador / PNR
+* header correto = “Meus Voos”
+
+---
+
+## Card Detail UX
+
+Documentar:
+
+* lista de salas acessíveis limitada a 5
+* botão “Ver todas” para listas grandes
+
+---
+
+## Lounge Access Modal
+
+Documentar:
+
+Ao verificar acesso em uma sala, os cartões aparecem como:
+
+```text
+<Nome do Cartão> — <Banco>
+```
+
+Exemplo:
+
+```text
+Visa Infinite — Caixa
+```
+
+---
+
+# TASK 4 — Changelog
+
+Se existir `CHANGELOG.md`:
+
+Adicionar nova seção com resumo das mudanças recentes.
+
+Formato sugerido:
+
+```markdown
+## Lounge System Overhaul
+- Added Brazil lounge seed v1
+- Added lounge seed JSON assets
+- Replaced Spa amenity with Coffee
+...
+```
+
+---
+
+# TASK 5 — Validação final
+
+Verificar:
+
+* nenhum `.md` importante ficou desatualizado
+* docs consistentes com código atual
+
+---
+
+# Entrega final
+
+Responder apenas com:
+
+1. SUCCESS ou FAILED
+2. Quantos arquivos `.md` foram atualizados
+3. Lista dos arquivos atualizados
+4. Resumo das principais mudanças documentadas

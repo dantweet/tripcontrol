@@ -1,0 +1,2298 @@
+[
+  {
+    "loungeId": "seed_bsb_vip_club_dom",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_dom",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_dom",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_dom",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_dom",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_dom",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_dom",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_bsb_brb_vip_club",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_bsb_brb_vip_club",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_bsb_brb_vip_club",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_bsb_brb_vip_club",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_bsb_brb_vip_club",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_bsb_brb_vip_club",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_cgh_bradesco_gate5",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_cgh_bradesco_gate5",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_cgh_bradesco_gate5",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_cgh_bradesco_gate5",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_cgh_bradesco_gate8",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_cgh_bradesco_gate8",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_cgh_bradesco_gate8",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_cgh_bradesco_gate8",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_cgh_bradesco_gate8",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_cgh_bradesco_gate8",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_cgh_bradesco_gate8",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_cgh_advantage_emerald",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_cgh_advantage_emerald",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_cgh_advantage_emerald",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_cgh_advantage_emerald",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_cgh_advantage_emerald",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_cgh_advantage_emerald",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_cgh_ambaar",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_cgh_ambaar",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_cgh_ambaar",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_cgh_ambaar",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_cgh_ambaar",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_cgh_ambaar",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_gru_bradesco_t2_dom",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_gru_bradesco_t2_dom",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_gru_bradesco_t2_dom",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_gru_bradesco_t2_dom",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_gru_bradesco_t2_dom",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_gru_bradesco_t2_dom",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_gru_bradesco_t3_int",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_gru_bradesco_t3_int",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_gru_bradesco_t3_int",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_gru_bradesco_t3_int",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_gru_bradesco_t3_int",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_gru_bradesco_t3_int",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_gru_bradesco_t3_int",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_gru_w_premium_t1",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_gru_w_premium_t1",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_gru_w_premium_t1",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_gru_w_premium_t2_dom",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_gru_w_premium_t2_dom",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_gru_w_premium_t2_dom",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_gru_plaza_dom",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_gru_plaza_dom",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_gru_plaza_dom",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_gru_plaza_dom",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_gru_plaza_dom",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_gru_plaza_dom",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_gru_advantage",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_gru_advantage",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_gru_advantage",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_sdu_bradesco",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_sdu_bradesco",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_sdu_bradesco",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_sdu_bradesco",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_sdu_bradesco",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_sdu_bradesco",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_sdu_advantage",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_sdu_advantage",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_sdu_plaza",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_sdu_plaza",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_sdu_plaza",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_sdu_plaza",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_sdu_plaza",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_sdu_plaza",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_sdu_ambaar",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_sdu_ambaar",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_sdu_ambaar",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_sdu_ambaar",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_sdu_ambaar",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_sdu_ambaar",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_gig_plaza_dom",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_gig_plaza_dom",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_gig_plaza_dom",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_gig_plaza_dom",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_gig_plaza_dom",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_gig_plaza_dom",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_gig_plaza_int",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_gig_plaza_int",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_gig_plaza_int",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_gig_plaza_int",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_gig_plaza_int",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_gig_plaza_int",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_gig_plaza_int",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_gig_plaza_arrivals",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_gig_plaza_arrivals",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_gig_plaza_arrivals",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_gig_plaza_arrivals",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_gig_plaza_arrivals",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_gig_plaza_arrivals",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_vcp_ambaar",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_vcp_ambaar",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_vcp_ambaar",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_vcp_ambaar",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_vcp_ambaar",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_vcp_ambaar",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_vcp_w_premium",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_vcp_w_premium",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_vcp_w_premium",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_vcp_w_premium",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_vcp_w_premium",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_vcp_w_premium",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_cnf_ambaar_gate7",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_cnf_ambaar_gate7",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_cnf_ambaar_gate7",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_cnf_ambaar_gate7",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_cnf_ambaar_gate7",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_cnf_ambaar_gate7",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_cnf_ambaar_gate2",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_cnf_ambaar_gate2",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_cnf_ambaar_gate2",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_cnf_ambaar_gate2",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_cnf_ambaar_gate2",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_cnf_ambaar_gate2",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_cnf_advantage",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_cnf_advantage",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_cnf_advantage",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_cnf_advantage",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_cnf_advantage",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_poa_ambaar_dom",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_poa_ambaar_dom",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_poa_ambaar_dom",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_poa_ambaar_dom",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_poa_ambaar_dom",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_poa_ambaar_dom",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_cwb_bradesco",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_cwb_bradesco",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_cwb_bradesco",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_cwb_bradesco",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_cwb_bradesco",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_cwb_bradesco",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_ssa_ambaar_pre",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_ssa_ambaar_pre",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_ssa_ambaar_pre",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_ssa_ambaar_pre",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_ssa_ambaar_pre",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_ssa_ambaar_pre",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_ssa_ambaar_pre",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_ssa_ambaar_pos",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_ssa_ambaar_pos",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_ssa_ambaar_pos",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_ssa_ambaar_pos",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_ssa_ambaar_pos",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_ssa_ambaar_pos",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_for_ambaar_dom",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_for_ambaar_dom",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_for_ambaar_dom",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_for_ambaar_dom",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_for_ambaar_dom",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_for_ambaar_dom",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_mgf_advantage",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_mgf_advantage",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_rec_w_premium_sao_joao",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_rec_w_premium_sao_joao",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_rec_w_premium_sao_joao",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_rec_w_premium_sao_joao",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_rao_w_premium",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_mia_av_tap",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_mia_av_tap",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_mia_av_tap",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_mia_av_tap",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_mia_av_tap",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_mia_av_tap",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_mco_the_club",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_mco_the_club",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_mco_the_club",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_mco_the_club",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_mco_the_club",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_mco_the_club",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_jfk_hellosky",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_jfk_hellosky",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_jfk_hellosky",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_jfk_hellosky",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_jfk_hellosky",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_jfk_hellosky",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_ewr_minute_suites",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_ewr_minute_suites",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_lax_virgin_clubhouse",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_lax_virgin_clubhouse",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_lax_virgin_clubhouse",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_lax_virgin_clubhouse",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_lax_virgin_clubhouse",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_lax_virgin_clubhouse",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_lax_virgin_clubhouse",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_ord_swissport",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_ord_swissport",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_ord_swissport",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_ord_swissport",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_ord_swissport",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_ord_swissport",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_dfw_plaza_premium",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_dfw_plaza_premium",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_dfw_plaza_premium",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_dfw_plaza_premium",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_dfw_plaza_premium",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_dfw_plaza_premium",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_dfw_plaza_premium",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_atl_the_club",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_atl_the_club",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_atl_the_club",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_atl_the_club",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_atl_the_club",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_atl_the_club",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_yyz_plaza_premium_int",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_yyz_plaza_premium_int",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_yyz_plaza_premium_int",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_yyz_plaza_premium_int",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_yyz_plaza_premium_int",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_yyz_plaza_premium_int",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_yyz_plaza_premium_int",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_mex_grand_lounge_elite",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_mex_grand_lounge_elite",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_mex_grand_lounge_elite",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_mex_grand_lounge_elite",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_mex_grand_lounge_elite",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_mex_grand_lounge_elite",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_mex_grand_lounge_elite",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_cun_the_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_cun_the_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_cun_the_lounge",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_cun_the_lounge",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_cun_the_lounge",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_cun_the_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_pty_copa_club",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_pty_copa_club",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_pty_copa_club",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_pty_copa_club",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_pty_copa_club",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_pty_copa_club",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_eze_ezeiza_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_eze_ezeiza_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_eze_ezeiza_lounge",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_eze_ezeiza_lounge",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_eze_ezeiza_lounge",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_eze_ezeiza_lounge",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_eze_ezeiza_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_scl_skyteam",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_scl_skyteam",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_scl_skyteam",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_scl_skyteam",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_scl_skyteam",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_scl_skyteam",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_lim_the_club",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_lim_the_club",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_lim_the_club",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_lim_the_club",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_lim_the_club",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_lim_the_club",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_lim_the_club",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_bog_el_dorado_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_bog_el_dorado_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_bog_el_dorado_lounge",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_bog_el_dorado_lounge",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_bog_el_dorado_lounge",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_bog_el_dorado_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_lis_ana_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_lis_ana_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_lis_ana_lounge",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_lis_ana_lounge",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_lis_ana_lounge",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_lis_ana_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_mad_cibeles",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_mad_cibeles",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_mad_cibeles",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_mad_cibeles",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_mad_cibeles",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_mad_cibeles",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_lhr_no1_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_lhr_no1_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_lhr_no1_lounge",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_lhr_no1_lounge",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_lhr_no1_lounge",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_lhr_no1_lounge",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_lhr_no1_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_cdg_yotelair",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_cdg_yotelair",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_cdg_yotelair",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_cdg_yotelair",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_cdg_yotelair",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_cdg_yotelair",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_ams_aspire_26",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_ams_aspire_26",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_ams_aspire_26",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_ams_aspire_26",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_ams_aspire_26",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_ams_aspire_26",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_fco_plaza_premium",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_fco_plaza_premium",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_fco_plaza_premium",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_fco_plaza_premium",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_fco_plaza_premium",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_fco_plaza_premium",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_fco_plaza_premium",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_ist_iga_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_ist_iga_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_ist_iga_lounge",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_ist_iga_lounge",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_ist_iga_lounge",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_ist_iga_lounge",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_ist_iga_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_dxb_marhaba",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_dxb_marhaba",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_dxb_marhaba",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_dxb_marhaba",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_dxb_marhaba",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_dxb_marhaba",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_dxb_marhaba",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_doh_al_maha",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_doh_al_maha",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_doh_al_maha",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_doh_al_maha",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_doh_al_maha",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_doh_al_maha",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_doh_al_maha",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_sin_sats_premier",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_sin_sats_premier",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_sin_sats_premier",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_sin_sats_premier",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_sin_sats_premier",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_sin_sats_premier",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_sin_sats_premier",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_hkg_plaza_premium",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_hkg_plaza_premium",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_hkg_plaza_premium",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_hkg_plaza_premium",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_hkg_plaza_premium",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_hkg_plaza_premium",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_hkg_plaza_premium",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_icn_sky_hub",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_icn_sky_hub",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_icn_sky_hub",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_icn_sky_hub",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_icn_sky_hub",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_icn_sky_hub",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_bkk_miracle",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_bkk_miracle",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_bkk_miracle",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_bkk_miracle",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_bkk_miracle",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_bkk_miracle",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_nrt_ana_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_nrt_ana_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_nrt_ana_lounge",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_nrt_ana_lounge",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_nrt_ana_lounge",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_nrt_ana_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_syd_plaza_premium_int",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_syd_plaza_premium_int",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_syd_plaza_premium_int",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_syd_plaza_premium_int",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_syd_plaza_premium_int",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_syd_plaza_premium_int",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_syd_plaza_premium_int",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_fte_w_premium_lounge_el_calafate",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_fte_w_premium_lounge_el_calafate",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_fte_w_premium_lounge_el_calafate",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_rel_w_premium_lounge_trelew_rel",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_rel_w_premium_lounge_trelew_rel",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_rel_w_premium_lounge_trelew_rel",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_ush_w_premium_lounge_ushuaia",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_ush_w_premium_lounge_ushuaia",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_ush_w_premium_lounge_ushuaia",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_bel_w_premium_lounge_belem",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_bel_w_premium_lounge_belem",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_bel_w_premium_lounge_belem_internacional",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_bel_w_premium_lounge_belem_internacional",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_bel_w_premium_lounge_belem_internacional",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_bel_w_premium_lounge_belem_nacional",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_bel_w_premium_lounge_belem_nacional",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_bel_w_premium_lounge_belem_nacional",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_bsb_brb_vip_club_internacional",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_bsb_brb_vip_club_internacional",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_bsb_brb_vip_club_internacional",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_bsb_brb_vip_club_internacional",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_bsb_brb_vip_club_internacional",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_bsb_brb_vip_club_internacional",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_bsb_brb_vip_club_internacional",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_express_norte",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_express_norte",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_express_norte",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_express_norte",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_express_norte",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_express_norte",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_express_norte",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_express_sul",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_express_sul",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_express_sul",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_express_sul",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_express_sul",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_express_sul",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_express_sul",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_internacional",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_internacional",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_internacional",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_internacional",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_internacional",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_internacional",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_internacional",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_cpv_advantage_vip_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_cpv_advantage_vip_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_cpv_advantage_vip_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_vcp_advantage_vip_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_vcp_advantage_vip_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_vcp_advantage_vip_lounge",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_vcp_advantage_vip_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_cgr_advantage_vip_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_cgr_advantage_vip_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_cgr_advantage_vip_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_cgb_w_premium_lounge_cuiaba",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_cgb_w_premium_lounge_cuiaba",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_cgb_w_premium_lounge_cuiaba",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_cwb_advantage_vip_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_cwb_advantage_vip_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_cwb_advantage_vip_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_cwb_advantage_vip_lounge_internacional",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_cwb_advantage_vip_lounge_internacional",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_cwb_w_premium_lounge_curitiba",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_cwb_w_premium_lounge_curitiba",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_cwb_w_premium_lounge_curitiba",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_cwb_w_premium_lounge_curitiba",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_cwb_w_premium_lounge_curitiba",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_for_ambaar_club",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_for_ambaar_club",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_for_ambaar_club",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_for_ambaar_club",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_for_ambaar_club",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_for_ambaar_club",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_for_w_premium_lounge_fortaleza_arrival_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_for_w_premium_lounge_fortaleza_arrival_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_for_w_premium_lounge_fortaleza_arrival_lounge",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_for_w_premium_lounge_fortaleza_internacional",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_for_w_premium_lounge_fortaleza_internacional",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_for_w_premium_lounge_fortaleza_internacional",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_for_w_premium_lounge_fortaleza_internacional",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_for_w_premium_lounge_fortaleza_nacional",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_for_w_premium_lounge_fortaleza_nacional",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_for_w_premium_lounge_fortaleza_nacional",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_for_w_premium_lounge_fortaleza_nacional",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_igu_advantage_vip_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_igu_advantage_vip_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_igu_advantage_vip_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_gyn_w_premium_lounge_goiania",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_gyn_w_premium_lounge_goiania",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_rrj_advantage_vip_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_rrj_advantage_vip_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_rrj_advantage_vip_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_jjd_advantage_vip_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_jjd_advantage_vip_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_jjd_advantage_vip_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_jpa_advantage_vip_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_jpa_advantage_vip_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_jpa_advantage_vip_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_joi_advantage_vip_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_joi_advantage_vip_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_joi_advantage_vip_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_jdo_advantage_vip_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_jdo_advantage_vip_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_ldb_w_premium_lounge_londrina",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_ldb_w_premium_lounge_londrina",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_mcz_advantage_vip_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_mcz_advantage_vip_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_mcz_advantage_vip_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_mgf_w_premium_lounge_maringa",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_mgf_w_premium_lounge_maringa",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_mgf_w_premium_lounge_maringa",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_nat_advantage_vip_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_nat_advantage_vip_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_nat_advantage_vip_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_nvt_w_premium_lounge_navegantes",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_nvt_w_premium_lounge_navegantes",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_nvt_w_premium_lounge_navegantes",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_pmw_w_premium_lounge_palmas",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_pmw_w_premium_lounge_palmas",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_poa_ambaar_club",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_poa_ambaar_club",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_poa_ambaar_club",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_poa_ambaar_club",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_poa_ambaar_club",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_poa_ambaar_club",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_poa_w_premium_lounge_porto_alegre",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_poa_w_premium_lounge_porto_alegre",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_poa_w_premium_lounge_porto_alegre",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_rec_w_premium_lounge_recife_frevo",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_rec_w_premium_lounge_recife_frevo",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_rec_w_premium_lounge_recife_frevo",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_rec_w_premium_lounge_recife_frevo",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_rec_w_premium_lounge_recife_frevo",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_rec_w_premium_lounge_recife_frevo",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_sdu_advantage_vip_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_sdu_advantage_vip_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_sdu_advantage_vip_lounge_bossa_nova_mall",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_sdu_advantage_vip_lounge_bossa_nova_mall",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_sdu_advantage_vip_lounge_bossa_nova_mall",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_cgh_advantage_vip_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_cgh_advantage_vip_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_cgh_advantage_vip_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_gru_plaza_premium_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_gru_plaza_premium_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_gru_plaza_premium_lounge",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_gru_plaza_premium_lounge",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_gru_plaza_premium_lounge",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_gru_plaza_premium_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_gru_w_premium_lounge_guarulhos_t3_the_pier",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_gru_w_premium_lounge_guarulhos_t3_the_pier",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_gru_w_premium_lounge_guarulhos_t3_the_pier",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_gru_w_premium_lounge_guarulhos_t3_the_pier",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_gru_w_premium_lounge_guarulhos_t3_the_pier",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_udi_w_premium_lounge_uberlandia",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_udi_w_premium_lounge_uberlandia",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_gru_nomad_lounge",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_gru_nomad_lounge",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_gru_nomad_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_gru_nomad_lounge",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_gru_nomad_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_jfk_centurion_lounge",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_jfk_centurion_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_jfk_centurion_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_jfk_centurion_lounge",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_jfk_centurion_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_lax_centurion_lounge",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_lax_centurion_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_lax_centurion_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_lax_centurion_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_sfo_centurion_lounge",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_sfo_centurion_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_sfo_centurion_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_sfo_centurion_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_dfw_centurion_lounge",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_dfw_centurion_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_dfw_centurion_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_dfw_centurion_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_las_sidecar_by_the_centurion_lounge",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_las_sidecar_by_the_centurion_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_las_sidecar_by_the_centurion_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_mia_centurion_lounge",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_mia_centurion_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_mia_centurion_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_mia_centurion_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_sea_centurion_lounge",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_sea_centurion_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_sea_centurion_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_lhr_centurion_lounge",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_lhr_centurion_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_lhr_centurion_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_lhr_centurion_lounge",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_lhr_centurion_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_hkg_centurion_lounge",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_hkg_centurion_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_hkg_centurion_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_hkg_centurion_lounge",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_hkg_centurion_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_eze_centurion_lounge",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_eze_centurion_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_eze_centurion_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_eze_centurion_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_bps_brt_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_bps_brt_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_bps_brt_lounge",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_bps_brt_lounge",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_bps_brt_lounge",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_bps_brt_lounge",
+    "amenityType": "business"
+  }
+]

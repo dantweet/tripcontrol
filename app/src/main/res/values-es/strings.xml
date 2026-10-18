@@ -1,0 +1,983 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- ── App ─────────────────────────────────────────────── -->
+    <string name="app_name">Trip Control</string>
+
+    <!-- ── Acciones comunes ───────────────────────────────── -->
+    <string name="action_delete">Eliminar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_continue">Continuar</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_edit">Editar</string>
+    <string name="action_close">Cerrar</string>
+    <string name="action_back">Volver</string>
+    <string name="action_confirm">Confirmar</string>
+    <string name="action_yes">Sí</string>
+    <string name="action_no">No</string>
+    <string name="action_next">Siguiente</string>
+    <string name="action_previous">Anterior</string>
+    <string name="action_understood">Entendido</string>
+    <string name="action_see">Ver</string>
+    <string name="action_undo">DESHACER</string>
+    <string name="action_clear">Limpiar</string>
+    <string name="action_select_all">Seleccionar todo</string>
+    <string name="action_clear_selection">Limpiar selección</string>
+
+    <!-- ── Datos de respaldo ──────────────────────────────── -->
+    <string name="fallback_lounge_removed">Sala eliminada</string>
+    <string name="fallback_card_removed">Tarjeta eliminada</string>
+
+    <!-- ── Componentes ──────────────────────────────────── -->
+    <string name="access_no_benefit">Sin beneficio activo</string>
+    <string name="access_dots_count">%1$d de %2$d</string>
+
+    <!-- ── Etiquetas comunes ──────────────────────────────── -->
+    <string name="label_optional">Opcional</string>
+    <string name="label_other">Otro</string>
+    <string name="label_name">Nombre</string>
+    <string name="label_notes">Observaciones</string>
+    <string name="label_paid_amount">Monto Pagado</string>
+    <string name="label_confirmation_code">Código de Confirmación</string>
+    <string name="expense_link_confirm_title">¿Registrar gasto?</string>
+    <string name="expense_link_confirm_body">¿Deseas registrar esto como un gasto del viaje?</string>
+    <string name="expense_link_update_confirm_title">¿Actualizar el gasto vinculado?</string>
+    <string name="expense_link_update_confirm_body">Este registro ya tiene un gasto vinculado. ¿Deseas actualizarlo con los nuevos valores (descripción, monto y fecha)?</string>
+    <string name="travel_record_delete_simple_title">¿Eliminar este registro?</string>
+    <string name="travel_record_delete_linked_title">¿Eliminar este registro?</string>
+    <string name="travel_record_delete_linked_body">Hay un gasto de viaje vinculado a este registro. Puedes eliminarlo también, o conservarlo en Gastos del Viaje.</string>
+    <string name="travel_record_delete_with_expense">Eliminar todo</string>
+    <string name="travel_record_delete_keep_expense">Eliminar solo el registro</string>
+    <string name="expense_desc_car_rental_prefix">Alquiler de Auto</string>
+    <string name="expense_desc_flights_trip_prefix">Vuelos Viaje %1$s</string>
+    <string name="label_unlimited">Ilimitado</string>
+    <string name="label_domestic">Nacional</string>
+    <string name="label_international">Internacional</string>
+    <string name="label_localizacao">Ubicación</string>
+    <string name="label_howToGetThere">Cómo llegar</string>
+    <string name="label_opening_hours">Horario de funcionamiento</string>
+    <string name="label_companions">Acompañantes</string>
+    <string name="register_companions_label">¿Cuántas visitas desea registrar?</string>
+    <string name="label_access_rules">Notas del Usuario</string>
+    <string name="label_flight_number">Número de vuelo</string>
+    <string name="label_history_date">Fecha</string>
+    <string name="label_see_all">Ver más</string>
+    <string name="label_today">hoy</string>
+    <string name="label_tomorrow">mañana</string>
+    <string name="label_days_until">%1$d días</string>
+
+    <!-- ── Navegación ─────────────────────────────────────── -->
+    <string name="nav_home">Inicio</string>
+    <string name="nav_lounges">Salas</string>
+    <string name="nav_flights">Vuelos</string>
+    <string name="nav_travels">Viajes</string>
+    <string name="nav_cards">Tarjetas</string>
+    <string name="nav_settings">Config.</string>
+    <string name="app_exit_confirm_message">Presione volver de nuevo para salir</string>
+
+    <!-- ── Mis Viajes ─────────────────────────────────────── -->
+    <string name="travels_title">Viajes</string>
+    <string name="travels_add">Agregar viaje</string>
+    <string name="travels_empty_title">Ningún viaje registrado</string>
+    <string name="travels_past_section_title">Viajes anteriores</string>
+    <string name="travels_empty_message">Toque + para crear su primer viaje.</string>
+    <string name="travels_search_hint">Buscar por destino, nombre o año…</string>
+    <string name="travels_search_empty">Ningún viaje encontrado</string>
+    <string name="travels_duplicate_action">Duplicar</string>
+
+    <string name="travel_edit_title_add">Nuevo viaje</string>
+    <string name="travel_edit_title_edit">Editar viaje</string>
+    <string name="travel_field_name">Nombre del viaje</string>
+    <string name="travel_field_destination_city">Ciudad/Estado/País</string>
+    <string name="city_selector_placeholder">Buscar ciudad…</string>
+    <string name="city_selector_clear">Limpiar ciudad</string>
+    <string name="travel_field_start_date">Fecha inicial</string>
+    <string name="travel_field_end_date">Fecha final</string>
+    <string name="travel_field_description">Descripción</string>
+    <string name="travel_field_categories">Categorías</string>
+    <string name="travel_category_work">Trabajo</string>
+    <string name="travel_category_leisure">Ocio</string>
+    <string name="travel_category_friends">Amigos</string>
+    <string name="travel_category_couple">Pareja</string>
+    <string name="travel_category_alone">Solo</string>
+    <string name="travel_category_family">Familia</string>
+    <string name="travel_error_end_before_start">La fecha final no puede ser anterior a la inicial.</string>
+    <string name="travel_error_date_out_of_range">La fecha debe estar dentro del período del viaje.</string>
+    <string name="travel_error_city_required">Selecciona al menos una ciudad.</string>
+    <string name="travel_duplicate_name_prefix">Copia de - %1$s</string>
+    <string name="travel_field_add_destination">DESTINO</string>
+    <string name="travel_field_destination_remove">Eliminar destino</string>
+    <string name="travel_field_participants">Viajeros</string>
+    <string name="travel_field_participant_name_placeholder">Nombre</string>
+    <string name="travel_field_add_participant">Añadir persona</string>
+    <string name="travel_field_remove_participant">Eliminar viajero</string>
+    <string name="travel_field_participant_owner_tag">tú</string>
+    <string name="travel_detail_expenses">Gastos</string>
+    <string name="travel_detail_guide">Guía de viaje</string>
+    <string name="travel_guide_title">Guía de Viaje</string>
+    <string name="travel_guide_empty">Aún no hay registros. Toca + para agregar un lugar, negocio o contacto de esta ciudad.</string>
+    <string name="trip_guide_empty">Aún no hay registros. Toca + para agregar un lugar, negocio o contacto de una de las ciudades de este viaje.</string>
+    <string name="travel_guide_add">Agregar a la guía</string>
+    <string name="travel_guides_title">Guías de Viaje</string>
+    <string name="travel_guides_empty">Aún no hay guías. Toca + y elige una ciudad para empezar.</string>
+    <string name="travel_guides_add">Agregar guía</string>
+    <string name="travel_guides_pick_city_title">Seleccionar ciudad</string>
+    <string name="travel_guides_entry_count">%d registros</string>
+    <string name="travels_open_travel_guides">Guías de Viaje</string>
+    <string name="travel_guide_field_name">Nombre</string>
+    <string name="travel_guide_field_category">Categoría</string>
+    <string name="travel_guide_field_address">Dirección</string>
+    <string name="travel_guide_field_city">Ciudad</string>
+    <string name="travel_guide_field_phone">Teléfono</string>
+    <string name="travel_guide_field_copied">Copiado.</string>
+    <string name="travel_guide_field_contact">Contacto</string>
+    <string name="travel_guide_field_notes">Observación</string>
+    <string name="travel_guide_delete_confirm_title">¿Eliminar registro?</string>
+    <string name="travel_guide_delete_confirm_body">Este registro de la guía de viaje se eliminará de forma permanente.</string>
+    <string name="travel_guide_error_name_required">Ingresa un nombre.</string>
+    <string name="travel_guide_error_city_required">Elige una ciudad.</string>
+    <string name="travel_guide_category_restaurant">Restaurante</string>
+    <string name="travel_guide_category_bar">Bar</string>
+    <string name="travel_guide_category_cafe">Café</string>
+    <string name="travel_guide_category_hotel">Hotel</string>
+    <string name="travel_guide_category_tour">Paseo</string>
+    <string name="travel_guide_category_attraction">Atracción</string>
+    <string name="travel_guide_category_shop">Tienda</string>
+    <string name="travel_guide_category_service">Servicio</string>
+    <string name="travel_guide_category_transport">Transporte</string>
+    <string name="travel_guide_category_contact">Persona/Contacto</string>
+    <string name="travel_guide_category_other">Otro</string>
+    <plurals name="travel_card_duration_days">
+        <item quantity="one">%d DÍA</item>
+        <item quantity="other">%d DÍAS</item>
+    </plurals>
+    <plurals name="travel_card_duration_nights">
+        <item quantity="one">%d NOCHE</item>
+        <item quantity="other">%d NOCHES</item>
+    </plurals>
+
+    <string name="expenses_title">Gastos</string>
+    <string name="expense_form_field_category">Categoría</string>
+    <string name="expense_category_food">Comida</string>
+    <string name="expense_category_transport">Transporte</string>
+    <string name="expense_category_lodging">Alojamiento</string>
+    <string name="expense_category_flights">Pasajes</string>
+    <string name="expense_category_health">Salud</string>
+    <string name="expense_category_shopping">Compras</string>
+    <string name="expense_category_leisure">Ocio</string>
+    <string name="expense_category_events">Eventos</string>
+    <string name="expense_category_other">Otros</string>
+    <string name="expenses_total_label">TOTAL DE GASTOS</string>
+    <string name="expenses_your_share_label">GASTASTE</string>
+    <string name="expenses_toggle_values_visibility">Ocultar/mostrar valores</string>
+    <string name="expenses_owed_to_you_label">Te deben</string>
+    <string name="expenses_you_owe_label">Debes</string>
+    <string name="expenses_user_spend_label">Pagado por Ti</string>
+    <string name="expenses_others_spend_label">Pagado por los Demás</string>
+    <string name="expenses_empty">No hay gastos registrados en este viaje.</string>
+    <string name="expenses_add">Agregar gasto</string>
+    <string name="expenses_batch_settle">Liquidar Gastos en Lote</string>
+    <string name="expenses_view_settlements">Ver Resumen</string>
+    <string name="expenses_paid_by">Pagado por %1$s</string>
+    <string name="expenses_split_between">Dividir entre: %1$s</string>
+    <string name="expenses_sort_recent">Más recientes</string>
+    <string name="expenses_sort_alphabetical">A–Z</string>
+    <string name="expenses_sort_value">Valor</string>
+    <string name="expenses_sort_value_desc">Valor ↓</string>
+    <string name="expenses_sort_value_asc">Valor ↑</string>
+
+    <string name="expense_form_title_add">Agregar gasto</string>
+    <string name="expense_form_title_edit">Editar gasto</string>
+    <string name="expense_field_description">Descripción</string>
+    <string name="expense_field_description_placeholder">Ej.: Cena</string>
+    <string name="expense_field_amount">Valor</string>
+    <string name="expense_field_date">Fecha</string>
+    <string name="expense_field_paid_by">Pagado por</string>
+    <string name="expense_field_split_between">Dividir entre</string>
+    <string name="expense_split_all">Todos</string>
+    <string name="expense_split_equal">Igual</string>
+    <string name="expense_split_custom">Personalizada</string>
+    <string name="expense_save">Guardar gasto</string>
+    <string name="expense_currency_selector_title">Moneda</string>
+    <string name="expense_error_description_required">Ingrese una descripción.</string>
+    <string name="expense_error_amount_required">Ingrese un valor mayor que cero.</string>
+    <string name="expense_error_date_required">Seleccione una fecha.</string>
+    <string name="expense_error_payer_required">Seleccione quién pagó.</string>
+    <string name="expense_error_custom_split_mismatch">El valor distribuido debe ser igual al valor del gasto. La diferencia es de %1$s.</string>
+
+    <string name="expense_detail_title">Gasto</string>
+    <string name="expense_detail_paid_by">Pagado por:</string>
+    <string name="expense_detail_split_between">Dividir entre:</string>
+    <string name="expense_edit">Editar gasto</string>
+    <string name="expense_delete">Eliminar gasto</string>
+    <string name="expense_delete_confirm_title">¿Eliminar gasto?</string>
+    <string name="expense_delete_confirm_body">Este gasto se eliminará de forma permanente.</string>
+
+    <string name="settlements_title">Resumen de Gastos</string>
+    <string name="settlement_mark_paid">Marcar como pagado</string>
+    <string name="settlement_paid">Pagado</string>
+    <string name="trip_summary_empty">Ningún participante con gastos en este viaje.</string>
+    <string name="trip_summary_participant_spent">%1$s gastó %2$s en este viaje</string>
+    <string name="trip_summary_participant_spent_header">%1$s gastó en este viaje</string>
+    <string name="trip_summary_total_label">Total</string>
+    <string name="batch_settle_title">Liquidar Gastos en Lote</string>
+    <string name="batch_settle_empty">No hay pendientes para liquidar.</string>
+    <string name="batch_settle_owes">%1$s debe %2$s a %3$s</string>
+    <string name="currency_name_brl">Real</string>
+    <string name="currency_name_usd">Dólar</string>
+    <string name="currency_name_peso">Peso</string>
+    <string name="currency_name_eur">Euro</string>
+
+    <string name="travel_detail_add">Agregar</string>
+    <string name="travel_detail_add_transport">Agregar Transporte</string>
+    <string name="travel_detail_add_lodging">Agregar Alojamiento</string>
+    <string name="travel_detail_add_car_rental">Agregar Alquiler de Auto</string>
+    <string name="travel_detail_empty_title">Ningún elemento registrado en este viaje</string>
+
+    <string name="travel_delete_simple_title">Eliminar viaje</string>
+    <string name="travel_delete_linked_title">Eliminar viaje</string>
+    <string name="travel_delete_item_flights">%1$d vuelo(s)</string>
+    <string name="travel_delete_item_lodgings">%1$d alojamiento(s)</string>
+    <string name="travel_delete_item_car_rentals">%1$d alquiler(es) de vehículo</string>
+    <string name="travel_delete_keep_flights">Mantener los vuelos y eliminar el viaje</string>
+    <string name="travel_delete_all">Eliminar todo</string>
+
+    <string name="travel_transport_option_new_flight">Nuevo vuelo</string>
+    <string name="travel_transport_option_link_flight">Vincular vuelo existente</string>
+    <string name="travel_transport_option_other">Otro transporte</string>
+    <string name="travel_transport_option_own">Medios Propios</string>
+    <string name="own_transport_type_car">Auto</string>
+    <string name="own_transport_type_motorcycle">Moto</string>
+    <string name="own_transport_type_bicycle">Bicicleta</string>
+    <string name="own_transport_type_other">Otro</string>
+    <string name="travel_transport_type_bus">Autobús</string>
+    <string name="travel_transport_type_train">Tren</string>
+    <string name="travel_transport_type_boat">Embarcación</string>
+    <string name="travel_transport_type_helicopter">Helicóptero</string>
+    <string name="travel_transport_type_walk">A pie</string>
+    <string name="travel_transport_type_horse">A caballo</string>
+    <string name="travel_transport_type_other">Otro</string>
+    <string name="travel_transport_field_type">Tipo</string>
+    <string name="travel_transport_field_company">Compañía</string>
+    <string name="travel_transport_field_origin">Origen</string>
+    <string name="travel_transport_field_destination">Destino</string>
+    <string name="travel_transport_field_locator">Localizador</string>
+    <string name="travel_transport_field_direction">Tipo de tramo</string>
+    <string name="travel_transport_field_date">Fecha</string>
+    <string name="travel_transport_error_same_time">¿Se va a teletransportar? ¡No puede salir y llegar a la misma hora!</string>
+
+    <string name="travel_lodging_title_add">Nuevo alojamiento</string>
+    <string name="travel_lodging_title_edit">Editar alojamiento</string>
+    <string name="travel_lodging_field_type">Tipo</string>
+    <string name="travel_lodging_type_hotel">Hotel</string>
+    <string name="travel_lodging_type_airbnb">Airbnb</string>
+    <string name="travel_lodging_type_booking">Booking</string>
+    <string name="travel_lodging_type_pousada">Posada</string>
+    <string name="travel_lodging_type_hostel">Hostal</string>
+    <string name="travel_lodging_type_motel">Motel</string>
+    <string name="travel_lodging_type_casa_outros">Casa de otros</string>
+    <string name="travel_lodging_type_other">Otro</string>
+    <string name="travel_lodging_field_name">Nombre del alojamiento</string>
+    <string name="travel_lodging_field_city">Ciudad/Estado/País</string>
+    <string name="travel_lodging_field_checkin">Check-in</string>
+    <string name="travel_lodging_field_checkout">Check-out</string>
+    <string name="travel_lodging_field_checkin_time">Horario de check-in</string>
+    <string name="travel_lodging_field_checkout_time">Horario de check-out</string>
+    <string name="travel_lodging_field_reservation_code">Código de reserva</string>
+
+    <string name="travel_car_rental_title_add">Nuevo alquiler de auto</string>
+    <string name="travel_car_rental_title_edit">Editar alquiler de auto</string>
+    <string name="travel_car_rental_field_agency">Agencia</string>
+    <string name="travel_car_rental_field_pickup_date">Recogida</string>
+    <string name="travel_car_rental_field_return_date">Devolución</string>
+    <string name="travel_car_rental_field_confirmation_code">Código de confirmación</string>
+
+    <string name="travel_timeline_checkin">Check-in</string>
+    <string name="travel_timeline_checkout">Check-out</string>
+    <string name="travel_timeline_checkin_tag">CHECK-IN</string>
+    <string name="travel_timeline_checkout_tag">CHECK-OUT</string>
+    <string name="travel_timeline_pickup">Recogida</string>
+    <string name="travel_timeline_return">Devolución</string>
+    <string name="travel_timeline_flight_title">%1$s - Vuelo %2$s</string>
+
+    <string name="travel_link_flight_title">Vincular vuelo existente</string>
+    <string name="travel_link_flight_empty">Ningún vuelo disponible para vincular.</string>
+    <string name="travel_link_flight_out_of_range">Vuelo fuera de su período de viaje</string>
+    <string name="travel_flight_remove_from_travel">Quitar de este viaje</string>
+
+    <!-- ── Perfil del Viajero ─────────────────────────────── -->
+    <string name="travels_open_profile">Perfil del Viajero</string>
+    <string name="profile_title">Perfil del Viajero</string>
+    <string name="profile_summary_header">Resumen</string>
+    <string name="profile_history_header">Su historial de viajes</string>
+    <string name="profile_section_stats">Estadísticas</string>
+    <string name="profile_section_records">Récords</string>
+    <string name="profile_section_facts">Curiosidades</string>
+    <string name="profile_category_empty">Aún no hay registros en esta categoría.</string>
+    <string name="profile_category_no_records">Aún no hay registros</string>
+    <string name="profile_empty_title">Su perfil todavía está en blanco</string>
+    <string name="profile_empty_message">Registre su primer viaje para empezar a ver sus estadísticas aquí.</string>
+
+    <string name="profile_category_travels">Viajes</string>
+    <string name="profile_category_destinations">Destinos</string>
+    <string name="profile_category_flights">Vuelos</string>
+    <string name="profile_category_lodgings">Alojamientos</string>
+    <string name="profile_category_car_rentals">Alquiler de vehículos</string>
+    <string name="profile_category_other_transport">Otros transportes</string>
+
+    <string name="profile_count_travels">%1$s</string>
+    <string name="profile_count_destinations">%1$s en %2$s</string>
+    <string name="profile_count_flights">%1$s</string>
+    <string name="profile_count_lodgings">%1$s</string>
+    <string name="profile_count_car_rentals">%1$s</string>
+    <string name="profile_count_other_transport">%1$s</string>
+
+    <string name="profile_travel_stat_completed">Ya completó %1$s a lo largo de los años.</string>
+    <string name="profile_travel_stat_avg_interval">En promedio, usted viaja cada %1$s.</string>
+    <string name="profile_travel_stat_top_category">%1$s es su categoría de viaje más común.</string>
+    <string name="profile_travel_record_longest">Viaje más largo: %1$s, en %2$s.</string>
+    <string name="profile_travel_record_top_year">Año con más viajes: %1$s, con %2$s.</string>
+    <string name="profile_travel_fact_total_days">En total, usted ya pasó %1$s fuera de casa.</string>
+    <string name="profile_travel_fact_first_year">Su primer viaje registrado fue en %1$s.</string>
+
+    <string name="profile_dest_stat_cities_countries">Ya conoció %1$s en %2$s.</string>
+    <string name="profile_dest_stat_all_domestic">Todos sus viajes hasta ahora fueron dentro de Brasil.</string>
+    <string name="profile_dest_stat_domestic_pct">%1$d%% de sus viajes fueron en Brasil.</string>
+    <string name="profile_dest_record_top_city">Ciudad más visitada: %1$s, con %2$s.</string>
+    <string name="profile_dest_record_top_country">País más visitado: %1$s, con %2$s.</string>
+    <string name="profile_dest_fact_most_recent">Su destino más reciente fue %1$s, en %2$s.</string>
+    <string name="profile_dest_fact_multi_destination">Ya realizó %1$s con más de un destino.</string>
+
+    <string name="profile_flight_stat_total">Ya realizó %1$s.</string>
+    <string name="profile_flight_stat_airlines">Ya voló con %1$s.</string>
+    <string name="profile_flight_stat_top_airline">%1$s es su aerolínea más utilizada.</string>
+    <string name="profile_flight_record_top_route">Ruta más repetida: %1$s → %2$s, %3$s.</string>
+    <string name="profile_flight_record_top_year">Año con más vuelos: %1$s, con %2$s.</string>
+    <string name="profile_flight_fact_international_pct">%1$d%% de sus vuelos fueron internacionales.</string>
+    <string name="profile_flight_fact_top_type">%1$s es el tipo de tramo más común entre sus vuelos.</string>
+
+    <string name="profile_lodging_stat_nights">Ya pasó %1$s alojado en viajes.</string>
+    <string name="profile_lodging_stat_top_type">%1$s fue su tipo de alojamiento más utilizado.</string>
+    <string name="profile_lodging_stat_avg_nights">Su estadía promedio dura %1$s.</string>
+    <string name="profile_lodging_record_longest">Estadía más larga: %1$s, en %2$s.</string>
+    <string name="profile_lodging_fact_distinct">Ya se alojó en %1$s.</string>
+    <string name="profile_lodging_fact_top_city">Ciudad con más alojamientos: %1$s.</string>
+
+    <string name="profile_car_stat_trips">Ya alquiló auto en %1$s.</string>
+    <string name="profile_car_stat_total_days">En total, ya alquiló autos por %1$s.</string>
+    <string name="profile_car_record_longest">Alquiler más largo: %1$s, con %2$s.</string>
+    <string name="profile_car_fact_top_agency">%1$s es su agencia de alquiler más utilizada.</string>
+
+    <string name="profile_other_stat_total">Ya registró %1$s además de vuelos.</string>
+    <string name="profile_other_stat_top_type">%1$s es su medio de transporte alternativo más usado.</string>
+    <string name="profile_other_record_top_year">Año con más trayectos: %1$s, con %2$s.</string>
+    <string name="profile_other_fact_first_type_year">Su primer viaje en %1$s fue en %2$s.</string>
+
+    <plurals name="profile_plural_trips">
+        <item quantity="one">%d viaje</item>
+        <item quantity="other">%d viajes</item>
+    </plurals>
+    <plurals name="profile_plural_trips_completed">
+        <item quantity="one">%d viaje completado</item>
+        <item quantity="other">%d viajes completados</item>
+    </plurals>
+    <plurals name="profile_plural_car_trips">
+        <item quantity="one">%d viaje con auto alquilado</item>
+        <item quantity="other">%d viajes con auto alquilado</item>
+    </plurals>
+    <plurals name="profile_plural_cities">
+        <item quantity="one">%d ciudad</item>
+        <item quantity="other">%d ciudades</item>
+    </plurals>
+    <plurals name="profile_plural_countries">
+        <item quantity="one">%d país</item>
+        <item quantity="other">%d países</item>
+    </plurals>
+    <plurals name="profile_plural_flights">
+        <item quantity="one">%d vuelo</item>
+        <item quantity="other">%d vuelos</item>
+    </plurals>
+    <plurals name="profile_plural_flights_completed">
+        <item quantity="one">%d vuelo realizado</item>
+        <item quantity="other">%d vuelos realizados</item>
+    </plurals>
+    <plurals name="profile_plural_airlines">
+        <item quantity="one">%d aerolínea diferente</item>
+        <item quantity="other">%d aerolíneas diferentes</item>
+    </plurals>
+    <plurals name="profile_plural_nights">
+        <item quantity="one">%d noche</item>
+        <item quantity="other">%d noches</item>
+    </plurals>
+    <plurals name="profile_plural_nights_hosted">
+        <item quantity="one">%d noche alojado</item>
+        <item quantity="other">%d noches alojado</item>
+    </plurals>
+    <plurals name="profile_plural_places">
+        <item quantity="one">%d lugar diferente</item>
+        <item quantity="other">%d lugares diferentes</item>
+    </plurals>
+    <plurals name="profile_plural_days">
+        <item quantity="one">%d día</item>
+        <item quantity="other">%d días</item>
+    </plurals>
+    <plurals name="profile_plural_records">
+        <item quantity="one">%d registro</item>
+        <item quantity="other">%d registros</item>
+    </plurals>
+    <plurals name="profile_plural_times">
+        <item quantity="one">%d vez</item>
+        <item quantity="other">%d veces</item>
+    </plurals>
+    <plurals name="profile_plural_transports">
+        <item quantity="one">%d trayecto</item>
+        <item quantity="other">%d trayectos</item>
+    </plurals>
+    <plurals name="profile_plural_transports_recorded">
+        <item quantity="one">%d trayecto registrado</item>
+        <item quantity="other">%d trayectos registrados</item>
+    </plurals>
+    <plurals name="profile_plural_summary_trips">
+        <item quantity="one">Viaje completado</item>
+        <item quantity="other">Viajes completados</item>
+    </plurals>
+    <plurals name="profile_plural_summary_countries">
+        <item quantity="one">País visitado</item>
+        <item quantity="other">Países visitados</item>
+    </plurals>
+    <plurals name="profile_plural_summary_cities">
+        <item quantity="one">Ciudad visitada</item>
+        <item quantity="other">Ciudades visitadas</item>
+    </plurals>
+    <plurals name="profile_plural_summary_flights">
+        <item quantity="one">Vuelo realizado</item>
+        <item quantity="other">Vuelos realizados</item>
+    </plurals>
+    <plurals name="profile_plural_summary_car_rentals">
+        <item quantity="one">Auto alquilado</item>
+        <item quantity="other">Autos alquilados</item>
+    </plurals>
+
+    <!-- ── Inicio ─────────────────────────────────────────── -->
+    <string name="home_next_flight">Próximo Vuelo</string>
+    <string name="home_tab_cards">Tarjetas</string>
+    <string name="home_tab_lounges">Salas</string>
+    <string name="home_tab_flights">Vuelos activos</string>
+    <string name="home_tab_travels">Viajes</string>
+    <string name="home_quick_access">Acceso Rápido</string>
+    <string name="home_add_flight">Agregar Vuelo</string>
+    <string name="home_register_lounge">Registrar Sala VIP</string>
+    <string name="home_register_card">Registrar Tarjeta de Crédito</string>
+    <string name="home_register_program">Registrar Programa de Acceso</string>
+    <string name="home_add_travel">Agregar Viaje</string>
+    <string name="home_information">Información</string>
+    <string name="home_info_next_trip">Su viaje a %1$s es dentro de %2$d días.</string>
+    <string name="home_info_next_trip_tomorrow">Su viaje a %1$s es mañana.</string>
+    <string name="home_info_next_trip_today">¡Su viaje a %1$s es hoy!</string>
+    <string name="home_info_ongoing_trip">Está de viaje a %1$s, ¡disfrute!</string>
+    <string name="home_info_last_day_trip">Hoy es tu último día en %1$s. ¡Es hora de decir adiós!</string>
+    <string name="home_info_no_next_trip">No tiene ningún viaje programado.</string>
+    <string name="home_info_deja_vu_last_year">El año pasado, en esta época, usted estaba en %1$s.</string>
+    <string name="home_info_deja_vu_year">En %1$d, en esta época, usted estaba en %2$s.</string>
+    <string name="home_favorite_lounges">Salas VIP para tu próximo vuelo</string>
+    <string name="home_no_flights">Ningún vuelo registrado</string>
+    <string name="home_access_badge">Acceso</string>
+    <string name="home_onboarding_no_card_title">Bienvenido a Trip Control</string>
+    <string name="home_onboarding_no_card_message">Comience registrando su primera tarjeta para descubrir a qué salas VIP puede acceder.</string>
+    <string name="home_onboarding_no_card_cta">Agregar tarjeta</string>
+    <string name="home_onboarding_has_card_title">¡Todo listo con sus tarjetas!</string>
+    <string name="home_onboarding_has_card_message">Ahora agregue su primer vuelo para seguir el estado y recibir notificaciones importantes.</string>
+    <string name="home_onboarding_has_card_cta">Agregar vuelo</string>
+    <string name="home_onboarding_no_travel_title">¡Todo listo con sus vuelos!</string>
+    <string name="home_onboarding_no_travel_message">Cree su primer viaje y organice todos sus desplazamientos en un solo lugar.</string>
+    <string name="home_onboarding_no_travel_cta">Crear viaje</string>
+    <string name="home_onboarding_no_lodging_title">¡Viaje registrado!</string>
+    <string name="home_onboarding_no_lodging_message">Agregue el alojamiento de su viaje para tener todo organizado en un solo lugar.</string>
+    <string name="home_onboarding_no_lodging_cta">Agregar alojamiento</string>
+
+    <!-- ── Salas (lista) ──────────────────────────────────── -->
+    <string name="lounges_title">Salas VIP</string>
+    <string name="lounges_visit_history">Historial de visitas</string>
+    <string name="lounges_new_lounge">Nueva Sala VIP</string>
+    <string name="lounges_search_hint">Buscar salas o aeropuerto…</string>
+    <string name="lounges_filter_all">Todos</string>
+    <string name="lounges_filter_favorites">Favoritos</string>
+    <string name="lounges_filter_next_trip">Próximo vuelo</string>
+    <string name="lounges_filter_national">Nacional</string>
+    <string name="lounges_filter_international">Internacional</string>
+    <string name="lounges_filter_mine">Mis Salas</string>
+    <string name="lounges_not_found">Ninguna sala encontrada</string>
+
+    <!-- ── Detalle de la Sala ─────────────────────────────── -->
+    <string name="detail_edit_lounge">Editar sala</string>
+    <string name="detail_delete_lounge">Eliminar sala</string>
+    <string name="detail_favorite">Marcar como favorita</string>
+    <string name="detail_amenities">COMODIDADES</string>
+    <string name="detail_check_access">Verificar Acceso</string>
+    <string name="detail_delete_title">¿Eliminar sala?</string>
+    <string name="detail_delete_body">La sala \"%1$s\" y las utilizaciones registradas para ella serán eliminadas. Esta acción no se puede deshacer.</string>
+    <string name="detail_access_confirmed">Acceso Confirmado</string>
+    <string name="detail_no_access">Sin Acceso Disponible</string>
+    <string name="detail_balance_by_card">Saldo disponible por tarjeta y programa</string>
+    <string name="detail_no_card_covers">Ninguna tarjeta registrada cubre este lounge</string>
+    <string name="detail_register_use">Registrar Utilización</string>
+
+    <!-- ── Tarjetas (lista) ───────────────────────────────── -->
+    <string name="cards_title">Mis Tarjetas</string>
+    <string name="cards_new_card">Nueva tarjeta</string>
+    <string name="cards_delete_detailed_title">Eliminar tarjeta</string>
+    <string name="cards_delete_detailed_intro">Esta tarjeta tiene:</string>
+    <string name="cards_delete_detailed_benefits">%1$d beneficio(s)</string>
+    <string name="cards_delete_detailed_utilizacoes">%1$d utilización(es) registrada(s)</string>
+    <string name="cards_delete_detailed_consequence_title">Al eliminarla se eliminarán permanentemente:</string>
+    <string name="cards_delete_detailed_consequence_benefits">todos los beneficios</string>
+    <string name="cards_delete_detailed_consequence_utilizacoes">todo el historial de utilizaciones asociado</string>
+    <string name="cards_accessible_lounges">Salas Accesibles</string>
+    <string name="cards_no_lounges">Ninguna sala registrada para esta tarjeta</string>
+    <string name="cards_see_all_lounges">Ver todas las salas</string>
+    <string name="cards_edit">Editar tarjeta</string>
+    <string name="cards_delete">Eliminar tarjeta</string>
+
+    <!-- ── Edición de Tarjeta ─────────────────────────────── -->
+    <string name="card_edit_title_edit">Editar Tarjeta</string>
+    <string name="card_edit_title_new">Nueva Tarjeta</string>
+    <string name="card_edit_name_label">Nombre de la tarjeta</string>
+    <string name="card_edit_bank_label">Banco</string>
+    <string name="card_edit_brand_label">Marca</string>
+    <string name="card_edit_brand_name_max">Nombre de la marca (máx. 10)</string>
+    <string name="card_edit_last_four">Últimos 4 dígitos</string>
+    <string name="card_edit_style">Estilo de la tarjeta</string>
+    <string name="card_edit_benefits">Programas de Acceso</string>
+    <string name="card_edit_no_programs">Ningún programa registrado. Registre programas en Configuración › Programas de acceso para vincular beneficios.</string>
+    <string name="card_edit_access_quantity">Cantidad de accesos</string>
+    <string name="card_edit_access_validity">Validez de los accesos</string>
+    <string name="card_edit_access_validity_clear">Quitar validez</string>
+
+    <string name="card_edit_delete_button">Eliminar Tarjeta</string>
+    <string name="card_edit_save_button">Guardar Tarjeta</string>
+    <string name="card_edit_notes_hint">Notas personales (opcional)</string>
+    <string name="card_edit_remove_program_title">¿Quitar programa?</string>
+    <string name="card_edit_remove_program_body">El programa %1$s tiene %2$d utilización(es) registrada(s) en esta tarjeta. Al quitarlo, todo ese historial se eliminará permanentemente. ¿Desea continuar?</string>
+
+    <!-- ── Programas ──────────────────────────────────────── -->
+    <string name="programs_title">Programas de Acceso</string>
+    <string name="programs_new">Nuevo programa</string>
+    <string name="programs_none">Ningún programa registrado</string>
+    <string name="programs_delete_title">¿Eliminar programa?</string>
+    <string name="programs_delete_consequence_no_lounges">Ninguna sala VIP usa este programa - la eliminación no afecta ningún otro registro</string>
+    <string name="programs_cannot_delete_title">No es posible eliminar</string>
+    <string name="programs_cannot_delete_body">Hay beneficios de tarjetas vinculados al programa \"%1$s\". Elimine esos beneficios antes de eliminar el programa.</string>
+    <string name="programs_form_new_title">Nuevo Programa de Acceso</string>
+    <string name="programs_form_edit_title">Editar Programa de Acceso</string>
+    <string name="programs_acronym_label">Sigla</string>
+
+    <!-- ── Configuración ──────────────────────────────────── -->
+    <string name="settings_title">Configuración</string>
+    <string name="settings_tap_to_set_name">Toque para definir su nombre</string>
+    <string name="settings_tap_to_edit">Toque para editar</string>
+    <string name="settings_section_registrations">Registros</string>
+    <string name="settings_programs_label">Programas de acceso Sala Vip</string>
+    <string name="settings_programs_sub">Registrar, editar y eliminar programas</string>
+    <string name="settings_section_flights">Configuración de Vuelos</string>
+    <string name="settings_flights_sub">Aerolíneas y notificaciones de vuelos</string>
+    <string name="settings_section_appearance">Apariencia</string>
+    <string name="delete_dialog_irreversible">Esta acción no se podrá deshacer.</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="theme_system">Seguir el sistema</string>
+    <string name="settings_accent_color">Color de acento</string>
+    <string name="settings_section_language">Idioma y Región</string>
+    <string name="settings_language_subsection">Idioma</string>
+    <string name="settings_language_region_block">Idioma, fecha y hora</string>
+    <string name="settings_date_format_label">Formato de fecha</string>
+    <string name="settings_date_format_automatic">Automático</string>
+    <string name="settings_date_format_dmy">DD/MM/AAAA</string>
+    <string name="settings_date_format_mdy">MM/DD/AAAA</string>
+    <string name="settings_time_format_label">Formato de hora</string>
+    <string name="settings_time_format_automatic">Automático</string>
+    <string name="settings_time_format_24h">24 horas</string>
+    <string name="settings_time_format_12h">12 horas (AM/PM)</string>
+    <string name="settings_section_backup">Copia de Seguridad</string>
+    <string name="settings_section_backup_local">Copia de Seguridad Local</string>
+    <string name="settings_section_backup_cloud">Copia de Seguridad en la Nube</string>
+    <string name="settings_export_backup">Copia de Seguridad Local</string>
+    <string name="settings_export_sub">Guardar una copia de seguridad en este dispositivo.</string>
+    <string name="settings_import_backup">Importar Copia de Seguridad Local</string>
+    <string name="settings_import_sub">Restaurar una copia de seguridad de este dispositivo.</string>
+    <string name="cloud_sign_in">Iniciar sesión con Google</string>
+    <string name="cloud_sign_in_sub">Active la copia de seguridad automática en la nube</string>
+    <string name="cloud_connected_as">Conectado como</string>
+    <string name="cloud_backup_now">Copia de Seguridad en la Nube</string>
+    <string name="cloud_backup_in_progress">Enviando copia de seguridad…</string>
+    <string name="cloud_restore">Restaurar Copia de Seguridad de la Nube</string>
+    <string name="cloud_restore_sub">Descargar y restaurar la última copia de seguridad.</string>
+    <string name="cloud_restore_in_progress">Restaurando desde la Nube…</string>
+    <string name="cloud_sign_out">Cerrar sesión de Google</string>
+    <string name="cloud_status_synced">Sincronizado</string>
+    <string name="cloud_status_pending">Copia de seguridad pendiente</string>
+    <string name="cloud_status_error">Error de sincronización</string>
+    <string name="cloud_last_backup">Última copia de seguridad: %1$s</string>
+    <string name="cloud_never">Nunca</string>
+    <string name="cloud_login_success">Cuenta de Google conectada</string>
+    <string name="cloud_login_cancelled">Inicio de sesión cancelado</string>
+    <string name="cloud_login_error">Error al iniciar sesión con Google</string>
+    <string name="cloud_logout_success">Cuenta de Google desconectada</string>
+    <string name="cloud_backup_success">Copia de seguridad enviada a la nube</string>
+    <string name="cloud_backup_error">Error en la copia de seguridad en la nube</string>
+    <string name="cloud_restore_success">Copia de seguridad restaurada desde la nube</string>
+    <string name="cloud_restore_error">Error al restaurar desde la nube</string>
+    <string name="cloud_no_backup">Ninguna copia de seguridad encontrada en la nube</string>
+    <string name="cloud_not_signed_in">Inicie sesión con su cuenta de Google primero</string>
+    <string name="cloud_offline">Sin conexión - la copia de seguridad quedará pendiente</string>
+    <string name="cloud_restore_picker_title">Elija una copia de seguridad</string>
+    <string name="cloud_auto_backup_title">Copia de seguridad automática semanal</string>
+    <string name="cloud_auto_backup_sub">Cuando está activada, la copia de seguridad se realiza automáticamente cada 7 días.</string>
+    <string name="cloud_travel_mode_backup_title">Copia de seguridad en Modo Viaje</string>
+    <string name="cloud_travel_mode_backup_sub">Cuando está activada, la copia de seguridad de los gastos se realiza automáticamente durante los períodos de sus viajes.</string>
+    <string name="cloud_manage_backups">Administrar copias de seguridad en la nube</string>
+    <string name="cloud_manage_backups_title">Administrar copias de seguridad en la nube</string>
+    <string name="cloud_manage_delete_error">Error al eliminar la copia de seguridad</string>
+    <string name="cloud_delete_backup_title">¿Eliminar esta copia de seguridad?</string>
+    <string name="cloud_backup_size_unavailable">Tamaño no disponible</string>
+    <string name="cloud_lock_backup">Bloquear backup</string>
+    <string name="cloud_unlock_backup">Desbloquear backup</string>
+    <string name="cloud_manage_lock_error">Error al bloquear el backup</string>
+    <!-- AJUSTE (Excluir todos os backups) -->
+    <string name="cloud_delete_all_backups_button">Eliminar todos los backups</string>
+    <string name="cloud_delete_all_backups_title">¿Eliminar todos los backups?</string>
+    <string name="cloud_delete_all_backups_intro">Esto eliminará %1$d backup(s) no bloqueados de esta cuenta. Los backups bloqueados no se verán afectados.</string>
+    <string name="cloud_delete_all_backups_success">Backups eliminados con éxito</string>
+    <string name="cloud_backup_origin_automatic">Automático</string>
+    <string name="cloud_backup_origin_manual">Manual</string>
+    <string name="cloud_backup_origin_travel_mode">Modo Viaje</string>
+    <string name="cloud_backup_origin_unknown">No identificado</string>
+
+    <!-- ── Actualización en la app (flujo Play Core Flexible) ── -->
+    <string name="update_available_title">Nueva versión disponible</string>
+    <string name="update_available_message">Hay una nueva versión de Trip Control disponible. Actualice para recibir mejoras y correcciones.</string>
+    <string name="update_now">Actualizar ahora</string>
+    <string name="update_later">Después</string>
+    <string name="update_ready_title">Actualización lista</string>
+    <string name="update_ready_message">La actualización se descargó. Reinicie la app para completar la instalación.</string>
+    <string name="update_restart">Reiniciar ahora</string>
+    <string name="settings_section_about">Acerca de</string>
+    <string name="licenses_title">Licencias de código abierto</string>
+    <string name="licenses_version_label">Versión %1$s</string>
+    <string name="licenses_subtitle_libraries">Bibliotecas y tecnologías utilizadas en el desarrollo de esta aplicación.</string>
+    <string name="licenses_section_libraries">Bibliotecas y tecnologías</string>
+    <string name="licenses_section_data_sources">Fuentes de datos</string>
+    <string name="licenses_section_apis">APIs y servicios</string>
+    <string name="licenses_lib_kotlin">Kotlin</string>
+    <string name="licenses_lib_kotlin_license">Apache 2.0</string>
+    <string name="licenses_lib_androidx">AndroidX</string>
+    <string name="licenses_lib_androidx_license">Apache 2.0</string>
+    <string name="licenses_lib_compose">Jetpack Compose</string>
+    <string name="licenses_lib_compose_license">Apache 2.0</string>
+    <string name="licenses_lib_room">Room</string>
+    <string name="licenses_lib_room_license">Apache 2.0</string>
+    <string name="licenses_lib_hilt">Hilt</string>
+    <string name="licenses_lib_hilt_license">Apache 2.0</string>
+    <string name="licenses_lib_lottie">Lottie</string>
+    <string name="licenses_lib_lottie_license">Apache 2.0</string>
+    <string name="licenses_lib_image_cropper">Android Image Cropper</string>
+    <string name="licenses_lib_image_cropper_license">Apache 2.0</string>
+    <string name="licenses_lib_kotlinx_serialization">kotlinx.serialization</string>
+    <string name="licenses_lib_kotlinx_serialization_license">Apache 2.0</string>
+    <string name="licenses_lib_play_services">Google Play Services</string>
+    <string name="licenses_lib_play_services_license">Términos de Google</string>
+    <string name="licenses_data_ibge">IBGE</string>
+    <string name="licenses_data_ibge_license">CC BY 4.0</string>
+    <string name="licenses_data_geonames">GeoNames.org</string>
+    <string name="licenses_data_geonames_license">CC BY 4.0</string>
+    <string name="licenses_data_openflights">OpenFlights</string>
+    <string name="licenses_data_openflights_license">Open Database</string>
+    <string name="licenses_api_aerodatabox">AeroDataBox API</string>
+    <string name="licenses_api_aerodatabox_license">Servicio externo</string>
+    <string name="licenses_footer_legal">Las bibliotecas, tecnologías, fuentes de datos y servicios utilizados en esta aplicación permanecen sujetos a las respectivas licencias y términos de uso de sus proyectos y proveedores.</string>
+    <string name="licenses_copyright">© 2026 Daniel Poiares</string>
+
+    <!-- ── Estadísticas para nerds ────────────────────────── -->
+    <string name="settings_licenses_label">Licencias de código abierto</string>
+    <string name="settings_nerd_stats_label">Estadísticas para nerds</string>
+    <string name="nerd_stats_title">Estadísticas para nerds</string>
+    <string name="nerd_stats_intro">Detalles técnicos sobre esta aplicación y su infraestructura local — ningún dato personal de tus viajes aparece aquí.</string>
+    <string name="nerd_stats_section_app">Aplicación</string>
+    <string name="nerd_stats_version_name">Versión instalada</string>
+    <string name="nerd_stats_version_code">Version Code</string>
+    <string name="nerd_stats_min_sdk">SDK mínimo compatible</string>
+    <string name="nerd_stats_target_sdk">SDK objetivo</string>
+    <string name="nerd_stats_section_database">Base de datos</string>
+    <string name="nerd_stats_schema_version">Versión del esquema (Room)</string>
+    <string name="nerd_stats_db_size">Tamaño de la base de datos local</string>
+    <string name="nerd_stats_entities_declared">Entidades declaradas en el código</string>
+    <string name="nerd_stats_tables_real">Tablas reales en la base de datos</string>
+    <string name="nerd_stats_tables_real_sub">Puede diferir del número de entidades — no toda entidad Room equivale exactamente a una tabla</string>
+    <string name="nerd_stats_section_migrations">Migraciones</string>
+    <string name="nerd_stats_migrations_count">Migraciones definidas en el código</string>
+    <string name="nerd_stats_migrations_sub">Cuántas ya se ejecutaron en este dispositivo específico no es una información disponible</string>
+    <string name="nerd_stats_section_storage">Almacenamiento</string>
+    <string name="nerd_stats_app_storage">Espacio ocupado por los datos de la app</string>
+    <string name="nerd_stats_app_storage_sub">Base de datos, preferencias y archivos internos en este dispositivo</string>
+    <string name="nerd_stats_section_embedded">Datos integrados</string>
+    <string name="nerd_stats_embedded_airports">Aeropuertos en el catálogo integrado</string>
+    <string name="nerd_stats_embedded_cities">Ciudades en el catálogo integrado</string>
+    <string name="nerd_stats_embedded_lounges">Salas VIP en el catálogo integrado</string>
+    <string name="nerd_stats_section_backup">Copia de seguridad</string>
+    <string name="nerd_stats_backup_format_version">Versión del formato de copia de seguridad</string>
+    <string name="nerd_stats_last_cloud_backup">Última copia de seguridad en la nube</string>
+    <string name="nerd_stats_last_cloud_backup_never">Ninguna copia de seguridad realizada todavía</string>
+    <string name="nerd_stats_section_environment">Entorno</string>
+    <string name="nerd_stats_android_version">Versión de Android</string>
+    <string name="nerd_stats_api_level">Nivel de API del dispositivo</string>
+    <string name="nerd_stats_device">Dispositivo</string>
+    <string name="settings_your_name">Su nombre</string>
+    <string name="settings_how_to_call">¿Cómo debemos llamarlo?</string>
+    <string name="settings_confirm_import_title">¿Confirmar importación?</string>
+    <string name="settings_confirm_import_body_categories">Los datos de las categorías seleccionadas (%1$s) serán reemplazados. Esta acción no se puede deshacer.</string>
+    <string name="settings_replace">Reemplazar</string>
+    <string name="settings_export_success">Copia de seguridad exportada con éxito.</string>
+    <string name="settings_export_error">Error al exportar la copia de seguridad.</string>
+    <string name="settings_import_success">Copia de seguridad importada con éxito.</string>
+    <string name="settings_import_error">Archivo inválido o dañado.</string>
+    <string name="settings_import_file_error">No se pudo leer el archivo.</string>
+    <string name="settings_export_dialog_title">Exportar copia de seguridad</string>
+    <string name="settings_export_dialog_subtitle">Seleccione las categorías a exportar</string>
+    <string name="settings_export_dialog_confirm">Exportar</string>
+    <string name="settings_import_dialog_title">Importar copia de seguridad</string>
+    <string name="settings_import_dialog_subtitle">Seleccione las categorías a restaurar</string>
+    <string name="settings_next">Siguiente</string>
+    <string name="settings_backup_select_min">Seleccione al menos una categoría.</string>
+
+    <!-- ── Idioma ─────────────────────────────────────────── -->
+    <string name="language_system">Seguir sistema</string>
+    <string name="language_pt_br">Português (Brasil)</string>
+    <string name="language_en_us">English</string>
+    <string name="language_es">Español</string>
+
+    <!-- ── Vuelos (lista) ─────────────────────────────────── -->
+    <string name="flights_title">Vuelos Activos</string>
+    <string name="flights_add_button">Agregar Vuelo</string>
+    <string name="flights_next_section">Próximo Vuelo</string>
+    <string name="flights_other_section">Otros Vuelos</string>
+    <string name="flights_locator_copied">Localizador copiado.</string>
+    <string name="flights_no_flights">Ningún vuelo registrado</string>
+    <string name="flights_empty_cta">Agregue un vuelo para recibir\nalertas de check-in y embarque</string>
+    <string name="flights_checkin_label">Check-in</string>
+    <string name="flights_delete_title">¿Eliminar vuelo?</string>
+    <string name="flights_delete_body">El vuelo %1$s (%2$s→%3$s) será eliminado y todas las notificaciones canceladas.</string>
+    <string name="flights_view_flight">Ver vuelo</string>
+
+    <string name="flight_view_title">Detalles del Vuelo</string>
+    <string name="flight_view_edit_button">Editar Vuelo</string>
+    <string name="flight_view_linked_trip">Viaje vinculado</string>
+
+    <!-- ── Formulario de Vuelo ─────────────────────────────── -->
+    <string name="flight_form_title_new">Nuevo Vuelo</string>
+    <string name="flight_form_title_edit">Editar Vuelo</string>
+    <string name="flight_form_airline">Aerolínea</string>
+    <string name="flight_form_airline_page">Página %1$d de %2$d</string>
+    <string name="flight_form_select_airline">Seleccionar aerolínea</string>
+    <string name="flight_form_date">Fecha del vuelo</string>
+    <string name="flight_form_select_date">Seleccionar fecha</string>
+    <string name="flight_form_locator">Localizador (opcional)</string>
+    <string name="flight_form_cash_amount">Monto pagado en efectivo</string>
+    <string name="flight_form_miles_amount">Monto pagado en millas</string>
+    <string name="flight_form_seat">Asiento</string>
+    <string name="flight_form_search_button">Buscar vuelo</string>
+    <string name="flight_form_searching">Consultando vuelo…</string>
+    <string name="flight_form_found">¡Vuelo encontrado! Campos completados automáticamente.</string>
+    <string name="flight_form_not_found">No se pudo localizar el vuelo. Complete manualmente.</string>
+    <string name="flight_form_api_error">%1$s Configure una nueva clave en Configuración → Vuelos.</string>
+    <string name="flight_form_rate_limited">¡Calma, piloto! La torre pidió una pausa.</string>
+    <string name="flight_form_route">Ruta</string>
+    <string name="flight_form_origin">Origen (IATA)</string>
+    <string name="flight_form_destination">Destino (IATA)</string>
+    <string name="flight_form_departure_time">Horario de salida</string>
+    <string name="flight_form_arrival_time">Horario de llegada</string>
+    <string name="flight_form_select_time">Seleccionar horario</string>
+    <string name="flight_form_type">Tipo de vuelo</string>
+    <string name="flight_form_domestic">NACIONAL</string>
+    <string name="flight_form_international">INTERNACIONAL</string>
+    <string name="flight_form_type_label">Tipo</string>
+    <string name="flight_form_saving">Guardando…</string>
+    <string name="flight_form_save">Guardar Vuelo</string>
+    <string name="flight_form_save_and_exit">Guardar y salir</string>
+    <string name="flight_form_save_and_add_return">Guardar y añadir vuelta</string>
+    <string name="flight_form_save_and_add_connection">Guardar y añadir conexión</string>
+    <string name="flight_form_exit_title">¿Desea salir sin guardar?</string>
+    <string name="flight_form_exit_body">Los datos completados se perderán.</string>
+    <string name="flight_form_exit_confirm">Salir</string>
+
+    <!-- ── Registrar Utilización ──────────────────────────── -->
+    <string name="register_title">Registrar Utilización</string>
+    <string name="register_step_lounge">Sala</string>
+    <string name="register_step_benefit">Beneficio</string>
+    <string name="register_step_people">Personas</string>
+    <string name="register_step_confirm">Confirmar</string>
+    <string name="register_select_lounge">Seleccione la Sala VIP</string>
+    <string name="register_select_benefit">Seleccione el Beneficio</string>
+    <string name="register_no_benefit">Ningún beneficio disponible para esta sala. Verifique si hay saldo o beneficios válidos.</string>
+    <string name="register_confirm_data">Confirme los Datos</string>
+    <string name="register_summary_lounge">Sala VIP</string>
+    <string name="register_summary_airport">Aeropuerto</string>
+    <string name="register_summary_card">Tarjeta</string>
+    <string name="register_summary_program">Programa</string>
+    <string name="register_summary_companions">Acompañantes</string>
+    <string name="register_summary_total">Consumo total</string>
+
+    <!-- ── Historial ──────────────────────────────────────── -->
+    <string name="history_title">Historial</string>
+    <string name="history_register_button">Registrar utilización</string>
+    <string name="history_empty">Ninguna utilización registrada</string>
+    <string name="history_delete_title">¿Eliminar utilización?</string>
+    <string name="history_delete_body">El registro será eliminado y el saldo del beneficio se recalculará.</string>
+    <string name="history_deleted">Utilización eliminada</string>
+    <string name="history_total_consumption">Consumo total: %1$d</string>
+    <string name="history_edit_title">Editar utilización</string>
+
+    <!-- ── Configuración de Vuelos ─────────────────────────── -->
+    <string name="flight_settings_title">Configuración de Vuelos</string>
+    <string name="flight_settings_airlines_section">Aerolíneas</string>
+    <string name="flight_settings_add_airline">Agregar aerolínea</string>
+    <string name="flight_settings_checkin_sub">Check-in: %1$dh nac / %2$dh int</string>
+    <string name="flight_settings_delete_airline_title">¿Eliminar aerolínea?</string>
+    <string name="flight_settings_airline_removed">%1$s (%2$s) será eliminada.</string>
+    <string name="flight_settings_airline_in_use_warning">Esta aerolínea se utiliza en %1$d vuelo(s). Los vuelos seguirán existiendo normalmente, pero dejarán de mostrar el nombre personalizado y pasarán a usar solo el código IATA. ¿Desea continuar?</string>
+    <string name="flight_settings_edit_airline">Editar Aerolínea</string>
+    <string name="flight_settings_new_airline">Nueva Aerolínea</string>
+    <string name="flight_settings_iata_code_label">Código IATA</string>
+    <string name="flight_settings_airline_name_label">Nombre de la aerolínea</string>
+    <string name="flight_settings_checkin_nac_label">Check-in Nac (h)</string>
+    <string name="flight_settings_checkin_int_label">Check-in Int (h)</string>
+    <string name="flight_settings_checkin_url_label">Enlace de check-in (opcional)</string>
+    <string name="flight_settings_url_error">Indique una URL válida (http:// o https://)</string>
+
+    <!-- ── Edición de Sala VIP ────────────────────────────── -->
+    <string name="sala_edit_title_edit">Editar Sala VIP</string>
+    <string name="sala_edit_title_new">Nueva Sala VIP</string>
+    <string name="sala_edit_name_label">Nombre de la sala</string>
+    <string name="sala_edit_name_hint">Ej.: GRU Premium Lounge</string>
+    <string name="sala_edit_iata_label">Código IATA del aeropuerto</string>
+    <string name="sala_edit_iata_hint">Ej.: GRU</string>
+    <string name="sala_edit_city_label">Ciudad, Estado, País</string>
+    <string name="sala_edit_city_hint">Ej.: São Paulo</string>
+    <string name="sala_edit_country_label">País</string>
+    <string name="sala_edit_country_hint">Ej.: Brasil</string>
+    <string name="sala_edit_terminal_label">Terminal</string>
+    <string name="sala_edit_terminal_hint">Ej.: 3</string>
+    <string name="sala_edit_opening_hours_hint">Ej.: 24 horas</string>
+    <string name="sala_edit_localizacao_hint">Ej.: Terminal 2, Piso 1, Puerta G</string>
+    <string name="sala_edit_how_to_get_hint">Ej.: Suba la escalera mecánica y gire a la izquierda</string>
+    <string name="sala_edit_rating_label">Calificación</string>
+    <string name="sala_edit_rating_desc">Nota %1$d</string>
+    <string name="detail_rating_none">Sin calificación</string>
+    <string name="sala_edit_programs_section">Programas Aceptados</string>
+    <string name="sala_edit_no_programs">Ningún programa registrado. Registre programas en Configuración › Programas de acceso.</string>
+    <string name="sala_edit_amenities_section">Comodidades</string>
+    <string name="sala_edit_access_rules_hint">Describa las reglas de acceso</string>
+    <string name="sala_edit_mark_favorite">Marcar como favorita</string>
+    <string name="sala_edit_delete_button">Eliminar Sala VIP</string>
+    <string name="sala_edit_save_button">Guardar Sala VIP</string>
+    <string name="sala_edit_delete_title">¿Eliminar sala?</string>
+    <string name="sala_edit_delete_item_programs">%1$d programa(s) de acceso vinculado(s) a esta sala</string>
+    <string name="sala_edit_delete_consequence_title">Qué sucede:</string>
+    <string name="sala_edit_delete_consequence_history">El historial de utilizaciones de esta sala se mantiene, sin vínculo con ninguna sala</string>
+    <string name="sala_edit_delete_consequence_favorite">Será eliminada de los favoritos</string>
+
+    <!-- ── Notificaciones ─────────────────────────────────── -->
+    <string name="notif_channel_name">Alertas de Vuelo</string>
+    <string name="notif_channel_desc">Notificaciones de check-in, embarque y hora de ir al aeropuerto</string>
+    <string name="notif_checkin_open_title">Check-in abierto • %1$s</string>
+    <string name="notif_checkin_open_body">El check-in del vuelo %1$s %2$s (%3$s→%4$s) abrió. ¡Hágalo ahora!</string>
+    <string name="notif_airport_title">Hora de ir al aeropuerto</string>
+    <string name="notif_airport_body">Su vuelo %1$s %2$s a %3$s despega a las %4$s. ¡Es hora de ir al aeropuerto!</string>
+    <string name="notif_boarding_open_title">Embarque abierto • %1$s</string>
+    <string name="notif_boarding_open_body">%1$s %2$s (%3$s→%4$s) - embarque abierto. Diríjase a la puerta.</string>
+    <string name="notif_boarding_closing_title">Embarque cerrando • %1$s</string>
+    <string name="notif_boarding_closing_body">¡Última llamada! El embarque del vuelo %1$s %2$s a %3$s está cerrando. ¡Apúrese!</string>
+    <string name="notif_bags_title">Prepare las maletas</string>
+    <string name="notif_bags_body">Viaja dentro de una semana a %1$s.</string>
+
+    <!-- ── Secciones de Copia de Seguridad ─────────────────── -->
+    <string name="backup_section_settings">Configuración General</string>
+    <string name="backup_section_lounges">Salas VIP</string>
+    <string name="backup_section_cards">Tarjetas</string>
+    <string name="backup_section_programs">Programas de Acceso</string>
+    <string name="backup_section_history">Historial de Utilizaciones</string>
+    <string name="backup_section_flights">Vuelos</string>
+    <string name="backup_section_airlines">Aerolíneas</string>
+    <string name="backup_section_travels">Viajes</string>
+
+    <!-- ── Colores de acento ──────────────────────────────── -->
+    <string name="accent_fire">Naranja Fuego</string>
+    <string name="accent_jasper">Rojo Jaspe</string>
+    <string name="accent_petroleum">Azul Petróleo</string>
+    <string name="accent_green">Verde Esmeralda</string>
+    <string name="accent_purple">Violeta Amatista</string>
+    <string name="accent_silver">Gris Plata</string>
+    <string name="accent_gold">Amarillo Oro</string>
+    <string name="accent_diamond">Azul Diamante</string>
+
+    <!-- ── Comodidades ────────────────────────────────────── -->
+    <string name="amenity_wifi">Wi-Fi</string>
+    <string name="amenity_food">Comidas</string>
+    <string name="amenity_bar">Bar</string>
+    <string name="amenity_shower">Ducha</string>
+    <string name="amenity_quiet">Silencioso</string>
+    <string name="amenity_coffee">Café</string>
+    <string name="amenity_business">Trabajo</string>
+
+    <!-- ── Tipo de Vuelo ──────────────────────────────────── -->
+    <string name="flight_type_outbound">IDA</string>
+    <string name="flight_type_return">VUELTA</string>
+    <string name="flight_type_connection">CONEXIÓN</string>
+
+    <!-- ── Plurales ───────────────────────────────────────── -->
+    <plurals name="remaining_accesses">
+        <item quantity="one">%1$d acceso restante</item>
+        <item quantity="other">%1$d accesos restantes</item>
+    </plurals>
+
+    <plurals name="companions_count">
+        <item quantity="one">%1$d acompañante</item>
+        <item quantity="other">%1$d acompañantes</item>
+    </plurals>
+
+    <plurals name="total_consumption_accesses">
+        <item quantity="one">Consumo total: %1$d acceso</item>
+        <item quantity="other">Consumo total: %1$d accesos</item>
+    </plurals>
+
+    <plurals name="register_limit_accesses">
+        <item quantity="one">Límite por saldo: hasta %1$d acceso en este registro</item>
+        <item quantity="other">Límite por saldo: hasta %1$d accesos en este registro</item>
+    </plurals>
+
+    <!-- ── Configuración Inicial (primera instalación) ─────── -->
+    <string name="onboarding_end_setup">Terminar configuración</string>
+    <string name="onboarding_continue">Continuar</string>
+    <string name="onboarding_skip">Omitir</string>
+    <string name="onboarding_skip_for_now">Omitir por ahora</string>
+    <string name="onboarding_google_title">Conecta tu cuenta de Google</string>
+    <string name="onboarding_google_description">Mantén tus datos guardados y recuperables en cualquier momento.</string>
+    <string name="onboarding_google_connect">Conectar con Google</string>
+    <string name="onboarding_google_connected_title">Cuenta conectada</string>
+    <string name="onboarding_google_connected_description">Estás conectado como %1$s.</string>
+    <string name="onboarding_google_error">No se pudo conectar. Inténtalo de nuevo u omite este paso.</string>
+    <string name="onboarding_travel_title">Crea tu primer viaje</string>
+    <string name="onboarding_travel_description">Organiza destinos, vuelos y toda la información de tu viaje en un solo lugar.</string>
+    <string name="onboarding_travel_create">Crear mi viaje</string>
+    <string name="onboarding_flight_title">Agrega un vuelo</string>
+    <string name="onboarding_flight_description">Controla horarios, localizador y alertas de check-in y abordaje.</string>
+    <string name="onboarding_flight_add_to_travel">Agregar vuelo al viaje</string>
+    <string name="onboarding_flight_create">Agregar vuelo</string>
+    <string name="onboarding_card_title">Agrega tu tarjeta</string>
+    <string name="onboarding_card_description">Registra tu tarjeta para consultar salas VIP y beneficios.</string>
+    <string name="onboarding_card_create">Agregar tarjeta</string>
+    <string name="onboarding_finish_title">¡Todo listo!</string>
+    <string name="onboarding_finish_description">Tu configuración inicial se completó. Ya puedes disfrutar Trip Control.</string>
+    <string name="onboarding_finish_start">Empezar a usar</string>
+    <string name="onboarding_backup_found_title">Backup encontrado</string>
+    <string name="onboarding_backup_found_message">Encontramos backups en tu cuenta. ¿Deseas restaurar y recuperar tus datos?</string>
+
+</resources>

@@ -1,0 +1,1070 @@
+[
+  {
+    "loungeId": "seed_bsb_vip_club_dom",
+    "programId": "bradesco_lounge"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_dom",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_dom",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_dom",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_bsb_brb_vip_club",
+    "programId": "brb_lounge"
+  },
+  {
+    "loungeId": "seed_cgh_bradesco_gate5",
+    "programId": "bradesco_lounge"
+  },
+  {
+    "loungeId": "seed_cgh_bradesco_gate8",
+    "programId": "bradesco_lounge"
+  },
+  {
+    "loungeId": "seed_cgh_advantage_emerald",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_cgh_advantage_emerald",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_cgh_advantage_emerald",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_cgh_ambaar",
+    "programId": "bradesco_lounge"
+  },
+  {
+    "loungeId": "seed_cgh_ambaar",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_cgh_ambaar",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_cgh_ambaar",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_gru_bradesco_t2_dom",
+    "programId": "bradesco_lounge"
+  },
+  {
+    "loungeId": "seed_gru_bradesco_t3_int",
+    "programId": "bradesco_lounge"
+  },
+  {
+    "loungeId": "seed_gru_w_premium_t1",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_gru_w_premium_t1",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_gru_w_premium_t1",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_gru_w_premium_t2_dom",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_gru_w_premium_t2_dom",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_gru_w_premium_t2_dom",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_gru_plaza_dom",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_gru_plaza_dom",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_gru_plaza_dom",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_gru_plaza_dom",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_gru_advantage",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_gru_advantage",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_sdu_bradesco",
+    "programId": "bradesco_lounge"
+  },
+  {
+    "loungeId": "seed_sdu_advantage",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_sdu_advantage",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_sdu_plaza",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_sdu_plaza",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_sdu_plaza",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_sdu_ambaar",
+    "programId": "bradesco_lounge"
+  },
+  {
+    "loungeId": "seed_sdu_ambaar",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_sdu_ambaar",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_gig_plaza_dom",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_gig_plaza_dom",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_gig_plaza_dom",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_gig_plaza_dom",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_gig_plaza_int",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_gig_plaza_int",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_gig_plaza_int",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_gig_plaza_int",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_gig_plaza_arrivals",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_gig_plaza_arrivals",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_gig_plaza_arrivals",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_gig_plaza_arrivals",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_vcp_ambaar",
+    "programId": "bradesco_lounge"
+  },
+  {
+    "loungeId": "seed_vcp_ambaar",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_vcp_ambaar",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_vcp_w_premium",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_vcp_w_premium",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_vcp_w_premium",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_cnf_ambaar_gate7",
+    "programId": "bradesco_lounge"
+  },
+  {
+    "loungeId": "seed_cnf_ambaar_gate7",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_cnf_ambaar_gate7",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_cnf_ambaar_gate7",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_cnf_ambaar_gate2",
+    "programId": "bradesco_lounge"
+  },
+  {
+    "loungeId": "seed_cnf_ambaar_gate2",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_cnf_ambaar_gate2",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_cnf_ambaar_gate2",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_cnf_advantage",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_cnf_advantage",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_poa_ambaar_dom",
+    "programId": "bradesco_lounge"
+  },
+  {
+    "loungeId": "seed_poa_ambaar_dom",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_poa_ambaar_dom",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_cwb_bradesco",
+    "programId": "bradesco_lounge"
+  },
+  {
+    "loungeId": "seed_ssa_ambaar_pre",
+    "programId": "bradesco_lounge"
+  },
+  {
+    "loungeId": "seed_ssa_ambaar_pre",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_ssa_ambaar_pre",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_ssa_ambaar_pos",
+    "programId": "bradesco_lounge"
+  },
+  {
+    "loungeId": "seed_ssa_ambaar_pos",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_ssa_ambaar_pos",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_for_ambaar_dom",
+    "programId": "bradesco_lounge"
+  },
+  {
+    "loungeId": "seed_for_ambaar_dom",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_for_ambaar_dom",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_mgf_advantage",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_mgf_advantage",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_rec_w_premium_sao_joao",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_rec_w_premium_sao_joao",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_rec_w_premium_sao_joao",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_rao_w_premium",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_rao_w_premium",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_rao_w_premium",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_mia_av_tap",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_mco_the_club",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_jfk_hellosky",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_ewr_minute_suites",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_lax_virgin_clubhouse",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_lax_virgin_clubhouse",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_ord_swissport",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_dfw_plaza_premium",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_dfw_plaza_premium",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_atl_the_club",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_atl_the_club",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_yyz_plaza_premium_int",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_mex_grand_lounge_elite",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_cun_the_lounge",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_pty_copa_club",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_eze_ezeiza_lounge",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_eze_ezeiza_lounge",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_eze_ezeiza_lounge",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_scl_skyteam",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_lim_the_club",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_lim_the_club",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_bog_el_dorado_lounge",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_lis_ana_lounge",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_mad_cibeles",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_mad_cibeles",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_lhr_no1_lounge",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_lhr_no1_lounge",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_cdg_yotelair",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_ams_aspire_26",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_fco_plaza_premium",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_fco_plaza_premium",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_ist_iga_lounge",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_dxb_marhaba",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_dxb_marhaba",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_doh_al_maha",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_doh_al_maha",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_sin_sats_premier",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_sin_sats_premier",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_hkg_plaza_premium",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_hkg_plaza_premium",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_hkg_plaza_premium",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_icn_sky_hub",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_bkk_miracle",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_bkk_miracle",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_nrt_ana_lounge",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_nrt_ana_lounge",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_syd_plaza_premium_int",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_fte_w_premium_lounge_el_calafate",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_fte_w_premium_lounge_el_calafate",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_fte_w_premium_lounge_el_calafate",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_rel_w_premium_lounge_trelew_rel",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_rel_w_premium_lounge_trelew_rel",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_rel_w_premium_lounge_trelew_rel",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_ush_w_premium_lounge_ushuaia",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_ush_w_premium_lounge_ushuaia",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_ush_w_premium_lounge_ushuaia",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_bel_w_premium_lounge_belem",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_bel_w_premium_lounge_belem",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_bel_w_premium_lounge_belem",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_bel_w_premium_lounge_belem_internacional",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_bel_w_premium_lounge_belem_internacional",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_bel_w_premium_lounge_belem_internacional",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_bel_w_premium_lounge_belem_nacional",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_bel_w_premium_lounge_belem_nacional",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_bel_w_premium_lounge_belem_nacional",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_bsb_brb_vip_club_internacional",
+    "programId": "brb_lounge"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_express_norte",
+    "programId": "bradesco_lounge"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_express_norte",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_express_norte",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_express_norte",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_express_sul",
+    "programId": "bradesco_lounge"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_express_sul",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_express_sul",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_express_sul",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_internacional",
+    "programId": "bradesco_lounge"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_internacional",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_internacional",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_internacional",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_bsb_vip_club_internacional",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_cpv_advantage_vip_lounge",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_cpv_advantage_vip_lounge",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_vcp_advantage_vip_lounge",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_vcp_advantage_vip_lounge",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_cgr_advantage_vip_lounge",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_cgr_advantage_vip_lounge",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_cgb_w_premium_lounge_cuiaba",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_cgb_w_premium_lounge_cuiaba",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_cgb_w_premium_lounge_cuiaba",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_cwb_advantage_vip_lounge",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_cwb_advantage_vip_lounge",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_cwb_advantage_vip_lounge_internacional",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_cwb_advantage_vip_lounge_internacional",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_cwb_w_premium_lounge_curitiba",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_cwb_w_premium_lounge_curitiba",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_cwb_w_premium_lounge_curitiba",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_for_ambaar_club",
+    "programId": "bradesco_lounge"
+  },
+  {
+    "loungeId": "seed_for_ambaar_club",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_for_ambaar_club",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_for_w_premium_lounge_fortaleza_arrival_lounge",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_for_w_premium_lounge_fortaleza_arrival_lounge",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_for_w_premium_lounge_fortaleza_arrival_lounge",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_for_w_premium_lounge_fortaleza_internacional",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_for_w_premium_lounge_fortaleza_internacional",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_for_w_premium_lounge_fortaleza_internacional",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_for_w_premium_lounge_fortaleza_internacional",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_for_w_premium_lounge_fortaleza_nacional",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_for_w_premium_lounge_fortaleza_nacional",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_for_w_premium_lounge_fortaleza_nacional",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_igu_advantage_vip_lounge",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_igu_advantage_vip_lounge",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_gyn_w_premium_lounge_goiania",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_gyn_w_premium_lounge_goiania",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_gyn_w_premium_lounge_goiania",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_rrj_advantage_vip_lounge",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_rrj_advantage_vip_lounge",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_jjd_advantage_vip_lounge",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_jjd_advantage_vip_lounge",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_jpa_advantage_vip_lounge",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_jpa_advantage_vip_lounge",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_joi_advantage_vip_lounge",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_joi_advantage_vip_lounge",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_jdo_advantage_vip_lounge",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_jdo_advantage_vip_lounge",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_ldb_w_premium_lounge_londrina",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_ldb_w_premium_lounge_londrina",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_ldb_w_premium_lounge_londrina",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_mcz_advantage_vip_lounge",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_mcz_advantage_vip_lounge",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_mgf_w_premium_lounge_maringa",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_mgf_w_premium_lounge_maringa",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_mgf_w_premium_lounge_maringa",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_nat_advantage_vip_lounge",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_nat_advantage_vip_lounge",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_nvt_w_premium_lounge_navegantes",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_nvt_w_premium_lounge_navegantes",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_nvt_w_premium_lounge_navegantes",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_pmw_w_premium_lounge_palmas",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_pmw_w_premium_lounge_palmas",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_pmw_w_premium_lounge_palmas",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_poa_ambaar_club",
+    "programId": "bradesco_lounge"
+  },
+  {
+    "loungeId": "seed_poa_ambaar_club",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_poa_ambaar_club",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_poa_w_premium_lounge_porto_alegre",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_poa_w_premium_lounge_porto_alegre",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_poa_w_premium_lounge_porto_alegre",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_poa_w_premium_lounge_porto_alegre",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_rec_w_premium_lounge_recife_frevo",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_rec_w_premium_lounge_recife_frevo",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_rec_w_premium_lounge_recife_frevo",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_rec_w_premium_lounge_recife_frevo",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_sdu_advantage_vip_lounge",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_sdu_advantage_vip_lounge",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_sdu_advantage_vip_lounge_bossa_nova_mall",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_sdu_advantage_vip_lounge_bossa_nova_mall",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_cgh_advantage_vip_lounge",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_cgh_advantage_vip_lounge",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_gru_plaza_premium_lounge",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_gru_plaza_premium_lounge",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_gru_plaza_premium_lounge",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_gru_plaza_premium_lounge",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_gru_w_premium_lounge_guarulhos_t3_the_pier",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_gru_w_premium_lounge_guarulhos_t3_the_pier",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_gru_w_premium_lounge_guarulhos_t3_the_pier",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_gru_w_premium_lounge_guarulhos_t3_the_pier",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_udi_w_premium_lounge_uberlandia",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_udi_w_premium_lounge_uberlandia",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_udi_w_premium_lounge_uberlandia",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_gru_nomad_lounge",
+    "programId": "nomad_pass"
+  },
+  {
+    "loungeId": "seed_jfk_centurion_lounge",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_lax_centurion_lounge",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_sfo_centurion_lounge",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_dfw_centurion_lounge",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_las_sidecar_by_the_centurion_lounge",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_mia_centurion_lounge",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_sea_centurion_lounge",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_lhr_centurion_lounge",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_hkg_centurion_lounge",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_eze_centurion_lounge",
+    "programId": "amex_global_lounge_collection"
+  },
+  {
+    "loungeId": "seed_bps_brt_lounge",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_bps_brt_lounge",
+    "programId": "loungekey"
+  },
+  {
+    "loungeId": "seed_bps_brt_lounge",
+    "programId": "dragon_pass"
+  }
+]

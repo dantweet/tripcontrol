@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    @keyframes tc-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    @keyframes tc-blink { 0%, 100% { box-shadow: 0 0 0 0 rgba(56,214,255,0.55); } 100% { box-shadow: 0 0 0 6px rgba(56,214,255,0); } }
+    body { margin: 0; background: #05070d; }
+    a { color: #4fd1ff; }
+    a:hover { color: #7fe0ff; }
+  </style>
+</helmet>
+<div style="min-height: 100vh; background: radial-gradient(120% 90% at 15% 0%, #0b1626 0%, #05070d 55%, #030408 100%); font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif; display: flex; justify-content: center; padding: 40px 0 80px;">
+  <div style="width: 412px; max-width: 100%; padding: 0 18px;">
+
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 4px 22px;">
+      <div>
+        <div style="color: rgba(255,255,255,0.4); font-size: 12px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase;">Trip Control</div>
+        <div style="color: #fff; font-size: 26px; font-weight: 700; letter-spacing: -0.3px; margin-top: 2px;">Voos</div>
+      </div>
+      <div style="width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.7); font-size: 18px;">+</div>
+    </div>
+
+    <div style="color: rgba(255,255,255,0.45); font-size: 12px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; margin: 4px 4px 12px;">Próximo voo</div>
+    <div style="{{ hero.cardStyle }}">
+      <div style="{{ hero.overlayStyle }}"></div>
+      <div style="position: relative; z-index: 2; display: flex; flex-direction: column; height: 100%;">
+        <div style="display: flex; align-items: flex-start; justify-content: space-between;">
+          <div>
+            <div style="color: rgba(255,255,255,0.55); font-size: 12px; font-weight: 500;">{{ hero.airlineName }}</div>
+            <div style="color: #fff; font-size: 24px; font-weight: 700; margin-top: 2px; letter-spacing: 0.2px;">{{ hero.flightNumber }}</div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <div style="{{ iconBtnStyle }}">✎</div>
+            <div style="{{ iconBtnDeleteStyle }}">🗑</div>
+          </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 12px; margin-top: 18px;">
+          <div style="color: #fff; font-size: 32px; font-weight: 800; letter-spacing: 0.5px;">{{ hero.origin }}</div>
+          <div style="color: #4fd1ff; font-size: 18px; transform: rotate(90deg);">✈</div>
+          <div style="color: #fff; font-size: 32px; font-weight: 800; letter-spacing: 0.5px;">{{ hero.dest }}</div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px;">
+          <div style="{{ chipStyle }}">{{ hero.date }}</div>
+          <div style="{{ chipStyle }}">{{ hero.time }}</div>
+          <div style="{{ chipStyle }}">{{ hero.tipo }}</div>
+          <div style="{{ chipStyle }}">{{ hero.direcao }}</div>
+        </div>
+
+        <div style="flex: 1;"></div>
+        <div style="{{ hero.countdownChipStyle }}">
+          <span style="width: 7px; height: 7px; border-radius: 50%; background: #4fd1ff; display: inline-block; animation: tc-pulse 1.6s ease-in-out infinite;"></span>
+          {{ hero.countdown }}
+        </div>
+      </div>
+    </div>
+
+    <div style="color: rgba(255,255,255,0.45); font-size: 12px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; margin: 26px 4px 12px;">Outros voos</div>
+    <sc-for list="{{ outros }}" as="f" hint-placeholder-count="2">
+      <div style="{{ f.cardStyle }}">
+        <div style="{{ f.overlayStyle }}"></div>
+        <div style="position: relative; z-index: 2;">
+          <div style="display: flex; align-items: flex-start; justify-content: space-between;">
+            <div>
+              <div style="color: rgba(255,255,255,0.55); font-size: 12px; font-weight: 500;">{{ f.airlineName }}</div>
+              <div style="color: #fff; font-size: 21px; font-weight: 700; margin-top: 2px;">{{ f.flightNumber }}</div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <div style="{{ iconBtnStyle }}">✎</div>
+              <div style="{{ iconBtnDeleteStyle }}">🗑</div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; margin-top: 14px;">
+            <div style="color: #fff; font-size: 25px; font-weight: 800;">{{ f.origin }}</div>
+            <div style="color: #4fd1ff; font-size: 15px; transform: rotate(90deg);">✈</div>
+            <div style="color: #fff; font-size: 25px; font-weight: 800;">{{ f.dest }}</div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px;">
+            <div style="{{ chipStyle }}">{{ f.date }}</div>
+            <div style="{{ chipStyle }}">{{ f.time }}</div>
+            <div style="{{ chipStyle }}">{{ f.tipo }}</div>
+            <div style="{{ chipStyle }}">{{ f.direcao }}</div>
+            <sc-if value="{{ f.localizador }}">
+              <div style="{{ chipStyleGhost }}">{{ f.localizador }}</div>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+    </sc-for>
+
+    <div style="color: rgba(255,255,255,0.45); font-size: 12px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; margin: 26px 4px 12px;">Voos ativos</div>
+    <sc-for list="{{ ativos }}" as="f" hint-placeholder-count="3">
+      <div style="{{ f.cardStyle }}">
+        <div style="{{ f.overlayStyle }}"></div>
+        <div style="position: relative; z-index: 2;">
+          <div style="display: flex; align-items: flex-start; justify-content: space-between;">
+            <div>
+              <div style="color: rgba(255,255,255,0.55); font-size: 12px; font-weight: 500;">{{ f.airlineName }}</div>
+              <div style="color: #fff; font-size: 21px; font-weight: 700; margin-top: 2px;">{{ f.flightNumber }}</div>
+            </div>
+            <div style="{{ f.statusBadgeStyle }}">
+              <span style="width: 6px; height: 6px; border-radius: 50%; background: #57e6a1; display: inline-block; animation: tc-pulse 1.4s ease-in-out infinite;"></span>
+              {{ f.status }}
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; margin-top: 14px;">
+            <div style="color: #fff; font-size: 25px; font-weight: 800;">{{ f.origin }}</div>
+            <div style="color: #4fd1ff; font-size: 15px; transform: rotate(90deg);">✈</div>
+            <div style="color: #fff; font-size: 25px; font-weight: 800;">{{ f.dest }}</div>
+          </div>
+
+          <div style="margin-top: 16px;">
+            <div style="position: relative; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.14);">
+              <div style="{{ f.progressFillStyle }}"></div>
+              <div style="{{ f.progressDotStyle }}"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-top: 8px;">
+              <div style="color: rgba(255,255,255,0.5); font-size: 11px; font-weight: 500;">{{ f.time }} · {{ f.tipo }}</div>
+              <div style="color: rgba(255,255,255,0.75); font-size: 11px; font-weight: 600;">{{ f.eta }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </sc-for>
+
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const REGISTRY = {
+  azul: 'azul.png', ad: 'azul.png',
+  gol: 'gol.png', g3: 'gol.png',
+  latam: 'latam.png', la: 'latam.png',
+  airfrance: 'air-france.png', af: 'air-france.png',
+  american: 'american.png', americanairlines: 'american.png', aa: 'american.png',
+  copaairlines: 'copa-airlines.png', copa: 'copa-airlines.png', cm: 'copa-airlines.png',
+  tapairportugal: 'tap-air-portugal.png', tap: 'tap-air-portugal.png', tp: 'tap-air-portugal.png',
+  tripcontrol: 'trip-control.png',
+  aeromexico: 'aeromexico.png', am: 'aeromexico.png',
+  aerolineasargentinas: 'aerolineas-argentinas.png', ar: 'aerolineas-argentinas.png',
+  aircanada: 'air-canada.png', ac: 'air-canada.png',
+  aireuropa: 'air-europa.png', ux: 'air-europa.png',
+  arajet: 'arajet.png', dm: 'arajet.png',
+  avianca: 'avianca.png', av: 'avianca.png',
+  britishairways: 'british-airways.png', ba: 'british-airways.png',
+  delta: 'delta.png', dl: 'delta.png',
+  emirates: 'emirates.png', ek: 'emirates.png',
+  ethiopianairlines: 'ethiopian-airlines.png', et: 'ethiopian-airlines.png',
+  flybondi: 'flybondi.png', fo: 'flybondi.png',
+  itaairways: 'ita-airways.png', ax: 'ita-airways.png',
+  iberia: 'iberia.png', ib: 'iberia.png',
+  jetsmart: 'jetsmart.png',
+  klm: 'klm.png',
+  lufthansa: 'lufthansa.png', lh: 'lufthansa.png',
+  qatarairways: 'qatar.png', qr: 'qatar.png',
+  royalairmaroc: 'royal-air-maroc.png', at: 'royal-air-maroc.png',
+  ryanair: 'ryanair.png', fr: 'ryanair.png',
+  skyairline: 'sky-airline.png',
+  southafricanairways: 'south-african-airways.png', sa: 'south-african-airways.png',
+  swissintairlines: 'swiss.png', swiss: 'swiss.png', lx: 'swiss.png',
+  turkishairlines: 'turkish-airlines.png', tk: 'turkish-airlines.png',
+  unitedairlines: 'united-airlines.png', ua: 'united-airlines.png',
+};
+const BASE = './assets/airlines/';
+const FALLBACK = BASE + 'trip-control.png';
+
+function normalize(str) {
+  return (str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+}
+
+// Centralized resolver: airline name/IATA -> plane asset. Unknown/custom carriers always fall back to Trip Control's own aircraft.
+function resolvePlane(airlineName, iata) {
+  const file = REGISTRY[normalize(iata)] || REGISTRY[normalize(airlineName)];
+  return file ? BASE + file : FALLBACK;
+}
+
+class Component extends DCLogic {
+  cardBg(url, minHeight) {
+    return (
+      'position: relative; border-radius: 22px; overflow: hidden; min-height: ' + minHeight + 'px; ' +
+      'padding: 20px 20px 18px; margin-bottom: 14px; box-sizing: border-box; ' +
+      'border: 1px solid rgba(255,255,255,0.08); ' +
+      'box-shadow: 0 14px 30px -14px rgba(0,0,0,0.6); ' +
+      'background-image: url(' + url + '); background-size: cover; background-position: center right; background-color: #0a1424;'
+    );
+  }
+  overlay() {
+    return 'position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(4,9,18,0.94) 0%, rgba(4,9,18,0.72) 42%, rgba(4,9,18,0.28) 68%, rgba(4,9,18,0.05) 100%);';
+  }
+  buildFlight(f, minHeight) {
+    const bg = resolvePlane(f.airlineName, f.iata);
+    return { ...f, cardStyle: this.cardBg(bg, minHeight), overlayStyle: this.overlay() };
+  }
+  renderVals() {
+    const chipStyle = 'padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.85); font-size: 12px; font-weight: 600;';
+    const chipStyleGhost = 'padding: 6px 12px; border-radius: 999px; background: rgba(79,209,255,0.1); border: 1px solid rgba(79,209,255,0.35); color: #a6e8ff; font-size: 12px; font-weight: 600; letter-spacing: 0.5px;';
+    const iconBtnStyle = 'width: 32px; height: 32px; border-radius: 10px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.8); font-size: 13px;';
+    const iconBtnDeleteStyle = 'width: 32px; height: 32px; border-radius: 10px; background: rgba(255,90,90,0.1); border: 1px solid rgba(255,90,90,0.25); display: flex; align-items: center; justify-content: center; color: #ff8a8a; font-size: 13px;';
+
+    const hero = this.buildFlight({
+      airlineName: 'Azul Linhas Aéreas', iata: 'AD', flightNumber: 'AD 4231',
+      origin: 'BSB', dest: 'GRU', date: '03/09', time: '06:05', tipo: 'Nacional', direcao: 'IDA',
+      countdown: 'Embarque em 2h 15min',
+    }, 232);
+    hero.countdownChipStyle = 'align-self: flex-start; display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 9px 14px; border-radius: 12px; background: rgba(79,209,255,0.12); border: 1px solid rgba(79,209,255,0.4); color: #cdf2ff; font-size: 13px; font-weight: 700;';
+
+    const outrosData = [
+      { airlineName: 'LATAM Airlines', iata: 'LA', flightNumber: 'LA 3402', origin: 'GRU', dest: 'MIA', date: '12/09', time: '23:10', tipo: 'Internacional', direcao: 'IDA', localizador: 'K7QX2P' },
+      { airlineName: 'Air France', iata: 'AF', flightNumber: 'AF 459', origin: 'GRU', dest: 'CDG', date: '18/09', time: '18:40', tipo: 'Internacional', direcao: 'IDA' },
+      { airlineName: 'Voar Brasil', iata: 'XX', flightNumber: 'XX 812', origin: 'CGH', dest: 'CWB', date: '22/09', time: '09:20', tipo: 'Nacional', direcao: 'VOLTA' },
+    ];
+    const outros = outrosData.map(f => this.buildFlight(f, 172));
+
+    const ativosData = [
+      { airlineName: 'Gol Linhas Aéreas', iata: 'G3', flightNumber: 'G3 1463', origin: 'BSB', dest: 'GRU', time: '06:05', tipo: 'Nacional', status: 'EM VOO', eta: 'Chega em 45min', progress: 62 },
+      { airlineName: 'Copa Airlines', iata: 'CM', flightNumber: 'CM 245', origin: 'PTY', dest: 'BOG', time: '14:30', tipo: 'Internacional', status: 'EM VOO', eta: 'Chega em 1h 05min', progress: 38 },
+      { airlineName: 'TAP Air Portugal', iata: 'TP', flightNumber: 'TP 085', origin: 'LIS', dest: 'GRU', time: '23:55', tipo: 'Internacional', status: 'EM VOO', eta: 'Chega em 3h 10min', progress: 18 },
+    ];
+    const ativos = ativosData.map(f => {
+      const built = this.buildFlight(f, 168);
+      built.statusBadgeStyle = 'display: flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 999px; background: rgba(87,230,161,0.12); border: 1px solid rgba(87,230,161,0.4); color: #a8f5cd; font-size: 11px; font-weight: 700; letter-spacing: 0.6px;';
+      built.progressFillStyle = 'position: absolute; left: 0; top: 0; bottom: 0; width: ' + f.progress + '%; border-radius: 2px; background: linear-gradient(90deg, #2fb7e0, #4fd1ff);';
+      built.progressDotStyle = 'position: absolute; top: 50%; left: ' + f.progress + '%; width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(79,209,255,0.35); transform: translate(-50%, -50%);';
+      return built;
+    });
+
+    return { hero, outros, ativos, chipStyle, chipStyleGhost, iconBtnStyle, iconBtnDeleteStyle };
+  }
+}
+
+</script>
+</body>
+</html>
