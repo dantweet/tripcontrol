@@ -148,6 +148,18 @@ fun NerdStatsScreen(
                     isLast = true
                 )
             }
+
+            // AJUSTE 2 (curiosidade histórica): marco fixo da primeira versão
+            // publicada do app — nunca derivado de BuildConfig/versionCode, não
+            // depende da versão instalada neste aparelho.
+            StatSection(R.string.nerd_stats_section_history) {
+                StatRow(
+                    label = stringResource(R.string.nerd_stats_first_version_label),
+                    value = "v1.0.0",
+                    sub = stringResource(R.string.nerd_stats_first_version_sub),
+                    isLast = true
+                )
+            }
         }
     }
 }

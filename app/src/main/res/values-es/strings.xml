@@ -647,6 +647,7 @@
     <string name="cloud_delete_all_backups_title">¿Eliminar todos los backups?</string>
     <string name="cloud_delete_all_backups_intro">Esto eliminará %1$d backup(s) no bloqueados de esta cuenta. Los backups bloqueados no se verán afectados.</string>
     <string name="cloud_delete_all_backups_success">Backups eliminados con éxito</string>
+    <string name="cloud_delete_blocked_locked">Este backup está protegido contra eliminación. Desbloquéalo antes de eliminarlo.</string>
     <string name="cloud_backup_origin_automatic">Automático</string>
     <string name="cloud_backup_origin_manual">Manual</string>
     <string name="cloud_backup_origin_travel_mode">Modo Viaje</string>
@@ -679,12 +680,16 @@
     <string name="licenses_lib_hilt_license">Apache 2.0</string>
     <string name="licenses_lib_lottie">Lottie</string>
     <string name="licenses_lib_lottie_license">Apache 2.0</string>
-    <string name="licenses_lib_image_cropper">Android Image Cropper</string>
-    <string name="licenses_lib_image_cropper_license">Apache 2.0</string>
     <string name="licenses_lib_kotlinx_serialization">kotlinx.serialization</string>
     <string name="licenses_lib_kotlinx_serialization_license">Apache 2.0</string>
+    <string name="licenses_lib_coroutines">Kotlin Coroutines</string>
+    <string name="licenses_lib_coroutines_license">Apache 2.0</string>
     <string name="licenses_lib_play_services">Google Play Services</string>
     <string name="licenses_lib_play_services_license">Términos de Google</string>
+    <string name="licenses_lib_play_core">Google Play Core (actualización en la app)</string>
+    <string name="licenses_lib_play_core_license">Términos de Google</string>
+    <string name="licenses_lib_libphonenumber">Google libphonenumber</string>
+    <string name="licenses_lib_libphonenumber_license">Apache 2.0</string>
     <string name="licenses_data_ibge">IBGE</string>
     <string name="licenses_data_ibge_license">CC BY 4.0</string>
     <string name="licenses_data_geonames">GeoNames.org</string>
@@ -730,6 +735,9 @@
     <string name="nerd_stats_android_version">Versión de Android</string>
     <string name="nerd_stats_api_level">Nivel de API del dispositivo</string>
     <string name="nerd_stats_device">Dispositivo</string>
+    <string name="nerd_stats_section_history">Curiosidad histórica</string>
+    <string name="nerd_stats_first_version_label">Primera versión lanzada</string>
+    <string name="nerd_stats_first_version_sub">13 de junio de 2026 — un hito fijo, independiente de la versión instalada en este dispositivo</string>
     <string name="settings_your_name">Su nombre</string>
     <string name="settings_how_to_call">¿Cómo debemos llamarlo?</string>
     <string name="settings_confirm_import_title">¿Confirmar importación?</string>

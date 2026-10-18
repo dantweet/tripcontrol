@@ -42,9 +42,12 @@ private data class LicenseItem(val nameRes: Int, val licenseRes: Int)
  * paleta fixa própria), `AppTopBar` com botão Voltar, rolagem convencional
  * (`verticalScroll`, nunca automática), e `GroupedCard`/`OverlineLabel` —
  * os mesmos componentes já usados pelo restante de Configurações (ver
- * `LanguageRegionScreen.kt`). Conteúdo preservado 1:1 da antiga tela —
- * mesmas bibliotecas, fontes de dados, APIs, aviso legal e copyright — só a
- * antiga seção "Licenças" (sempre vazia) deixou de ser reproduzida.
+ * `LanguageRegionScreen.kt`). Fontes de dados, APIs, aviso legal e copyright
+ * preservados da antiga tela; a lista de bibliotecas foi auditada em
+ * v3.3.55 contra as dependências reais do `app/build.gradle.kts` (removida
+ * "Android Image Cropper", que nunca foi uma dependência do projeto;
+ * adicionadas Kotlin Coroutines, Google Play Core e Google libphonenumber,
+ * que já eram usadas mas não estavam listadas).
  */
 @Composable
 fun LicensesScreen(onBack: () -> Unit) {
@@ -89,9 +92,11 @@ fun LicensesScreen(onBack: () -> Unit) {
                     LicenseItem(R.string.licenses_lib_room, R.string.licenses_lib_room_license),
                     LicenseItem(R.string.licenses_lib_hilt, R.string.licenses_lib_hilt_license),
                     LicenseItem(R.string.licenses_lib_lottie, R.string.licenses_lib_lottie_license),
-                    LicenseItem(R.string.licenses_lib_image_cropper, R.string.licenses_lib_image_cropper_license),
                     LicenseItem(R.string.licenses_lib_kotlinx_serialization, R.string.licenses_lib_kotlinx_serialization_license),
-                    LicenseItem(R.string.licenses_lib_play_services, R.string.licenses_lib_play_services_license)
+                    LicenseItem(R.string.licenses_lib_coroutines, R.string.licenses_lib_coroutines_license),
+                    LicenseItem(R.string.licenses_lib_play_services, R.string.licenses_lib_play_services_license),
+                    LicenseItem(R.string.licenses_lib_play_core, R.string.licenses_lib_play_core_license),
+                    LicenseItem(R.string.licenses_lib_libphonenumber, R.string.licenses_lib_libphonenumber_license)
                 )
             )
 

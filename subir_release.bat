@@ -1,7 +1,7 @@
 @echo off
 setlocal
 
-set VERSION=3.3.50
+set VERSION=3.3.55
 
 echo ========================================
 echo       SUBINDO RELEASE v%VERSION%

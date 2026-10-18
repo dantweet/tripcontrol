@@ -2214,6 +2214,18 @@ Revertido junto com 12.7. O comportamento **atual** (seção única expansível,
 - [ ] Rotação/recomposição das duas novas telas não causa crash
 - [ ] Nenhuma outra tela de Configurações (Idioma e Região, Backup Local, Backup em Nuvem, Programas, Voos) teve comportamento alterado
 
+## 48. Reversão de ícone, curiosidade histórica, bloqueio de exclusão travada e auditoria de Licenças (v3.3.55)
+
+- [ ] Ícone do app (launcher, todas as densidades) voltou à aparência do pacote "2026_01" (anterior à v3.3.54) — sem diferença visual em relação ao que era antes de 17/10/2026
+- [ ] Tela "Estatísticas para nerds" ganhou uma seção adicional "Curiosidade histórica" com "Primeira versão lançada: v1.0.0" e a data 13/06/2026 — esse valor NÃO muda mesmo instalando a versão atual (`3.3.55`/`159`), que continua aparecendo corretamente na seção "Aplicativo" (Version Name/Version Code)
+- [ ] Na tela "Gerenciar backups em nuvem", tocar no ícone de excluir (🗑️) de um backup **travado** (🔒) NÃO abre a confirmação de exclusão — exibe a mensagem "Backup protegido contra exclusão. Desbloqueie este backup antes de excluí-lo." e o backup permanece intacto na lista
+- [ ] Destravar esse mesmo backup e tocar em excluir volta a abrir a confirmação normal (`AppDeleteDialog`); confirmar exclui o arquivo como antes
+- [ ] "Excluir todos os backups" continua preservando os travados, sem alteração
+- [ ] Tela "Licenças de código aberto" NÃO lista mais "Android Image Cropper"
+- [ ] Tela "Licenças de código aberto" lista, na seção "Bibliotecas e tecnologias": Kotlin, AndroidX, Jetpack Compose, Room, Hilt, Lottie, kotlinx.serialization, Kotlin Coroutines, Google Play Services, Google Play Core (atualização em app), Google libphonenumber — cada um com sua licença (Apache 2.0, exceto Google Play Services/Play Core, "Termos Google")
+- [ ] Cabeçalho da tela de Licenças mostra a versão instalada correta (`3.3.55`)
+- [ ] Nenhuma outra tela de Configurações teve comportamento alterado
+
 ---
 
 ## Resultado Final

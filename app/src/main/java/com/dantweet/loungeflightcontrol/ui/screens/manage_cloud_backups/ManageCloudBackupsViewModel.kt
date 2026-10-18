@@ -95,6 +95,13 @@ class ManageCloudBackupsViewModel @Inject constructor(
         }
     }
 
+    /** AJUSTE (bloqueio de exclusão individual de backup travado): chamado pela
+     *  tela quando o usuário toca em excluir um backup que está travado — a
+     *  exclusão nunca chega a ser oferecida; só informa como desbloquear. */
+    fun notifyDeleteBlockedByLock() {
+        viewModelScope.launch { _message.emit(R.string.cloud_delete_blocked_locked) }
+    }
+
     /** Deletes immediately — no confirmation dialog, the tap itself is the confirmation. */
     fun delete(fileId: String) {
         viewModelScope.launch {

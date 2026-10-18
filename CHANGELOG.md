@@ -23,6 +23,26 @@ O versionamento segue o padrão [Semantic Versioning](https://semver.org/):
 
 > **Nota de lacuna documental (adicionada nesta rodada):** entre a v3.3.23 (`versionCode` 127) e o início desta rodada, o ícone do Lock de backup foi renomeado de ❄️/"Freeze" para 🔒/"Lock" em código e documentação (sem build/versão própria, a pedido explícito) — a entrada abaixo já reflete a nomenclatura "Lock" desde o início.
 
+## [3.3.55] — 2026-10-18
+
+### Revertido — Restauração do pacote de ícones "2026_01"
+
+- O ícone do launcher foi revertido para o pacote "2026_01" (ativo antes da v3.3.54), desfazendo a substituição pelo pacote "2026_02". Nenhuma referência de código precisou mudar — só os arquivos binários em `app/src/main/res/mipmap-*`.
+- O pacote "2026_02" (ativo entre 17/10/2026 e 18/10/2026) foi preservado integralmente em `app/icon_backups/pacote_2026_02_ativo_ate_2026-10-18/`, seguindo o mesmo padrão de backup inerte já usado para o pacote "2026_01".
+
+### Adicionado — Curiosidade histórica em "Estatísticas para nerds"
+
+- Nova seção "Curiosidade histórica" exibindo a primeira versão já lançada do app (`v1.0.0`, 13/06/2026) como um marco fixo — não deriva de `BuildConfig`/`versionCode` e não é afetada pela versão instalada no aparelho.
+
+### Corrigido — Exclusão individual de backup travado em "Gerenciar backups em nuvem"
+
+- Tocar no ícone de exclusão individual de um backup travado/congelado abria a confirmação de exclusão (e, se confirmada, excluía o backup) sem respeitar a proteção do Lock. Corrigido: a tela agora verifica o estado de lock antes de abrir qualquer confirmação — um backup travado nunca chega a ver o diálogo de exclusão, só uma mensagem explicando que precisa ser destravado primeiro. O fluxo de exclusão de um backup destravado (incluindo o diálogo de confirmação) e o comportamento de "Excluir todos os backups" (que já preservava os travados) não foram alterados.
+
+### Corrigido — Auditoria das Licenças de código aberto
+
+- A tela "Licenças de código aberto" listava "Android Image Cropper" como biblioteca usada — essa dependência nunca existiu em `app/build.gradle.kts` nem é referenciada em nenhum lugar do código-fonte; removida.
+- Três dependências reais, efetivamente distribuídas no APK, não apareciam na lista: **Kotlin Coroutines** (`kotlinx-coroutines-android`/`-play-services`, usada em toda a camada de `ViewModel`/repositórios), **Google Play Core** (`app-update-ktx`, usada pelo fluxo de atualização em app — `InAppUpdateChecker.kt`), e **Google libphonenumber** (usada na formatação de telefone do Guia de Viagem — `PhoneFormat.kt`). Todas adicionadas com a licença correspondente verificada (Apache 2.0 para Coroutines e libphonenumber; Termos Google para Play Core, mesmo padrão já usado para Google Play Services).
+
 ## [3.3.54] — 2026-10-17
 
 ### Alterado — Substituição do pacote de ícones do app
