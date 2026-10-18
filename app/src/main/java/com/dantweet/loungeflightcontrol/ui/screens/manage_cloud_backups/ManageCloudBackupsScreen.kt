@@ -191,7 +191,17 @@ fun ManageCloudBackupsScreen(
                                     restoreSectionsTarget = backup.fileId
                                 },
                                 onToggleLocked = { viewModel.setLocked(backup.fileId, !backup.locked) },
-                                onDelete = { deleteTarget = backup.fileId to label }
+                                // AJUSTE (bloqueio de exclusão individual de backup travado):
+                                // verifica o estado de lock ANTES de abrir a confirmação —
+                                // um backup travado nunca chega a ver o AppDeleteDialog,
+                                // só a mensagem explicando como desbloqueá-lo primeiro.
+                                onDelete = {
+                                    if (backup.locked) {
+                                        viewModel.notifyDeleteBlockedByLock()
+                                    } else {
+                                        deleteTarget = backup.fileId to label
+                                    }
+                                }
                             )
                         }
                     }

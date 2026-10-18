@@ -647,6 +647,7 @@
     <string name="cloud_delete_all_backups_title">Delete all backups?</string>
     <string name="cloud_delete_all_backups_intro">This will delete %1$d unlocked backup(s) from this account. Locked backups won\'t be affected.</string>
     <string name="cloud_delete_all_backups_success">Backups deleted successfully</string>
+    <string name="cloud_delete_blocked_locked">This backup is protected from deletion. Unlock it before deleting it.</string>
     <string name="cloud_backup_origin_automatic">Automatic</string>
     <string name="cloud_backup_origin_manual">Manual</string>
     <string name="cloud_backup_origin_travel_mode">Travel Mode</string>
@@ -679,12 +680,16 @@
     <string name="licenses_lib_hilt_license">Apache 2.0</string>
     <string name="licenses_lib_lottie">Lottie</string>
     <string name="licenses_lib_lottie_license">Apache 2.0</string>
-    <string name="licenses_lib_image_cropper">Android Image Cropper</string>
-    <string name="licenses_lib_image_cropper_license">Apache 2.0</string>
     <string name="licenses_lib_kotlinx_serialization">kotlinx.serialization</string>
     <string name="licenses_lib_kotlinx_serialization_license">Apache 2.0</string>
+    <string name="licenses_lib_coroutines">Kotlin Coroutines</string>
+    <string name="licenses_lib_coroutines_license">Apache 2.0</string>
     <string name="licenses_lib_play_services">Google Play Services</string>
     <string name="licenses_lib_play_services_license">Google Terms</string>
+    <string name="licenses_lib_play_core">Google Play Core (in-app update)</string>
+    <string name="licenses_lib_play_core_license">Google Terms</string>
+    <string name="licenses_lib_libphonenumber">Google libphonenumber</string>
+    <string name="licenses_lib_libphonenumber_license">Apache 2.0</string>
     <string name="licenses_data_ibge">IBGE</string>
     <string name="licenses_data_ibge_license">CC BY 4.0</string>
     <string name="licenses_data_geonames">GeoNames.org</string>
@@ -730,6 +735,9 @@
     <string name="nerd_stats_android_version">Android version</string>
     <string name="nerd_stats_api_level">Device API level</string>
     <string name="nerd_stats_device">Device</string>
+    <string name="nerd_stats_section_history">Historical trivia</string>
+    <string name="nerd_stats_first_version_label">First version released</string>
+    <string name="nerd_stats_first_version_sub">June 13, 2026 — a fixed milestone, independent of the version installed on this device</string>
     <string name="settings_your_name">Your name</string>
     <string name="settings_how_to_call">What should we call you?</string>
     <string name="settings_confirm_import_title">Confirm import?</string>
