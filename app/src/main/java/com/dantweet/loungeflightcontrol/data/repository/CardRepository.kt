@@ -1,0 +1,22 @@
+package com.dantweet.loungeflightcontrol.data.repository
+
+import com.dantweet.loungeflightcontrol.data.local.dao.CardDao
+import com.dantweet.loungeflightcontrol.data.local.entity.CardEntity
+import kotlinx.coroutines.flow.Flow
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class CardRepository @Inject constructor(
+    private val cardDao: CardDao
+) {
+    fun getActiveCards(): Flow<List<CardEntity>> = cardDao.getActiveCards()
+
+    suspend fun getById(id: String): CardEntity? = cardDao.getById(id)
+
+    suspend fun insert(card: CardEntity) = cardDao.insert(card)
+
+    suspend fun update(card: CardEntity) = cardDao.update(card)
+
+    suspend fun delete(card: CardEntity) = cardDao.delete(card)
+}

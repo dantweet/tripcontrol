@@ -1,0 +1,80 @@
+# IntelliJ / Android Studio
+
+*.iml
+.idea/
+.vscode/
+
+# Gradle
+
+.gradle/
+gradle-app.setting
+
+# Local machine config
+
+local.properties
+
+# macOS / Windows
+
+.DS_Store
+Thumbs.db
+
+# Android build outputs
+
+build/
+**/build/
+
+# Native builds
+
+.externalNativeBuild/
+.cxx/
+
+# Captures
+
+captures/
+
+# APK / Bundle
+
+*.apk
+*.aab
+*.ap_
+
+# Logs
+
+*.log
+
+# Compiled files
+
+*.class
+*.dex
+
+# Temp files
+
+*.tmp
+*.temp
+*.bak
+
+# Keystore / signing (IMPORTANT: nunca versionar)
+
+*.jks
+*.keystore
+*.pem
+*.key
+
+# Kotlin
+
+.kotlin/
+
+# Claude / AI temp artifacts
+
+*.handoff.tmp
+
+# Claude Code - worktrees internas (sessões de agente; arquivos de trabalho,
+# nunca fazem parte do histórico do projeto)
+.claude/worktrees/
+
+# Credenciais e certificados - nunca versionar
+**/client_secret_*.json
+**/Cliente OAuth*.txt
+*.p12
+*.pfx
+

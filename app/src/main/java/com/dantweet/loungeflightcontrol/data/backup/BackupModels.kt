@@ -1,0 +1,145 @@
+package com.dantweet.loungeflightcontrol.data.backup
+
+import androidx.annotation.StringRes
+import com.dantweet.loungeflightcontrol.R
+import com.dantweet.loungeflightcontrol.data.local.entity.AirlineEntity
+import com.dantweet.loungeflightcontrol.data.local.entity.AmenityEntity
+import com.dantweet.loungeflightcontrol.data.local.entity.BeneficioEntity
+import com.dantweet.loungeflightcontrol.data.local.entity.CardEntity
+import com.dantweet.loungeflightcontrol.data.local.entity.ExpenseClosureEntity
+import com.dantweet.loungeflightcontrol.data.local.entity.ExpenseEntity
+import com.dantweet.loungeflightcontrol.data.local.entity.ExpenseShareEntity
+import com.dantweet.loungeflightcontrol.data.local.entity.SettlementEntity
+import com.dantweet.loungeflightcontrol.data.local.entity.FlightEntity
+import com.dantweet.loungeflightcontrol.data.local.entity.ProgramEntity
+import com.dantweet.loungeflightcontrol.data.local.entity.SalaVipEntity
+import com.dantweet.loungeflightcontrol.data.local.entity.SalaVipProgramaCrossRef
+import com.dantweet.loungeflightcontrol.data.local.entity.TravelCarRentalEntity
+import com.dantweet.loungeflightcontrol.data.local.entity.TravelDestinationEntity
+import com.dantweet.loungeflightcontrol.data.local.entity.TravelEntity
+import com.dantweet.loungeflightcontrol.data.local.entity.TravelFlightCrossRef
+import com.dantweet.loungeflightcontrol.data.local.entity.TravelGuideEntryEntity
+import com.dantweet.loungeflightcontrol.data.local.entity.TravelLodgingEntity
+import com.dantweet.loungeflightcontrol.data.local.entity.TravelOtherTransportEntity
+import com.dantweet.loungeflightcontrol.data.local.entity.TripParticipantEntity
+import com.dantweet.loungeflightcontrol.data.local.entity.UtilizacaoEntity
+import kotlinx.serialization.Serializable
+
+enum class BackupSection(val key: String, @StringRes val labelResId: Int) {
+    SETTINGS("settings", R.string.backup_section_settings),
+    SALAS("lounges", R.string.backup_section_lounges),
+    CARDS("cards", R.string.backup_section_cards),
+    PROGRAMS("programs", R.string.backup_section_programs),
+    HISTORY("history", R.string.backup_section_history),
+    FLIGHTS("flights", R.string.backup_section_flights),
+    AIRLINES("airlines", R.string.backup_section_airlines),
+    TRAVELS("travels", R.string.backup_section_travels)
+}
+
+// Only the fields that are genuinely the user's own personalization of a
+// standard (seed) lounge. Everything structural — name, IATA, terminal,
+// localizacaoFisica, amenidades, etc. — belongs to the bundled base padrão
+// and is never read from a backup; ignoreUnknownKeys (see provideJson())
+// makes old backups that still carry those structural fields decode fine,
+// silently dropping them.
+//
+// programaIds is the one exception to "structural": which programs a lounge
+// (standard OR custom) currently accepts is itself a personalizable
+// selection (see BackupManager AJUSTE 2). null vs emptyList() is meaningful
+// here and must never be collapsed together:
+//   - null: this backup predates program personalization, or was exported
+//     with encodeDefaults and genuinely carries no info for this lounge —
+//     restore must NOT touch this lounge's programs at all.
+//   - emptyList(): the user explicitly deselected every program for this
+//     lounge — restore must apply that empty selection.
+@Serializable
+data class LoungeOverride(
+    val salaId: String,
+    val localizacao: String = "",
+    val regrasAcesso: String = "",
+    val isFavorita: Boolean = false,
+    val avaliacao: Float = 0f,
+    val programaIds: List<String>? = null,
+    // AJUSTE (auditoria de backup — Problema 1): 3 colunas legadas de
+    // personalização (ver DatabaseSeeder.kt) que não tinham representação
+    // aqui — sem nenhuma tela hoje editando-as, mas precisam sobreviver a um
+    // backup/restauração de sala padrão, já que não são estruturais.
+    val observacoes: String = "",
+    val politicaAcompanhantes: String = "",
+    val proximoPortao: String = ""
+)
+
+@Serializable
+data class BackupData(
+    val version: Int = 9,
+    val exportedAt: Long = 0L,
+    // Empty list = all sections present (backward compat with v1–v3)
+    val includedSections: List<String> = emptyList(),
+    // Configurações Gerais
+    val nomeUsuario: String = "",
+    val accentColor: String = "",
+    val themeDark: Boolean? = null,
+    val appLanguage: String = "",
+    // AJUSTE (Idioma e Região): "" (absent, e.g. older backups) means Automático
+    // on restore — see BackupManager.
+    val dateFormat: String = "",
+    val timeFormat: String = "",
+    // Programas de Acesso
+    val programs: List<ProgramEntity> = emptyList(),
+    val beneficios: List<BeneficioEntity> = emptyList(),
+    // Cartões
+    val cards: List<CardEntity> = emptyList(),
+    // Salas VIP
+    val salas: List<SalaVipEntity> = emptyList(),
+    val salaProgramas: List<SalaVipProgramaCrossRef> = emptyList(),
+    val amenities: List<AmenityEntity> = emptyList(),
+    val loungeOverrides: List<LoungeOverride> = emptyList(),
+    // Histórico
+    val utilizacoes: List<UtilizacaoEntity> = emptyList(),
+    // Voos
+    val flights: List<FlightEntity> = emptyList(),
+    val flightSettings: FlightSettingsBackup? = null,
+    // Companhias Aéreas
+    val airlines: List<AirlineEntity> = emptyList(),
+    // AJUSTE 2: true once the user has manually reordered airlines at least once
+    // (see UserPreferences.airlinesOrderCustomized) — absent/false on older
+    // backups, which correctly fall back to alphabetical ordering on restore.
+    val airlinesOrderCustomized: Boolean = false,
+    // Minhas Viagens
+    val travels: List<TravelEntity> = emptyList(),
+    val travelFlightCrossRefs: List<TravelFlightCrossRef> = emptyList(),
+    val travelOtherTransports: List<TravelOtherTransportEntity> = emptyList(),
+    val travelLodgings: List<TravelLodgingEntity> = emptyList(),
+    val travelCarRentals: List<TravelCarRentalEntity> = emptyList(),
+    val travelDestinations: List<TravelDestinationEntity> = emptyList(),
+    // AJUSTE (Viajantes): ausente em backups antigos (decodifica como lista vazia
+    // via ignoreUnknownKeys/default) — BackupManager garante o proprietário em
+    // cada viagem restaurada mesmo quando este campo vem vazio.
+    val travelParticipants: List<TripParticipantEntity> = emptyList(),
+    // AJUSTE (Despesas): também ausentes/vazios em backups anteriores a este
+    // módulo — restauração não cria despesas fictícias nesse caso.
+    val expenses: List<ExpenseEntity> = emptyList(),
+    val expenseShares: List<ExpenseShareEntity> = emptyList(),
+    val settlements: List<SettlementEntity> = emptyList(),
+    val expenseClosures: List<ExpenseClosureEntity> = emptyList(),
+    // AJUSTE (Guia de viagem): ausente/vazio em backups anteriores a este
+    // módulo — restauração não cria registros fictícios nesse caso.
+    val travelGuideEntries: List<TravelGuideEntryEntity> = emptyList(),
+    // AJUSTE 3 (minigame FlightRunner): único dado do minigame que participa
+    // do backup — o recorde (High Score), lido/gravado em
+    // SharedPreferences("game"), chave "hi" (Int). Nenhum outro dado do jogo
+    // (progresso de partida, configurações, etc.) é incluído. Segue a seção
+    // Configurações (BackupSection.SETTINGS), como todo outro dado sem seção
+    // própria — null quando Configurações não está selecionada, ou em
+    // backups antigos; null nunca sobrescreve o recorde atual do aparelho na
+    // restauração (ver BackupManager).
+    val flightRunnerHighScore: Int? = null
+)
+
+@Serializable
+data class FlightSettingsBackup(
+    val provider: String = "AERODATABOX"
+    // autoLookupEnabled and customApiKey (auditoria de backup — Problema 3)
+    // removed — neither is used anymore. Old backups still carrying either
+    // key are still readable: Json uses ignoreUnknownKeys = true.
+)
