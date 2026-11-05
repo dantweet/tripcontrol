@@ -41,6 +41,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.security.MessageDigest
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -182,7 +183,7 @@ class BackupManager @Inject constructor(
                 null
             }
         )
-        json.encodeToString(data)
+        json.encodeToString(data.copy(contentChecksum = sha256Hex(json.encodeToString(data))))
     }
 
     suspend fun importFromJson(
@@ -191,6 +192,18 @@ class BackupManager @Inject constructor(
     ): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
             val data = json.decodeFromString<BackupData>(content)
+
+            // AJUSTE (auditoria de segurança — integridade do backup): verifica o
+            // checksum ANTES de tocar no banco — qualquer divergência aborta a
+            // importação inteira (nenhum dado chega a ser escrito, a transação
+            // nem começa). Backups anteriores a esta versão (contentChecksum ==
+            // null) são aceitos sem verificação — nunca bloqueados por isso.
+            data.contentChecksum?.let { expected ->
+                val recomputed = sha256Hex(json.encodeToString(data.copy(contentChecksum = null)))
+                check(recomputed == expected) {
+                    "backup corrompido ou inválido: checksum de integridade não corresponde ao conteúdo"
+                }
+            }
 
             // version is informational metadata, never gated on — but a file from
             // a newer app version than this one understands is worth a log entry,
@@ -616,3 +629,9 @@ class BackupManager @Inject constructor(
         const val CURRENT_VERSION = 10
     }
 }
+
+/** SHA-256 do [input] em hexadecimal minúsculo — ver [BackupData.contentChecksum]. */
+private fun sha256Hex(input: String): String =
+    MessageDigest.getInstance("SHA-256")
+        .digest(input.toByteArray(Charsets.UTF_8))
+        .joinToString("") { "%02x".format(it) }

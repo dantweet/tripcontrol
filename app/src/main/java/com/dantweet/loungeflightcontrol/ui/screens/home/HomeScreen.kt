@@ -32,6 +32,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
@@ -55,6 +56,7 @@ import com.dantweet.loungeflightcontrol.ui.model.LoungeUiItem
 import com.dantweet.loungeflightcontrol.ui.theme.AppTextStyles
 import com.dantweet.loungeflightcontrol.ui.theme.AppTheme
 import com.dantweet.loungeflightcontrol.ui.theme.AvatarHome
+import com.dantweet.loungeflightcontrol.ui.theme.BorderMedium
 import com.dantweet.loungeflightcontrol.ui.theme.BorderThin
 import com.dantweet.loungeflightcontrol.ui.theme.Icon16
 import com.dantweet.loungeflightcontrol.ui.theme.Icon18
@@ -95,6 +97,9 @@ fun HomeScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val travelerCuriosity by viewModel.travelerCuriosity.collectAsStateWithLifecycle()
+    // AJUSTE (Retrospectiva Anual).
+    val retrospective by viewModel.retrospective.collectAsStateWithLifecycle()
+    var showRetrospective by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     LaunchedEffect(Unit) {
@@ -178,6 +183,15 @@ fun HomeScreen(
                         label = stringResource(R.string.home_tab_cards),
                         onClick = onOpenCards
                     )
+                }
+            }
+
+            // AJUSTE (Retrospectiva Anual): abaixo dos indicadores (Viagens/Voos/
+            // Salas/Cartões) acima, e antes do onboarding/"próxima viagem" — nunca
+            // mexe no card Déjà Vu, que fica mais abaixo, dentro de "Informações".
+            retrospective?.let { data ->
+                item {
+                    RetrospectiveEntryCard(year = data.year, onClick = { showRetrospective = true })
                 }
             }
 
@@ -312,6 +326,58 @@ fun HomeScreen(
                 }
             }
         }
+    }
+
+    // AJUSTE (Retrospectiva Anual).
+    if (showRetrospective) {
+        retrospective?.let { data ->
+            RetrospectiveDialog(retrospective = data, onDismiss = { showRetrospective = false })
+        }
+    }
+}
+
+// ── Retrospectiva Anual — card de entrada ──────────────────────────────────
+
+/** AJUSTE (Retrospectiva Anual): mesma linguagem visual de [InfoRow], com
+ *  contorno na cor Accent (mesmo padrão já usado para destacar o que é
+ *  "especial" em outras telas do app) para se diferenciar visualmente de um
+ *  InfoRow comum — nunca reaproveita nem altera o card Déjà Vu. */
+@Composable
+private fun RetrospectiveEntryCard(year: Int, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(ShapeM)
+            .background(AppTheme.colors.surface1)
+            .border(BorderMedium, MaterialTheme.colorScheme.primary, ShapeM)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onClick
+            )
+            .padding(horizontal = Space14, vertical = Space14),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Space14)
+    ) {
+        Box(
+            modifier = Modifier.size(SquareIcon36).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(imageVector = AppIcons.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(Icon18))
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.retrospective_home_title, year),
+                style = AppTextStyles.settingsLabel,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = stringResource(R.string.retrospective_home_subtitle),
+                style = AppTextStyles.city,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Icon(AppIcons.ChevronRight, null, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(Icon18))
     }
 }
 

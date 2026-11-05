@@ -56,7 +56,9 @@ class GoogleAuthManager @Inject constructor(
             val credential = GoogleIdTokenCredential.createFrom(response.credential.data)
             val email = credential.id
             prefs.setSignedInEmail(email)
-            Log.i(TAG, "Signed in as $email")
+            // AJUSTE (auditoria de segurança): nunca logar o e-mail da conta —
+            // Log.i roda também em builds Release, direto no Logcat do sistema.
+            Log.i(TAG, "Signed in")
             SignInResult.Success(email)
         } catch (e: GetCredentialCancellationException) {
             Log.i(TAG, "Sign-in cancelled by user")

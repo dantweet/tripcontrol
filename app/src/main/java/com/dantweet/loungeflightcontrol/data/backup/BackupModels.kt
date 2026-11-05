@@ -133,7 +133,16 @@ data class BackupData(
     // própria — null quando Configurações não está selecionada, ou em
     // backups antigos; null nunca sobrescreve o recorde atual do aparelho na
     // restauração (ver BackupManager).
-    val flightRunnerHighScore: Int? = null
+    val flightRunnerHighScore: Int? = null,
+    // AJUSTE (auditoria de segurança — integridade do backup): SHA-256 de toda
+    // a serialização deste objeto com este próprio campo nulo — calculado em
+    // BackupManager.exportToJson() e reconferido em importFromJson(). Detecta
+    // corrupção/edição acidental ou grosseira do arquivo; não é uma assinatura
+    // criptográfica (sem chave secreta — qualquer um pode recalcular o mesmo
+    // hash), então não impede um atacante que recalcule o checksum de
+    // propósito. null em qualquer backup anterior a esta versão — nesse caso a
+    // verificação é pulada (sem bloquear a restauração de backups antigos).
+    val contentChecksum: String? = null
 )
 
 @Serializable

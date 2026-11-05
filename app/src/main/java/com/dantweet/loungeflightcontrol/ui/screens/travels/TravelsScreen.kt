@@ -64,6 +64,7 @@ import com.dantweet.loungeflightcontrol.ui.screens.travel_detail.formatDateDispl
 import com.dantweet.loungeflightcontrol.ui.theme.AppAlpha
 import com.dantweet.loungeflightcontrol.ui.theme.AppTextStyles
 import com.dantweet.loungeflightcontrol.ui.theme.AppTheme
+import com.dantweet.loungeflightcontrol.ui.theme.BorderMedium
 import com.dantweet.loungeflightcontrol.ui.theme.BorderThin
 import com.dantweet.loungeflightcontrol.ui.theme.Icon16
 import com.dantweet.loungeflightcontrol.ui.theme.Icon20
@@ -79,6 +80,7 @@ import com.dantweet.loungeflightcontrol.ui.theme.Space20
 import com.dantweet.loungeflightcontrol.ui.theme.Space24
 import com.dantweet.loungeflightcontrol.ui.theme.Space40
 import com.dantweet.loungeflightcontrol.ui.theme.TravelDurationColumnWidth
+import java.time.LocalDate
 
 @Composable
 fun TravelsScreen(
@@ -338,16 +340,32 @@ fun TravelsScreen(
  * têm esse conceito — mostra exclusivamente a duração (noites/dias), sempre
  * fixa e sem nenhuma interação própria (sem o antigo ícone "ⓘ"/easter egg).
  */
+// AJUSTE (destaque de viagem em andamento): startDate/endDate inclusivos,
+// comparados com a data local do dispositivo — recalculado a cada
+// recomposição (mesmo padrão de "computado, não armazenado" já usado em
+// FlightEntity.isActive()/hasDeparted()), nunca precisa de edição manual.
+// Datas em formato inválido (não deveria ocorrer, mas por segurança) não
+// aplicam o destaque, em vez de derrubar a tela.
+private fun isTravelOngoing(startDate: String, endDate: String): Boolean = runCatching {
+    val today = LocalDate.now()
+    val start = LocalDate.parse(startDate)
+    val end = LocalDate.parse(endDate)
+    !today.isBefore(start) && !today.isAfter(end)
+}.getOrDefault(false)
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun TravelCard(item: TravelListItem, onClick: () -> Unit, onLongPress: () -> Unit) {
+    val ongoing = isTravelOngoing(item.startDate, item.endDate)
+    val borderWidth = if (ongoing) BorderMedium else BorderThin
+    val borderColor = if (ongoing) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(IntrinsicSize.Min)
             .clip(ShapeL)
             .background(AppTheme.colors.surface1)
-            .border(BorderThin, MaterialTheme.colorScheme.outlineVariant, ShapeL)
+            .border(borderWidth, borderColor, ShapeL)
             .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,

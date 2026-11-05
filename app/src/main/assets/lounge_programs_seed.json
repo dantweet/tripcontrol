@@ -1066,5 +1066,17 @@
   {
     "loungeId": "seed_bps_brt_lounge",
     "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_aju_ambaar",
+    "programId": "bradesco_lounge"
+  },
+  {
+    "loungeId": "seed_aju_ambaar",
+    "programId": "priority_pass"
+  },
+  {
+    "loungeId": "seed_aju_ambaar",
+    "programId": "loungekey"
   }
 ]

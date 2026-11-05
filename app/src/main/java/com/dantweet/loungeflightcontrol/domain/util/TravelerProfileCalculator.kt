@@ -25,9 +25,13 @@ import java.time.temporal.ChronoUnit
  * style statistic requires at least 2 comparable items and a single winner
  * (a tie is treated as unreliable and omitted, never guessed).
  */
-private const val MIN_FOR_COMPARISON = 2
+// AJUSTE (Retrospectiva Anual): visibilidade ampliada de private para internal
+// — nenhuma mudança de comportamento/assinatura — só para permitir que
+// RetrospectiveCalculator.kt reaproveite a mesma regra de "mais comum sem
+// empate" em vez de duplicá-la.
+internal const val MIN_FOR_COMPARISON = 2
 
-private fun <T> List<T>.singleMostCommonOrNull(minCount: Int = 1): Pair<T, Int>? {
+internal fun <T> List<T>.singleMostCommonOrNull(minCount: Int = 1): Pair<T, Int>? {
     if (isEmpty()) return null
     val counts = groupingBy { it }.eachCount()
     val maxCount = counts.values.max()
@@ -57,7 +61,10 @@ private fun lodgingTypeLabel(type: String): Int = when (type) {
     else -> R.string.travel_lodging_type_other
 }
 
-private fun transportTypeLabel(type: String): Int = when (type) {
+// AJUSTE (Retrospectiva Anual): private -> internal, mesma razão do
+// singleMostCommonOrNull/MIN_FOR_COMPARISON acima — reaproveitado por
+// RetrospectiveCalculator.kt para o Cartão 7 (Além dos aviões).
+internal fun transportTypeLabel(type: String): Int = when (type) {
     "BUS" -> R.string.travel_transport_type_bus
     "TRAIN" -> R.string.travel_transport_type_train
     "BOAT" -> R.string.travel_transport_type_boat

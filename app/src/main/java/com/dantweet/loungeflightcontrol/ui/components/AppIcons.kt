@@ -11,6 +11,8 @@ import androidx.compose.material.icons.rounded.Airlines
 import androidx.compose.material.icons.rounded.AttachMoney
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Attractions
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
@@ -95,6 +97,11 @@ object AppIcons {
     val CreditCard = Icons.Rounded.CreditCard
     val History = Icons.Rounded.History
     val Settings = Icons.Rounded.Settings
+    // AJUSTE (Retrospectiva Anual): ícone do card de entrada na Home e do
+    // botão de compartilhar a imagem-resumo — nenhum dos dois reaproveita
+    // AppIcons.History (ligado especificamente ao card Déjà Vu).
+    val AutoAwesome = Icons.Rounded.AutoAwesome
+    val Share = Icons.Rounded.Share
 
     val ArrowBack = Icons.AutoMirrored.Rounded.ArrowBack
     val ChevronRight = Icons.AutoMirrored.Rounded.KeyboardArrowRight

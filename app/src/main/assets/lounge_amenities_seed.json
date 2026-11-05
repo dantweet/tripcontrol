@@ -2294,5 +2294,29 @@
   {
     "loungeId": "seed_bps_brt_lounge",
     "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_aju_ambaar",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_aju_ambaar",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_aju_ambaar",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_aju_ambaar",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_aju_ambaar",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_aju_ambaar",
+    "amenityType": "business"
   }
 ]

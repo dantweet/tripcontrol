@@ -18,9 +18,7 @@
 
     <application
         android:name=".LoungeFlightControlApp"
-        android:allowBackup="true"
-        android:dataExtractionRules="@xml/data_extraction_rules"
-        android:fullBackupContent="@xml/backup_rules"
+        android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -80,6 +78,21 @@
                 android:name="androidx.work.WorkManagerInitializer"
                 android:value="androidx.startup"
                 tools:node="remove" />
+        </provider>
+
+        <!-- AJUSTE (Retrospectiva Anual — compartilhamento da imagem-resumo):
+             expõe só a pasta de cache usada pela imagem gerada (ver
+             res/xml/retrospective_file_paths.xml e RetrospectiveImageGenerator.kt),
+             via URI segura (content://), sem conceder acesso a nenhum outro
+             arquivo do app. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/retrospective_file_paths" />
         </provider>
 
     </application>

@@ -1,5 +1,6 @@
 package com.dantweet.loungeflightcontrol.ui.screens.home
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dantweet.loungeflightcontrol.data.local.entity.TravelEntity
@@ -9,23 +10,32 @@ import com.dantweet.loungeflightcontrol.data.preferences.UserPreferences
 import com.dantweet.loungeflightcontrol.data.repository.AirlineRepository
 import com.dantweet.loungeflightcontrol.data.repository.BeneficioRepository
 import com.dantweet.loungeflightcontrol.data.repository.CardRepository
+import com.dantweet.loungeflightcontrol.data.repository.ExpenseRepository
 import com.dantweet.loungeflightcontrol.data.repository.FlightRepository
+import com.dantweet.loungeflightcontrol.data.repository.ProgramRepository
 import com.dantweet.loungeflightcontrol.data.repository.SalaVipRepository
 import com.dantweet.loungeflightcontrol.data.repository.TravelCarRentalRepository
 import com.dantweet.loungeflightcontrol.data.repository.TravelDestinationRepository
 import com.dantweet.loungeflightcontrol.data.repository.TravelLodgingRepository
 import com.dantweet.loungeflightcontrol.data.repository.TravelOtherTransportRepository
 import com.dantweet.loungeflightcontrol.data.repository.TravelRepository
+import com.dantweet.loungeflightcontrol.data.repository.UtilizacaoRepository
 import com.dantweet.loungeflightcontrol.domain.model.ProfileStatLine
+import com.dantweet.loungeflightcontrol.domain.model.RetrospectiveUiState
 import com.dantweet.loungeflightcontrol.domain.usecase.AccessChecker
 import com.dantweet.loungeflightcontrol.domain.usecase.NextTripResolver
+import com.dantweet.loungeflightcontrol.domain.util.airportByIata
+import com.dantweet.loungeflightcontrol.domain.util.buildRetrospectiveCards
+import com.dantweet.loungeflightcontrol.domain.util.buildRetrospectiveData
 import com.dantweet.loungeflightcontrol.domain.util.buildTravelerProfile
 import com.dantweet.loungeflightcontrol.domain.util.formatCityStateCountry
+import com.dantweet.loungeflightcontrol.domain.util.haversineDistanceKm
 import com.dantweet.loungeflightcontrol.ui.components.NextFlightInfo
 import com.dantweet.loungeflightcontrol.ui.model.LoungeUiItem
 import com.dantweet.loungeflightcontrol.ui.screens.flights.FlightType
 import com.dantweet.loungeflightcontrol.ui.screens.flights.FlightWithAirline
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -111,7 +121,14 @@ class HomeViewModel @Inject constructor(
     private val travelDestinationRepository: TravelDestinationRepository,
     private val travelCarRentalRepository: TravelCarRentalRepository,
     private val travelOtherTransportRepository: TravelOtherTransportRepository,
-    private val userPreferences: UserPreferences
+    private val userPreferences: UserPreferences,
+    // AJUSTE (Retrospectiva Anual): usados só dentro do cálculo único em
+    // init{} abaixo — mesmo padrão "snapshot, não dashboard ao vivo" já
+    // usado para travelerCuriosity.
+    private val utilizacaoRepository: UtilizacaoRepository,
+    private val programRepository: ProgramRepository,
+    private val expenseRepository: ExpenseRepository,
+    @ApplicationContext private val appContext: Context
 ) : ViewModel() {
 
     // null while DataStore's first value hasn't loaded yet — the battery-optimization
@@ -138,6 +155,14 @@ class HomeViewModel @Inject constructor(
     // combine() above — keeps that existing chain completely untouched.
     private val _travelerCuriosity = MutableStateFlow<ProfileStatLine?>(null)
     val travelerCuriosity: StateFlow<ProfileStatLine?> = _travelerCuriosity.asStateFlow()
+
+    // AJUSTE (Retrospectiva Anual): snapshot único, calculado em init{} junto
+    // com travelerCuriosity (mesmos dados já carregados ali, sem nova leitura
+    // redundante do Room) — null fora da janela de 1-15/jan OU quando o ano
+    // de referência não tem nenhum dado (nada a mostrar). O card na Home só
+    // aparece quando este valor não é null.
+    private val _retrospective = MutableStateFlow<RetrospectiveUiState?>(null)
+    val retrospective: StateFlow<RetrospectiveUiState?> = _retrospective.asStateFlow()
 
     init {
         viewModelScope.launch {
@@ -169,6 +194,60 @@ class HomeViewModel @Inject constructor(
             // factual curiosity; nothing here re-derives or re-validates a statistic.
             val pool = profile.categories.flatMap { it.stats + it.records + it.facts }
             _travelerCuriosity.value = pool.randomOrNull()
+
+            // AJUSTE (Retrospectiva Anual): janela de exibição — só de 1 a 15 de
+            // janeiro (inclusive), sempre do ano anterior ao atual. Fora disso,
+            // nem o resto do cálculo é feito (evita trabalho desnecessário).
+            val today = LocalDate.now()
+            if (today.monthValue == 1 && today.dayOfMonth in 1..15) {
+                val referenceYear = today.year - 1
+                val utilizacoes = utilizacaoRepository.getAllList()
+                val programs = programRepository.getAllList()
+                val programsById = programs.associateBy { it.id }
+                val expenses = expenseRepository.getAllList()
+                // AJUSTE (distância aérea estimada): só pré-calculada para voos do
+                // ano de referência (nunca o histórico inteiro) — ausência de
+                // coordenadas conhecidas de um ou dos dois aeroportos significa
+                // "não estimado para este voo", nunca 0.
+                val yearFlights = flights.filter { runCatching { LocalDate.parse(it.date).year }.getOrNull() == referenceYear }
+                val distanceByFlightId = yearFlights.mapNotNull { flight ->
+                    val origin = airportByIata(appContext, flight.originIata)
+                    val destination = airportByIata(appContext, flight.destinationIata)
+                    val lat1 = origin?.latitude
+                    val lon1 = origin?.longitude
+                    val lat2 = destination?.latitude
+                    val lon2 = destination?.longitude
+                    if (lat1 != null && lon1 != null && lat2 != null && lon2 != null) {
+                        flight.id to haversineDistanceKm(lat1, lon1, lat2, lon2)
+                    } else null
+                }.toMap()
+
+                val data = buildRetrospectiveData(
+                    year = referenceYear,
+                    travels = travels,
+                    destinations = destinations,
+                    flights = flights,
+                    airlinesByIata = airlineMap,
+                    otherTransports = otherTransports,
+                    utilizacoes = utilizacoes,
+                    programsById = programsById,
+                    expenses = expenses,
+                    distanceKmByFlightId = distanceByFlightId
+                )
+                // AJUSTE (nome do mês localizado): resolvido aqui, não dentro do
+                // cálculo puro — appContext já reflete o idioma do app (o mesmo
+                // Context usado pelo resto do app, "wrapped" por AppLocaleManager),
+                // então o nome do mês sai no idioma certo mesmo sem acesso a
+                // Compose/LocalConfiguration a partir de um ViewModel.
+                val busiestMonthName = data.busiestMonth?.let { (month, _) ->
+                    val locale = appContext.resources.configuration.locales[0]
+                    java.time.Month.of(month)
+                        .getDisplayName(java.time.format.TextStyle.FULL, locale)
+                        .replaceFirstChar { c -> c.titlecase(locale) }
+                }
+                val cards = buildRetrospectiveCards(data, busiestMonthName)
+                _retrospective.value = if (cards.isNotEmpty()) RetrospectiveUiState(referenceYear, cards) else null
+            }
         }
     }
 

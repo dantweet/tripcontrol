@@ -24,7 +24,7 @@ object SeedData {
     // Key/Dragon Pass); 8 = W Premium Lounge Recife - Frevo (terminal/localização
     // atualizados, ganhou Bar/Café) and W Premium Lounge Recife - São João
     // (ganhou Bar/Café, perdeu Trabalho).
-    const val CURRENT_LOUNGE_SEED_VERSION = 9
+    const val CURRENT_LOUNGE_SEED_VERSION = 10
 
     // Bump when a new cities.json is shipped so DatabaseSeeder re-runs the
     // (append-only) import. 1 = initial catalog (IBGE + GeoNames, ~26,829 cities).
