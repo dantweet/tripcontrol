@@ -70,6 +70,31 @@ private fun String.normalize(): String = this
 // embarcado (OpenFlights + exclusivos do Trip Control), nunca dado do usuário.
 fun airportsCatalogCount(context: Context): Int = loadAirports(context).size
 
+/**
+ * AJUSTE (Retrospectiva Anual — distância aérea estimada): busca um aeroporto
+ * do catálogo pelo código IATA exato (case-insensitive) — reaproveita o mesmo
+ * cache em memória de [loadAirports], nunca reabre/reparseia o JSON.
+ */
+fun airportByIata(context: Context, iata: String): Airport? =
+    loadAirports(context).firstOrNull { it.iata.equals(iata, ignoreCase = true) }
+
+/**
+ * AJUSTE (Retrospectiva Anual — distância aérea estimada): distância em linha
+ * reta (fórmula de Haversine) entre dois pontos geográficos, em quilômetros.
+ * Usada apenas como ESTIMATIVA de distância aérea total — nunca a rota real
+ * de voo (que pode ter desvios, espera em pátio, etc.).
+ */
+fun haversineDistanceKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+    val earthRadiusKm = 6371.0
+    val dLat = Math.toRadians(lat2 - lat1)
+    val dLon = Math.toRadians(lon2 - lon1)
+    val a = kotlin.math.sin(dLat / 2) * kotlin.math.sin(dLat / 2) +
+        kotlin.math.cos(Math.toRadians(lat1)) * kotlin.math.cos(Math.toRadians(lat2)) *
+        kotlin.math.sin(dLon / 2) * kotlin.math.sin(dLon / 2)
+    val c = 2 * kotlin.math.atan2(kotlin.math.sqrt(a), kotlin.math.sqrt(1 - a))
+    return earthRadiusKm * c
+}
+
 fun searchAirports(context: Context, query: String): List<Airport> {
     if (query.length < 2) return emptyList()
     val q = query.normalize()

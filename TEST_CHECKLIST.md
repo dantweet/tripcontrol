@@ -2228,6 +2228,34 @@ Revertido junto com 12.7. O comportamento **atual** (seção única expansível,
 
 ---
 
+## 38. Destaque de viagem em andamento + Retrospectiva Anual + Categorização automática (v3.3.58)
+
+**Destaque visual de viagem em andamento:**
+- [ ] Card de uma viagem com `startDate` ≤ hoje ≤ `endDate` (ambas inclusive) mostra uma borda na cor Accent selecionada, mais grossa que a borda padrão dos demais cards
+- [ ] Trocar a cor Accent em Configurações muda a cor dessa borda também
+- [ ] Card de viagem futura ou já encerrada permanece com a borda padrão (cinza/outline), sem nenhuma outra mudança visual
+- [ ] Fundo, textos, ícones, espaçamento e informações do card continuam idênticos aos de antes
+
+**Retrospectiva Anual** (validar preferencialmente ajustando a data do sistema para 1-15/janeiro, já que a janela é curta):
+- [ ] Entre 1º e 15 de janeiro, aparece um card "Retrospectiva [ano anterior]" na Home, abaixo dos indicadores (Viagens/Voos/Salas/Cartões) e acima do card de "próxima viagem" — fora dessa janela, o card não aparece
+- [ ] Com um usuário sem nenhum dado no ano anterior, o card não aparece mesmo dentro da janela de datas
+- [ ] Tocar no card abre a experiência em tela cheia; toque na lateral direita avança, na esquerda volta, deslize horizontal também navega
+- [ ] Barra de progresso no topo reflete corretamente a posição atual; botão de fechar (X) e voltar do sistema fecham a experiência
+- [ ] Cada cartão de dado mostra só estatísticas reais (comparar manualmente com os registros do ano); nenhum cartão aparece com "0" genérico — cartões sem dado suficiente simplesmente não aparecem na sequência
+- [ ] Card "Seus gastos" nunca soma valores de moedas diferentes em um único número
+- [ ] Ao alcançar o último cartão, o botão "Compartilhar" fica habilitado após um instante (imagem gerada automaticamente) e abre o menu nativo de compartilhamento do Android com uma imagem PNG legível
+- [ ] Trocar o idioma do app (Configurações → Idioma) para inglês e espanhol e reabrir a retrospectiva — todos os textos (inclusive da imagem compartilhada) aparecem no idioma selecionado
+- [ ] Trocar para tema escuro — cores/contraste da experiência continuam legíveis
+- [ ] Card Déjà Vu (quando presente) continua funcionando exatamente como antes, sem nenhuma mudança de comportamento ou posição
+
+**Categorização automática de despesas — lista ampliada:**
+- [ ] Digitar "lanche" na Descrição de uma nova despesa seleciona automaticamente "Alimentação"
+- [ ] Digitar "remédio" ou "farmácia" seleciona automaticamente "Saúde"
+- [ ] Escolher manualmente uma categoria diferente da sugerida e continuar editando a descrição não volta a mudar a categoria
+- [ ] Categorias de despesas já existentes antes desta versão permanecem inalteradas
+
+---
+
 ## Resultado Final
 
 ```

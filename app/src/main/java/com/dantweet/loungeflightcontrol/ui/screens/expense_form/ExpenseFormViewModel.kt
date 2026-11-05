@@ -18,6 +18,7 @@ import com.dantweet.loungeflightcontrol.data.repository.TravelRepository
 import com.dantweet.loungeflightcontrol.data.repository.TripParticipantRepository
 import com.dantweet.loungeflightcontrol.domain.model.ExpenseCurrency
 import com.dantweet.loungeflightcontrol.domain.usecase.ExpenseSplitCalculator
+import com.dantweet.loungeflightcontrol.domain.util.ExpenseCategoryKeywordMatcher
 import com.dantweet.loungeflightcontrol.domain.util.MoneyInput
 import com.dantweet.loungeflightcontrol.ui.navigation.Screen
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -41,6 +42,13 @@ data class ExpenseFormUiState(
     val date: String = "",
     /** AJUSTE 6: [com.dantweet.loungeflightcontrol.data.local.entity.ExpenseCategory] name, or null (nenhuma selecionada). */
     val category: String? = null,
+    // AJUSTE (categorização automática pela descrição): true assim que o
+    // usuário escolhe/desmarca manualmente um chip de categoria — a partir
+    // daí, novas edições na Descrição nunca mais sobrescrevem `category`
+    // automaticamente, nesta mesma sessão de formulário. Despesa existente
+    // com categoria já salva também nasce com isto true (ver init), para não
+    // recategorizar silenciosamente ao editar a descrição de um registro antigo.
+    val categoryManuallySet: Boolean = false,
     val payerId: String = "",
     val payerName: String = "",
     val participantCandidates: List<TripParticipantEntity> = emptyList(),
@@ -207,6 +215,7 @@ class ExpenseFormViewModel @Inject constructor(
                         // sobrescrever o dado real no banco caso o usuário salve sem tocar
                         // no campo Categoria.
                         category = existing.category,
+                        categoryManuallySet = existing.category != null,
                         payerId = existing.paidByParticipantId,
                         payerName = existing.paidByName,
                         participantCandidates = participants + extraCandidates,
@@ -234,19 +243,15 @@ class ExpenseFormViewModel @Inject constructor(
                         payerId = owner?.id.orEmpty(),
                         payerName = owner?.name.orEmpty(),
                         participantCandidates = participants,
-                        // AJUSTE (vínculo Valor Pago → Despesas — estado inicial): quando a
-                        // despesa nasce da vinculação de Hospedagem/Aluguel de carro/Outro
-                        // transporte (prefill != null), "Dividir entre" começa só com o
-                        // proprietário (mesmo viajante já usado como "Pago por") — nenhum
-                        // outro viajante pré-selecionado. É apenas o preenchimento inicial:
-                        // o usuário continua livre para marcar/desmarcar qualquer viajante,
-                        // como em qualquer despesa. O cadastro manual (prefill == null)
-                        // mantém o padrão existente de "Todos selecionados".
-                        selectedParticipantIds = if (prefill != null) {
-                            setOfNotNull(owner?.id)
-                        } else {
-                            participants.map { it.id }.toSet()
-                        },
+                        // AJUSTE (proprietário como padrão na divisão): tanto a despesa
+                        // vinculada (Hospedagem/Aluguel de carro/Outro transporte,
+                        // prefill != null) quanto o cadastro manual comum (prefill == null)
+                        // começam com "Dividir entre" marcando só o proprietário (mesmo
+                        // viajante já usado como "Pago por") — nenhum outro viajante
+                        // pré-selecionado. É apenas o preenchimento inicial: o usuário
+                        // continua livre para marcar/desmarcar qualquer viajante ou "Todos",
+                        // como em qualquer despesa.
+                        selectedParticipantIds = setOfNotNull(owner?.id),
                         loaded = true
                     )
                 }
@@ -254,9 +259,19 @@ class ExpenseFormViewModel @Inject constructor(
         }
     }
 
-    fun setDescription(value: String) = _uiState.update {
+    fun setDescription(value: String) = _uiState.update { state ->
         val capitalized = value.replaceFirstChar { c -> if (c.isLowerCase()) c.titlecase() else c.toString() }
-        it.copy(description = capitalized)
+        // AJUSTE (categorização automática pela descrição): só sugere enquanto
+        // o usuário não tiver escolhido/desmarcado manualmente uma categoria
+        // nesta sessão de formulário (ver categoryManuallySet). Sem
+        // correspondência de palavra-chave, a categoria atual é preservada.
+        val suggestedCategory = if (!state.categoryManuallySet) {
+            ExpenseCategoryKeywordMatcher.suggestCategory(capitalized)?.name
+        } else null
+        state.copy(
+            description = capitalized,
+            category = suggestedCategory ?: state.category
+        )
     }
 
     fun setAmountRawText(value: String) = _uiState.update { state ->
@@ -274,7 +289,10 @@ class ExpenseFormViewModel @Inject constructor(
 
     fun setDate(value: String) = _uiState.update { it.copy(date = value) }
 
-    fun setCategory(value: String?) = _uiState.update { it.copy(category = value) }
+    // AJUSTE (categorização automática pela descrição): escolha manual do
+    // usuário (inclusive desmarcar) sempre prevalece sobre a sugestão
+    // automática a partir daqui, nesta sessão de formulário.
+    fun setCategory(value: String?) = _uiState.update { it.copy(category = value, categoryManuallySet = true) }
 
     fun setPayer(participant: TripParticipantEntity) = _uiState.update {
         it.copy(payerId = participant.id, payerName = participant.name)

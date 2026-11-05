@@ -1296,5 +1296,16 @@
     "horarios": "07h às 20h",
     "localizacaoFisica": "Lado externo/terra, em frente ao terminal, do outro lado da Estrada do Aeroporto. Necessário sair do terminal para acessá-la.",
     "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_aju_ambaar",
+    "name": "Ambaar Club",
+    "airportCode": "AJU",
+    "city": "Aracaju",
+    "country": "Brasil",
+    "terminal": "Doméstico",
+    "horarios": "24h",
+    "localizacaoFisica": "Pós-embarque, em frente aos portões 2 e 3",
+    "classification": "NACIONAL"
   }
 ]

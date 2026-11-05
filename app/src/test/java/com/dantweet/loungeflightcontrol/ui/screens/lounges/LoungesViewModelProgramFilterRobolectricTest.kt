@@ -108,7 +108,6 @@ class LoungesViewModelProgramFilterRobolectricTest {
             cardRepository = CardRepository(db.cardDao()),
             beneficioRepository = BeneficioRepository(db.beneficioDao()),
             programRepository = ProgramRepository(db.programDao()),
-            travelRepository = TravelRepository(db.travelDao()),
             flightRepository = FlightRepository(db.flightDao()),
             userPreferences = UserPreferences(context2)
         )

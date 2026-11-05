@@ -3,7 +3,7 @@
 > Documento técnico de bugs abertos, limitações arquiteturais e dívida técnica.
 > Versão **3.3.14** (`versionCode` **118**) — Setembro 2026. Baseado na inspeção direta do código-fonte atual.
 > Problemas já corrigidos foram removidos deste documento; o histórico de correções vive em `CHANGELOG.md` e na seção 4 (Resolved Historical Issues) abaixo.
-> **Seção 5 (Security Findings)** foi adicionada em 2026-08-31 a partir de uma auditoria de segurança completa, somente leitura, do código-fonte então presente no repositório — ver a seção para escopo, metodologia e a distinção entre vulnerabilidade confirmada / risco potencial / melhoria recomendada / limitação inerente ao Android. **Reverificado nesta auditoria (v3.3.14):** o achado SEC-002 mudou de estado desde 2026-08-31 — ver a nota dentro do próprio achado, abaixo.
+> **Seção 5 (Security Findings)** foi adicionada em 2026-08-31 a partir de uma auditoria de segurança completa, somente leitura, do código-fonte então presente no repositório — ver a seção para escopo, metodologia e a distinção entre vulnerabilidade confirmada / risco potencial / melhoria recomendada / limitação inerente ao Android. **Reverificado nesta auditoria (v3.3.14):** o achado SEC-002 mudou de estado desde 2026-08-31 — ver a nota dentro do próprio achado, abaixo. **Reverificado e parcialmente corrigido em 2026-10-18/19 (v3.3.56, `versionCode` 160):** uma nova auditoria completa (`SECURITY_AUDIT_2026-10-18.md`) reconfirmou cada achado abaixo e identificou um novo (arquivos de credencial OAuth em diretórios de worktree órfãos). As correções efetivamente implementadas nessa rodada estão registradas dentro de cada achado (SEC-002, SEC-004, SEC-006 resolvidos; SEC-003 parcialmente corrigido) e na nova seção 5.8.
 
 ---
 
@@ -583,6 +583,8 @@ O Trip Control é um app **offline-first, mono-usuário, sem conta própria e se
 
 **Atualização (v3.3.14 — parcialmente resolvido):** `data/flight/AeroDataBoxProvider.kt` foi removido do código-fonte — nenhum arquivo em `app/src/main/java` referencia mais `BuildConfig.DEFAULT_RAPID_API_KEY` (confirmado por busca no código atual). Isso elimina o código morto citado no achado original. **Porém `app/build.gradle.kts` continua** com o bloco que lê `RAPID_API_KEY` de `local.properties`/`gradleProperty` e grava em `BuildConfig.DEFAULT_RAPID_API_KEY` (linhas ~34–38) — a chave real ainda é compilada para dentro do `BuildConfig` de todo build (debug e release), mesmo sem nenhum código-fonte lendo o campo. A recomendação de remover esse bloco do `build.gradle.kts` **continua em aberto**; rotacionar a chave na RapidAPI também continua recomendado.
 
+**Atualização (v3.3.56 — RESOLVIDO no código):** o bloco inteiro que lia `RAPID_API_KEY` e gravava `DEFAULT_RAPID_API_KEY` em `BuildConfig` foi removido de `app/build.gradle.kts`. Confirmado por busca textual nesta rodada: nenhum arquivo do projeto (código-fonte, Gradle, recursos) contém mais a string `RAPID_API_KEY`/`DEFAULT_RAPID_API_KEY`, e o `BuildConfig` gerado não tem mais esse campo. **Pendência que não foi e não pôde ser resolvida nesta rodada:** a chave real que já foi compilada em builds anteriores (incluindo o APK Release confirmado em 2026-08-31) continua potencialmente extraível de qualquer cópia desses builds antigos já distribuídos — remover o código não revoga a chave já publicada. A rotação/revogação da chave na RapidAPI depende de acesso à conta/dashboard da RapidAPI, que esta sessão não tem — **ação externa pendente, não executada**.
+
 ---
 
 #### SEC-003 — Backup local e em nuvem sem verificação de integridade/origem
@@ -602,6 +604,8 @@ O Trip Control é um app **offline-first, mono-usuário, sem conta própria e se
 **Recomendação:** avaliar assinar o JSON exportado (HMAC com uma chave derivada do dispositivo, ou apenas um checksum simples para detectar corrupção acidental) e validar na importação, avisando o usuário quando o arquivo não bate com o formato/assinatura esperada — hoje qualquer JSON estruturalmente válido é aceito sem aviso.
 
 **Prioridade:** Média.
+
+**Atualização (v3.3.56 — PARCIALMENTE CORRIGIDO):** `BackupData` ganhou um novo campo `contentChecksum: String?` (`BackupModels.kt`) — um SHA-256 de toda a serialização do objeto com este mesmo campo nulo, calculado em `BackupManager.exportToJson()` e reconferido em `importFromJson()` ANTES de qualquer gravação no banco (a transação Room nem começa se o checksum não bater). Um backup cujo conteúdo foi alterado sem recalcular o checksum é agora **rejeitado** com um erro explícito ("backup corrompido ou inválido"), em vez de aceito silenciosamente. Backups anteriores a esta versão (sem o campo, decodificado como `null`) continuam sendo aceitos sem essa verificação — a mudança nunca bloqueia uma restauração legítima de um backup antigo. Cobertura de teste: `BackupIntegrityChecksumRobolectricTest.kt` (round-trip, detecção de adulteração, e compatibilidade com backup legado sem o campo). **Por que "parcialmente" e não "resolvido":** o checksum é SHA-256 simples, sem chave secreta — ele detecta corrupção acidental e edição casual/grosseira do arquivo, mas **não é uma assinatura criptográfica**: qualquer pessoa com conhecimento técnico pode editar o arquivo e recalcular o mesmo hash, já que o algoritmo é público e não há segredo para proteger num app offline sem backend de verificação. Uma autenticidade real (HMAC com chave gerenciada por um servidor, ou assinatura) exigiria um componente de backend que não existe hoje neste repositório.
 
 ---
 
@@ -623,6 +627,8 @@ O Trip Control é um app **offline-first, mono-usuário, sem conta própria e se
 
 **Prioridade:** Média.
 
+**Atualização (v3.3.56 — RESOLVIDO):** `android:allowBackup` passou para `"false"` em `AndroidManifest.xml`; os atributos `android:dataExtractionRules`/`android:fullBackupContent` foram removidos (ficariam sem efeito e confusos mantidos); os arquivos `res/xml/data_extraction_rules.xml` e `res/xml/backup_rules.xml`, que não eram referenciados por mais nada, foram excluídos. O Auto Backup do Android (nuvem do Google e transferência de dispositivo) e o `adb backup` deixam de incluir o banco Room e o DataStore do app. **Verificado sem efeito colateral:** o backup/restore próprio do app (Drive App Data Folder via `DriveBackupService`/`CloudBackupManager`, e exportação/importação local via SAF em `BackupManager`) é um mecanismo totalmente independente do Auto Backup do Android — não lê nem escreve nada through essas regras, então continua funcionando exatamente como antes.
+
 ---
 
 #### SEC-005 — Chave de API personalizada (legada) armazenada e exportada em texto puro, sem UI para gerenciá-la
@@ -640,6 +646,8 @@ O Trip Control é um app **offline-first, mono-usuário, sem conta própria e se
 **Recomendação:** já que o campo é código morto do ponto de vista de UI, remover `customApiKey` do `FlightSettingsBackup`/DataStore numa migração futura (ou, no mínimo, adicionar uma forma de o usuário limpá-la).
 
 **Prioridade:** Baixa.
+
+**Atualização (confirmado RESOLVIDO em 2026-10-18, reconfirmado em v3.3.56):** o campo `customApiKey` foi removido tanto de `FlightApiPreferences.kt` (DataStore) quanto de `FlightSettingsBackup` (`BackupModels.kt`) em algum ponto entre v3.3.14 e v3.3.55, sem que isso tivesse sido registrado aqui até agora. Confirmado por busca no código atual: nenhum arquivo do projeto contém mais `customApiKey`/`CUSTOM_API_KEY`. **Nota residual (não corrigível no código):** um arquivo de backup já existente, criado antes dessa remoção, pode ainda conter esse campo em texto puro — isso nunca é mais lido/gravado em nenhum lugar na restauração (`ignoreUnknownKeys = true`), mas o arquivo de backup antigo em si, se ainda existir em algum Drive/armazenamento local do usuário, continua carregando aquele valor histórico.
 
 ---
 
@@ -660,6 +668,8 @@ O Trip Control é um app **offline-first, mono-usuário, sem conta própria e se
 **Recomendação:** aplicar o mesmo padrão de `if (BuildConfig.DEBUG)` já usado para os `Log.d` também às linhas que imprimem e-mail/PII, ou remover o e-mail da mensagem de log (`Log.i(TAG, "Signed in")` sem interpolar `$email`).
 
 **Prioridade:** Baixa.
+
+**Atualização (v3.3.56 — RESOLVIDO):** `GoogleAuthManager.kt` não interpola mais `$email` na linha de log — agora `Log.i(TAG, "Signed in")`. Confirmado por releitura de todos os `Log.i`/`Log.w`/`Log.e` do projeto nesta rodada: nenhum outro grava e-mail, token ou dado de autenticação; os demais continuam só com contadores, booleanos, mensagens de status e, no máximo, um ID interno opaco (UUID), sem dado pessoal legível.
 
 ---
 
@@ -794,6 +804,24 @@ Como pedido explicitamente nesta auditoria: alguém decompila o APK Release, ide
 | 9 | Rodar uma ferramenta de auditoria de dependências (OSV-Scanner / `dependencyUpdates`) e atualizar o que for necessário | SEC-010 | Informativa | Baixo–Médio |
 
 *Nenhuma das correções acima foi implementada como parte desta tarefa — esta auditoria é somente leitura/documentação, por instrução explícita.*
+
+### 5.8 Correções implementadas em 2026-10-18/19 (v3.3.56, `versionCode` 160)
+
+Uma rodada de implementação seguiu a auditoria completa feita em 18/10/2026 (`SECURITY_AUDIT_2026-10-18.md`, que reverificou os achados SEC-001–SEC-010 e identificou um achado novo — arquivos de credencial OAuth do Google em diretórios de worktree órfãos, classificado nesse relatório como **AUD-001**). Resumo do que foi efetivamente alterado:
+
+| Achado | Ação executada | Status após esta rodada |
+|---|---|---|
+| AUD-001 (novo — credenciais OAuth órfãs) | Verificado que os diretórios `.claude/worktrees/agent-a1548b8fad2145e81/` e `.claude/worktrees/agent-ab6efc0d1ec80ea2d/` não eram worktrees Git ativas (`git worktree list` não as listava; `.git/worktrees/` nem existia) e que todo seu conteúdo era estritamente mais antigo que a árvore principal (datas de setembro/2026, sem nenhum arquivo não incorporado ao projeto atual). Ambos os diretórios — incluindo os 3 arquivos `client_secret_*.json` e os 3 `.txt` descritivos (tipos Android/Upload/Web) — foram **excluídos por completo**. Confirmado por busca após a exclusão: nenhum arquivo `client_secret*`/`Cliente OAuth*` remanescente em nenhum lugar do projeto. | **Resolvido no sistema de arquivos local.** Nenhuma das duas cópias estava rastreada pelo Git (atual ou o histórico renomeado de uma reconfiguração anterior, `.git_backup_antes_reinicializacao/` — ambos verificados, nenhum tem qualquer `client_secret`/`.jks`/`local.properties` em seu histórico de commits). **Pendência externa:** se o client secret do tipo "Web" (o mesmo `WEB_CLIENT_ID` usado em `GoogleAuthManager.kt`) já foi copiado para algum outro lugar antes desta exclusão, isso não pode ser verificado nem desfeito a partir deste repositório — rotação do secret no Google Cloud Console é uma decisão e ação externas, não executadas aqui. |
+| SEC-002 (chave RapidAPI em `BuildConfig`) | Bloco removido de `app/build.gradle.kts`. | **Resolvido no código.** Rotação da chave na RapidAPI continua pendente (ação externa, sem acesso à conta correspondente). |
+| SEC-003 (backup sem verificação de integridade) | `BackupData.contentChecksum` (SHA-256, sem chave) adicionado; `importFromJson` rejeita arquivos cujo conteúdo não corresponde ao checksum, sem bloquear backups antigos sem o campo. | **Parcialmente corrigido** — ver nota dentro do próprio achado SEC-003 sobre os limites de um checksum não-criptografado. |
+| SEC-004 (`allowBackup=true` com dados completos) | `allowBackup` → `"false"`; `dataExtractionRules`/`fullBackupContent` removidos do manifesto; os 2 arquivos XML correspondentes excluídos (sem mais nenhuma referência a eles). | **Resolvido.** Backup/restore próprio do app (Drive + local) confirmado como mecanismo independente, sem efeito colateral. |
+| SEC-006 (e-mail logado em Release) | `Log.i(TAG, "Signed in as $email")` → `Log.i(TAG, "Signed in")`. | **Resolvido.** |
+| AUD-013 do relatório de 18/10 (fallback silencioso para a keystore de Debug) | `app/build.gradle.kts` agora falha explicitamente (`gradle.taskGraph.whenReady`) se uma task de Release for solicitada sem `KEYSTORE_PATH` válido configurado — nunca mais cai silenciosamente para a assinatura de Debug. Não afeta `assembleDebug`/outras tasks que não gerem artefato de Release. | **Resolvido.** |
+| SEC-001 (backend Cloud Run sem autenticação) | Nenhuma alteração — requer mudança no serviço Cloud Run, que está fora deste repositório e sem acesso de implementação nesta sessão. | **Não corrigido — depende de ação externa (backend).** |
+| SEC-005 (chave de API personalizada legada) | Nenhuma ação nesta rodada — já havia sido removida do código em uma rodada anterior a esta (ver nota de atualização no próprio achado). | **Já resolvido (confirmado novamente nesta rodada).** |
+| SEC-007, SEC-008, SEC-009, SEC-010 | Nenhuma alteração — avaliados nesta rodada e mantidos como melhorias preventivas/limitações inerentes, não vulnerabilidades ativas que justifiquem uma mudança de código agora (certificate pinning e Play Integrity API, em especial, têm risco real de quebrar conectividade/funcionalidade legítima se implementados sem o cuidado de infraestrutura que está fora do escopo desta rodada). | **Sem alteração — aceito como está, por decisão explícita.** |
+
+Versão/artefatos desta rodada: `versionCode` 160, `versionName` "3.3.56". Ver `CHANGELOG.md`/`HANDOFF.md` para o relato completo e `SECURITY_AUDIT_2026-10-18.md` para o relatório de auditoria original que motivou estas correções.
 
 ---
 

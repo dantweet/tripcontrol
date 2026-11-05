@@ -18,6 +18,20 @@ if (localPropertiesFile.exists()) {
 val releaseKeystorePath: String? = localProperties.getProperty("KEYSTORE_PATH")
 val hasReleaseSigning = !releaseKeystorePath.isNullOrBlank() && file(releaseKeystorePath).exists()
 
+// AJUSTE (auditoria de segurança — assinatura de Release): sem isto, uma build
+// "Release" sem KEYSTORE_PATH configurado era assinada silenciosamente com a
+// keystore de Debug, sem nenhum erro. A checagem fica em whenReady (não na
+// configuração do buildType) para nunca afetar `assembleDebug`/outras tasks
+// que não gerem artefato de Release.
+gradle.taskGraph.whenReady {
+    if (!hasReleaseSigning && allTasks.any { it.name.contains("Release") }) {
+        throw GradleException(
+            "KEYSTORE_PATH não configurado (ou inválido) em local.properties — " +
+                "uma build Release precisa da assinatura real, não cai mais para a keystore de Debug."
+        )
+    }
+}
+
 android {
     namespace = "com.dantweet.loungeflightcontrol"
     compileSdk = 36
@@ -26,16 +40,12 @@ android {
         applicationId = "com.dantweet.loungeflightcontrol"
         minSdk = 26
         targetSdk = 36
-        versionCode = 159
-        versionName = "3.3.55"
+        versionCode = 162
+        versionName = "3.3.58"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
         }
-        val rapidApiKey: String = localProperties.getProperty("RAPID_API_KEY")
-            ?: providers.gradleProperty("RAPID_API_KEY").orNull
-            ?: ""
-        buildConfigField("String", "DEFAULT_RAPID_API_KEY", "\"$rapidApiKey\"")
     }
 
     signingConfigs {

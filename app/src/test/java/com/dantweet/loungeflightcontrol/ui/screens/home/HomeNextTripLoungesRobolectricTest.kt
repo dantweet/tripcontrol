@@ -17,7 +17,10 @@ import com.dantweet.loungeflightcontrol.data.repository.BeneficioRepository
 import com.dantweet.loungeflightcontrol.data.repository.CardRepository
 import com.dantweet.loungeflightcontrol.data.repository.FlightRepository
 import com.dantweet.loungeflightcontrol.data.repository.SalaVipRepository
+import com.dantweet.loungeflightcontrol.data.repository.TravelCarRentalRepository
+import com.dantweet.loungeflightcontrol.data.repository.TravelDestinationRepository
 import com.dantweet.loungeflightcontrol.data.repository.TravelLodgingRepository
+import com.dantweet.loungeflightcontrol.data.repository.TravelOtherTransportRepository
 import com.dantweet.loungeflightcontrol.data.repository.TravelRepository
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -78,6 +81,9 @@ class HomeNextTripLoungesRobolectricTest {
             airlineRepository = AirlineRepository(db.airlineDao(), userPreferences),
             travelRepository = travelRepository,
             travelLodgingRepository = TravelLodgingRepository(db.travelLodgingDao()),
+            travelDestinationRepository = TravelDestinationRepository(db.travelDestinationDao()),
+            travelCarRentalRepository = TravelCarRentalRepository(db.travelCarRentalDao()),
+            travelOtherTransportRepository = TravelOtherTransportRepository(db.travelOtherTransportDao()),
             userPreferences = userPreferences
         )
     }

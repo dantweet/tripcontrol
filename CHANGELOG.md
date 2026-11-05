@@ -23,6 +23,42 @@ O versionamento segue o padrão [Semantic Versioning](https://semver.org/):
 
 > **Nota de lacuna documental (adicionada nesta rodada):** entre a v3.3.23 (`versionCode` 127) e o início desta rodada, o ícone do Lock de backup foi renomeado de ❄️/"Freeze" para 🔒/"Lock" em código e documentação (sem build/versão própria, a pedido explícito) — a entrada abaixo já reflete a nomenclatura "Lock" desde o início.
 
+## [3.3.58] — 2026-11-05
+
+### Viagens — Destaque visual de viagens em andamento
+
+- O card de cada viagem na tela de listagem agora ganha um contorno na cor Accent selecionada (borda mais grossa, mesma forma/raio/cores de fundo de sempre) quando a data atual do dispositivo está dentro do intervalo `startDate`–`endDate` da viagem, inclusive em ambas as pontas. Recalculado a cada abertura da tela — nunca depende de edição manual.
+
+### Retrospectiva Anual (nova funcionalidade)
+
+- Entre 1º e 15 de janeiro, um novo card "Retrospectiva [ano anterior]" aparece na Home, abaixo dos indicadores (Viagens/Voos/Salas/Cartões) e acima do card de "próxima viagem" — funcionalidade permanente e dinâmica, recalcula o ano automaticamente a cada virada de ano, sem necessidade de atualização manual anual. Só aparece quando há algum dado real para o ano em questão.
+- Ao tocar, abre uma experiência em tela cheia, em sequência de cartões animados (padrão "Stories"): toque nas laterais para avançar/voltar, deslize horizontal, barra de progresso segmentada no topo, botão de fechar — respeitando tema claro/escuro, cor Accent, áreas seguras e o idioma selecionado (pt-BR/en-US/es).
+- Conteúdo: abertura com o ano; viagens realizadas, dias/noites viajando e mês mais movimentado; cidades/países visitados, destino mais visitado e divisão nacional/internacional (por campo estruturado de país, nunca heurística de texto); voos realizados, companhias utilizadas; aeroportos/rota mais repetida e uma estimativa de distância aérea (fórmula de Haversine sobre o catálogo de aeroportos já existente); acessos a salas VIP, salas distintas e programa mais usado (sem associar o acesso a nenhuma viagem — esse vínculo não existe no banco); outros meios de transporte registrados; gastos do ano por moeda (nunca somando moedas diferentes) e categoria de maior gasto; recordes (viagem mais longa/curta, primeiro/último destino do ano); encerramento. Qualquer cartão sem dado suficiente é omitido, nunca preenchido com zero genérico.
+- Ao chegar no último cartão, uma imagem-resumo é gerada automaticamente (Canvas/Bitmap nativos do Android, sem IA, sem serviço externo, funciona offline) com os principais indicadores — compartilhável pelo mecanismo nativo do Android (`FileProvider`, `image/png`) para WhatsApp, Telegram, e-mail etc.
+
+### Despesas — Categorização automática: lista de palavras-chave ampliada
+
+- `ExpenseCategoryKeywordMatcher.kt` ganhou um levantamento muito mais abrangente de sinônimos/variações para todas as 8 categorias com classificação automática (Alimentação, Transporte, Hospedagem, Passagens, Compras, Lazer, Eventos, Saúde) — por exemplo "lanche"/"remédio"/"farmácia"/"exame" agora são reconhecidos, o que não acontecia antes. Nenhuma categoria nova foi criada, nenhuma despesa antiga é reclassificada, e uma escolha manual do usuário continua sempre prevalecendo sobre a sugestão automática.
+
+## [3.3.57] — 2026-11-05
+
+### Despesas — Proprietário como padrão na divisão + categorização automática pela descrição
+
+- **Divisão de despesas:** ao cadastrar uma nova despesa manualmente, "Dividir entre" agora começa com apenas o **proprietário do app** selecionado (em vez de "Todos") — mesmo padrão já usado quando a despesa nasce de um vínculo com Hospedagem/Aluguel de Carro/Outro Transporte. O usuário continua livre para marcar outros participantes ou "Todos" normalmente; despesas já existentes não são afetadas.
+- **Categorização automática pela descrição:** ao digitar a Descrição de uma despesa, a Categoria é sugerida automaticamente por palavras-chave locais e determinísticas (sem IA/API externa) — ex.: "almoço"/"janta"/"comida"/"água" → Alimentação; "uber"/"táxi" → Transporte; "show"/"ingresso"/"entrada" → Eventos; "parque" → Lazer (`ExpenseCategoryKeywordMatcher.kt`). Uma categoria escolhida manualmente pelo usuário nunca é sobrescrita por edições posteriores na descrição, na mesma sessão de formulário; despesas existentes com categoria já salva também não são recategorizadas automaticamente ao editar a descrição.
+
+## [3.3.56] — 2026-10-19
+
+### Segurança — Correções da auditoria de 18/10/2026 (`SECURITY_AUDIT_2026-10-18.md`)
+
+- **Credenciais OAuth órfãs removidas:** os diretórios `.claude/worktrees/agent-a1548b8fad2145e81/` e `.claude/worktrees/agent-ab6efc0d1ec80ea2d/` — resíduos de worktrees Git abandonadas, não registradas (`git worktree list` não as listava), confirmadas estritamente mais antigas que a árvore atual e sem nenhum conteúdo não incorporado ao projeto — foram excluídos por completo. Continham 3 arquivos `client_secret_*.json` (tipos Android/Upload/Web) e 3 `.txt` descritivos do Google Cloud Console. Nenhum dos dois estava rastreado pelo Git (atual nem o histórico renomeado de uma reconfiguração anterior) — a exposição era só no sistema de arquivos local.
+- **Chave RapidAPI removida do `BuildConfig`:** o bloco em `app/build.gradle.kts` que lia `RAPID_API_KEY` de `local.properties` e gravava `DEFAULT_RAPID_API_KEY` foi removido — nenhum build (Debug ou Release) compila mais essa chave, mesmo sem uso funcional desde a remoção de `AeroDataBoxProvider.kt`.
+- **Verificação de integridade de backup:** `BackupData` ganhou `contentChecksum` (SHA-256 do conteúdo, calculado em `BackupManager.exportToJson()`/verificado em `importFromJson()`) — um backup com o conteúdo alterado sem recalcular o checksum é rejeitado antes de qualquer gravação no banco; backups anteriores a esta versão (sem o campo) continuam sendo aceitos normalmente.
+- **`allowBackup` desativado:** `android:allowBackup` passou para `"false"` em `AndroidManifest.xml`; os arquivos `res/xml/data_extraction_rules.xml`/`backup_rules.xml` (que incluíam o banco Room e todo o DataStore no Backup Automático do Android) foram removidos, já sem efeito. O backup/restore próprio do app (Google Drive App Data + exportação/importação local) é um mecanismo independente e não foi afetado.
+- **E-mail removido dos logs:** `GoogleAuthManager.kt` não grava mais o e-mail da conta Google conectada em `Log.i` (que roda também em builds Release) — a linha agora só informa que o login ocorreu, sem interpolar o e-mail.
+- **Build Release nunca mais cai para a assinatura de Debug silenciosamente:** se `KEYSTORE_PATH` não estiver configurado/válido em `local.properties`, qualquer task de Release agora falha explicitamente, em vez de assinar o artefato com a keystore de Debug sem aviso.
+- Ver `KNOWN_ISSUES.md` (seção 5.8) para o detalhamento achado-a-achado, incluindo o que permanece pendente de ação externa (rotação da chave RapidAPI; autenticação do backend Cloud Run).
+
 ## [3.3.55] — 2026-10-18
 
 ### Revertido — Restauração do pacote de ícones "2026_01"
