@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- AJUSTE (Retrospectiva Anual — compartilhamento da imagem-resumo): só a
-     subpasta "retrospective/" do cache do app é exposta via FileProvider —
-     nenhum outro diretório/arquivo. -->
-<paths xmlns:android="http://schemas.android.com/apk/res/android">
-    <cache-path name="retrospective_images" path="retrospective/" />
-</paths>
