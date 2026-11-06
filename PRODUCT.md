@@ -497,29 +497,9 @@ Tocar em qualquer notificação abre o app diretamente na aba de Voos.
 
 ---
 
-### 5.12 Módulo: Retrospectiva Anual (v3.3.58)
+### 5.12 Módulo: Retrospectiva Anual — removido (v3.3.63)
 
-**O que é:** um resumo animado, estilo "retrospectiva de ano" (formato de Stories), com estatísticas reais das viagens/voos/salas VIP/transportes/despesas do usuário em um ano civil completo. Funcionalidade **permanente e dinâmica** — não é exclusiva de 2026; a cada virada de ano, o ano de referência é recalculado automaticamente (ex.: em janeiro de 2028, mostra a retrospectiva de 2027), sem precisar de nenhuma atualização do app.
-
-**Quando aparece:** um novo card na Home, abaixo dos indicadores (Viagens/Voos/Salas/Cartões) e acima do card de "próxima viagem" — só entre **1º e 15 de janeiro**, inclusive, mostrando sempre a retrospectiva do ano anterior. Fora dessa janela, ou se o ano em questão não tiver nenhum dado registrado (nenhuma viagem, voo, acesso de sala, transporte ou despesa), o card simplesmente não aparece.
-
-**A experiência:** tocar no card abre uma tela cheia com uma sequência de cartões animados — toque na lateral direita para avançar, na esquerda para voltar, ou deslize horizontalmente; uma barra de progresso segmentada no topo mostra a posição atual; um botão fecha a qualquer momento. Respeita o tema claro/escuro, a cor Accent selecionada e o idioma do app (português, inglês e espanhol).
-
-**Conteúdo dos cartões (cada um só aparece se houver dado suficiente — nunca um número zerado "de enfeite"):**
-- **Abertura** — o ano de referência.
-- **Suas aventuras** — viagens realizadas, total de dias viajando, total de noites fora de casa, mês mais movimentado.
-- **Mundo visitado** — cidades e países visitados, destino mais visitado, divisão entre viagens nacionais e internacionais (sempre pelo código de país estruturado da viagem, nunca por um palpite de texto).
-- **Voos** — voos realizados, companhias aéreas distintas, companhia mais usada.
-- **Rotas** — aeroportos utilizados, aeroporto mais frequente, rota mais repetida e uma **estimativa** de distância aérea total (calculada pela fórmula de Haversine sobre o catálogo de aeroportos já usado no app — nunca uma distância real de rota, por isso sempre identificada como estimativa).
-- **Salas VIP** — acessos registrados, salas distintas visitadas, programa de acesso mais usado. Um acesso de sala **nunca** é associado a uma viagem específica — esse vínculo não existe nos dados do app.
-- **Além dos aviões** — contagem por tipo de outro meio de transporte registrado (ônibus, trem, barco, etc.) — sem nenhuma distância/quilometragem inventada.
-- **Seus gastos** — total gasto no ano e média por viagem, sempre **separados por moeda** (nunca somados nem convertidos entre si) e categoria de despesa com mais gastos (despesas sem categoria entram como "Sem categoria", nunca são ignoradas nem reatribuídas).
-- **Recordes e curiosidades** — viagem mais longa, mais curta, primeiro e último destino do ano.
-- **Encerramento** — mensagem final.
-
-**Imagem-resumo e compartilhamento:** ao chegar no último cartão, o app gera automaticamente (sem precisar tocar em nenhum botão para iniciar) uma imagem PNG com os principais indicadores de cada cartão, desenhada no próprio dispositivo (sem IA, sem internet, sem serviço externo). Um botão "Compartilhar" abre o mecanismo nativo do Android para enviar essa imagem a qualquer app compatível (WhatsApp, Telegram, e-mail, etc.) ou salvá-la.
-
-**O que este módulo não faz (por decisão de escopo):** não mostra horas totais de voo (o app não tem dado confiável de data/hora de chegada para calcular isso com segurança, especialmente em voos noturnos); não inventa estatística nenhuma — qualquer indicador sem dado suficiente é omitido, nunca preenchido com um valor genérico.
+O módulo de Retrospectiva Anual (resumo animado estilo "retrospectiva de ano", com card de entrada na Home e no Perfil do Viajante, cartões de estatísticas, compartilhamento de imagem-resumo e notificação anual de 1º de janeiro) foi **removido por completo do aplicativo na v3.3.63**, a pedido explícito do usuário. Nenhuma parte da experiência descrita nas versões anteriores (v3.3.58 a v3.3.62) continua presente no app — ver `CHANGELOG.md` v3.3.63 para a lista de arquivos excluídos e pontos de integração revertidos.
 
 ---
 

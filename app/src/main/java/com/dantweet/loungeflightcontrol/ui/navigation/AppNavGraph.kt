@@ -213,7 +213,9 @@ fun AppNavGraph() {
                 }
                 composable(
                     route = Screen.Home.route,
-                    deepLinks = listOf(navDeepLink { uriPattern = "loungeflightcontrol://home" })
+                    deepLinks = listOf(
+                        navDeepLink { uriPattern = "loungeflightcontrol://home" }
+                    )
                 ) {
                     HomeScreen(
                         onOpenCards = { navigateTab(Screen.Cards.route) },
