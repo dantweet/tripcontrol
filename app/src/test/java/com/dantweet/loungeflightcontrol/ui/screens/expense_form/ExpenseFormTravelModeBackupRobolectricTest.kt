@@ -138,9 +138,21 @@ class ExpenseFormTravelModeBackupRobolectricTest {
     private fun fillAndSave(vm: ExpenseFormViewModel, description: String): Boolean {
         vm.setDescription(description)
         vm.setAmountRawText("50,00")
-        var saved = false
-        vm.save { saved = true }
-        return saved
+        val saved = java.util.concurrent.CountDownLatch(1)
+        vm.save { saved.countDown() }
+        // save() persists inside a Room transaction, which runs on Room's own
+        // transaction thread — wait for it instead of racing it.
+        return saved.await(5, java.util.concurrent.TimeUnit.SECONDS)
+    }
+
+    /** The debounce is scheduled right after onSaved(), still off the test thread. */
+    private fun awaitWorkInfos(condition: (List<WorkInfo>) -> Boolean): List<WorkInfo> {
+        val deadline = System.currentTimeMillis() + 5_000
+        while (true) {
+            val infos = workInfos()
+            if (condition(infos) || System.currentTimeMillis() > deadline) return infos
+            Thread.sleep(20)
+        }
     }
 
     @Test
@@ -151,7 +163,7 @@ class ExpenseFormTravelModeBackupRobolectricTest {
         vm.uiState.first { it.loaded }
 
         val saved = fillAndSave(vm, "Jantar")
-        assertTrue("onSaved() deveria ter sido chamado de forma síncrona ao salvar", saved)
+        assertTrue("onSaved() deveria ter sido chamado logo após salvar, sem depender de backup", saved)
         assertEquals(1, expenseRepository.getByTripList(travelId).size)
     }
 
@@ -164,7 +176,7 @@ class ExpenseFormTravelModeBackupRobolectricTest {
 
         fillAndSave(vm, "Almoço")
 
-        val infos = workInfos()
+        val infos = awaitWorkInfos { it.isNotEmpty() }
         assertEquals(1, infos.size)
         assertEquals(WorkInfo.State.ENQUEUED, infos.first().state)
     }
@@ -177,15 +189,16 @@ class ExpenseFormTravelModeBackupRobolectricTest {
         vm.uiState.first { it.loaded }
 
         fillAndSave(vm, "Despesa 1")
-        val firstId = workInfos().single().id
+        val firstId = awaitWorkInfos { it.isNotEmpty() }.single().id
 
         fillAndSave(vm, "Despesa 2")
-        val afterSecond = workInfos()
+        val afterSecond = awaitWorkInfos { infos -> infos.isNotEmpty() && infos.none { it.id == firstId } }
         assertEquals("ExistingWorkPolicy.REPLACE deve manter só 1 entrada para o trabalho único", 1, afterSecond.size)
         assertNotEquals("o reagendamento deve gerar um novo WorkRequest (janela de 30s reiniciada)", firstId, afterSecond.single().id)
 
+        val secondId = afterSecond.single().id
         fillAndSave(vm, "Despesa 3")
-        val afterThird = workInfos()
+        val afterThird = awaitWorkInfos { infos -> infos.isNotEmpty() && infos.none { it.id == secondId } }
         assertEquals(1, afterThird.size)
         assertEquals(3, expenseRepository.getByTripList(travelId).size)
     }

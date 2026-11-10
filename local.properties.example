@@ -1,0 +1,20 @@
+# Copie este arquivo para "local.properties" (mesma pasta) e preencha com
+# valores reais locais. O "local.properties" de verdade NUNCA é versionado
+# (está no .gitignore) nem foi incluído no pacote de migração, pois contém
+# segredos (chave de API e senha da keystore de assinatura).
+
+# Caminho do Android SDK nesta máquina.
+sdk.dir=C:/Caminho/Para/Android/Sdk
+
+# Chave da RapidAPI usada pelo app (ex.: dados de voos/companhias aéreas).
+# Obtenha uma chave própria em https://rapidapi.com/ caso precise dessa integração.
+RAPID_API_KEY=SUA_CHAVE_AQUI
+
+# Assinatura de build Release (opcional para builds Debug).
+# Sem isto configurado, "assembleRelease"/"bundleRelease" falham de propósito
+# (ver app/build.gradle.kts) em vez de assinar silenciosamente com a keystore
+# de Debug. Gere sua própria keystore com `keytool` se for publicar um release.
+KEYSTORE_PATH=C:/Caminho/Para/sua-keystore.jks
+KEYSTORE_PASSWORD=
+KEY_ALIAS=
+KEY_PASSWORD=

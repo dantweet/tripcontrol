@@ -96,14 +96,16 @@ class HomeNextTripLoungesRobolectricTest {
         createdAt = 0L
     )
 
-    private fun flight(id: String, origin: String, destination: String) = FlightEntity(
+    // Sempre no futuro: a seção usa o próximo voo ATIVO (NextTripResolver.nextFlight),
+    // então uma data fixa deixaria estes testes inválidos assim que ela passasse.
+    private fun flight(id: String, origin: String, destination: String, departure: String = "10:00") = FlightEntity(
         id = id,
         airlineIata = "LA",
         flightNumber = "LA1234",
-        date = "2026-09-01",
+        date = LocalDate.now().plusDays(3).toString(),
         originIata = origin,
         destinationIata = destination,
-        departureTimeLocal = "10:00",
+        departureTimeLocal = departure,
         isInternational = false,
         flightType = "IDA",
         createdAt = 0L
@@ -126,11 +128,11 @@ class HomeNextTripLoungesRobolectricTest {
     }
 
     @Test
-    fun `shows accessible lounges at origin, connection and destination airports of the next trip`() = runBlocking {
+    fun `shows accessible lounges at the origin and destination airports of the next flight`() = runBlocking {
         val today = LocalDate.now()
         travelRepository.save(travel("t1", today.plusDays(3), today.plusDays(5)))
         flightRepository.save(flight("f1", "GRU", "MIA"))
-        flightRepository.save(flight("f2", "MIA", "JFK"))
+        flightRepository.save(flight("f2", "MIA", "JFK", departure = "18:00"))
         travelRepository.linkFlight("t1", "f1")
         travelRepository.linkFlight("t1", "f2")
 
@@ -147,9 +149,11 @@ class HomeNextTripLoungesRobolectricTest {
         grantAccess("prog_jfk", "s_jfk", "card_jfk")
 
         val vm = viewModel()
-        val state = withTimeout(8_000) { vm.uiState.first { it.nextTripLounges.size == 3 } }
+        // Regra atual ("Salas VIP para o próximo voo"): só os aeroportos do próximo
+        // voo (f1, GRU→MIA) — JFK pertence ao voo seguinte e não entra.
+        val state = withTimeout(8_000) { vm.uiState.first { it.nextTripLounges.size == 2 } }
         val ids = state.nextTripLounges.map { it.sala.sala.id }.toSet()
-        assertEquals(setOf("s_gru", "s_mia", "s_jfk"), ids)
+        assertEquals(setOf("s_gru", "s_mia"), ids)
     }
 
     @Test
@@ -173,7 +177,7 @@ class HomeNextTripLoungesRobolectricTest {
         travelRepository.save(travel("t1", today.plusDays(3), today.plusDays(5)))
         // MIA is both f1's destination and f2's origin (a connection hub).
         flightRepository.save(flight("f1", "GRU", "MIA"))
-        flightRepository.save(flight("f2", "MIA", "JFK"))
+        flightRepository.save(flight("f2", "MIA", "JFK", departure = "18:00"))
         travelRepository.linkFlight("t1", "f1")
         travelRepository.linkFlight("t1", "f2")
 

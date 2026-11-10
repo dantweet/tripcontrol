@@ -6,6 +6,7 @@ import com.dantweet.loungeflightcontrol.data.local.entity.AirlineEntity
 import com.dantweet.loungeflightcontrol.data.preferences.UserPreferences
 import com.dantweet.loungeflightcontrol.data.repository.AirlineRepository
 import com.dantweet.loungeflightcontrol.data.repository.FlightRepository
+import com.dantweet.loungeflightcontrol.notifications.AlarmReconciler
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -26,7 +27,8 @@ data class FlightSettingsUiState(
 class FlightSettingsViewModel @Inject constructor(
     private val airlineRepository: AirlineRepository,
     private val flightRepository: FlightRepository,
-    private val userPreferences: UserPreferences
+    private val userPreferences: UserPreferences,
+    private val alarmReconciler: AlarmReconciler
 ) : ViewModel() {
 
     private val _extra = MutableStateFlow(
@@ -67,6 +69,10 @@ class FlightSettingsViewModel @Inject constructor(
             }
             airlineRepository.save(entity)
             dismissAirlineForm()
+            // As horas de check-in definem o horário do alerta "Check-in aberto" dos
+            // voos já cadastrados desta companhia — reagenda agora, em vez de só na
+            // próxima abertura do app.
+            alarmReconciler.rescheduleAll()
         }
     }
 

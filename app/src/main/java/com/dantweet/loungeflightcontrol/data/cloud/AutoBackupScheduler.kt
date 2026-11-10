@@ -68,18 +68,20 @@ class AutoBackupScheduler @Inject constructor(
         started = true
 
         val dbChanges = db.invalidationTrackerFlow(
-            "cards", "programs", "beneficios", "salas_vip", "sala_programa",
-            "amenities", "utilizacoes", "airlines", "flights",
-            "travels", "travel_flight", "travel_other_transport", "travel_lodging", "travel_car_rental",
+            *TRACKED_TABLES.toTypedArray(),
             emitInitialState = false
         ).map { }
 
         val settingsChanges = combine(
-            userPreferences.nomeUsuario,
-            userPreferences.accentColor,
-            userPreferences.appLanguage,
-            userPreferences.themeDark
-        ) { _, _, _, _ -> }.drop(1)
+            listOf(
+                userPreferences.nomeUsuario,
+                userPreferences.accentColor,
+                userPreferences.appLanguage,
+                userPreferences.themeDark.map { it.toString() },
+                userPreferences.dateFormat,
+                userPreferences.timeFormat
+            )
+        ) { }.drop(1)
 
         val changes = merge(dbChanges, settingsChanges)
             .filter { !cloudBackupManager.suppressAutoBackup.get() }
@@ -134,6 +136,22 @@ class AutoBackupScheduler @Inject constructor(
         private const val TAG = "CloudBackup"
         private const val SCHEDULED_HOUR = 13
         private const val SCHEDULED_MINUTE = 9
+
+        /**
+         * Toda tabela cujo conteúdo entra no backup (ver BackupManager.exportToJson)
+         * precisa estar aqui — uma tabela ausente faz alterações só nela nunca
+         * marcarem "alterações pendentes", e o backup automático é pulado. De
+         * fora, de propósito, só o que não faz parte do backup: `cities`
+         * (catálogo embutido) e `autocomplete_entries` (LIM-011).
+         */
+        internal val TRACKED_TABLES = listOf(
+            "cards", "programs", "beneficios", "salas_vip", "sala_programa",
+            "amenities", "utilizacoes", "airlines", "flights",
+            "travels", "travel_flight", "travel_other_transport", "travel_lodging", "travel_car_rental",
+            "travel_destination", "trip_participants",
+            "expenses", "expense_shares", "settlements", "expense_closures",
+            "travel_guide_entries"
+        )
 
         /**
          * The next date an automatic backup is due: 7 days after [lastSuccessDate]

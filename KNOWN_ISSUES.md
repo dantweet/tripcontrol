@@ -1,7 +1,7 @@
 # KNOWN ISSUES — Trip Control
 
 > Documento técnico de bugs abertos, limitações arquiteturais e dívida técnica.
-> Versão **3.3.14** (`versionCode` **118**) — Setembro 2026. Baseado na inspeção direta do código-fonte atual.
+> Versão **3.3.14** (`versionCode` **118**) — Setembro 2026; itens marcados "v3.3.64" atualizados em 2026-11-10. Baseado na inspeção direta do código-fonte atual.
 > Problemas já corrigidos foram removidos deste documento; o histórico de correções vive em `CHANGELOG.md` e na seção 4 (Resolved Historical Issues) abaixo.
 > **Seção 5 (Security Findings)** foi adicionada em 2026-08-31 a partir de uma auditoria de segurança completa, somente leitura, do código-fonte então presente no repositório — ver a seção para escopo, metodologia e a distinção entre vulnerabilidade confirmada / risco potencial / melhoria recomendada / limitação inerente ao Android. **Reverificado nesta auditoria (v3.3.14):** o achado SEC-002 mudou de estado desde 2026-08-31 — ver a nota dentro do próprio achado, abaixo. **Reverificado e parcialmente corrigido em 2026-10-18/19 (v3.3.56, `versionCode` 160):** uma nova auditoria completa (`SECURITY_AUDIT_2026-10-18.md`) reconfirmou cada achado abaixo e identificou um novo (arquivos de credencial OAuth em diretórios de worktree órfãos). As correções efetivamente implementadas nessa rodada estão registradas dentro de cada achado (SEC-002, SEC-004, SEC-006 resolvidos; SEC-003 parcialmente corrigido) e na nova seção 5.8.
 
@@ -20,7 +20,9 @@ Problemas identificados no código atual ainda não corrigidos.
 | **Severidade** | Medium |
 | **Módulo** | Home / `AccessChecker` |
 | **Arquivo** | `domain/usecase/AccessChecker.kt:16-23` |
-| **Status** | Open |
+| **Status** | Encerrada — decisão de produto (v3.3.64, 2026-11-10) |
+
+**Decisão (v3.3.64):** confirmado pelo usuário que o selo "Acesso" significa "um cartão seu cobre esta sala" (programa vinculado a um cartão ativo), independente de saldo — o mesmo critério já usado nos chips de filtro de programa em `LoungesViewModel`. O saldo real continua visível no detalhe da sala. O comportamento descrito abaixo é o esperado, não um bug; o texto original fica como registro.
 
 **Descrição:**
 O método `isCoberta()`, usado na HomeScreen para exibir o badge "Acesso" nas salas favoritas, verifica apenas se existe algum benefício vinculado ao programa aceito pela sala — **sem verificar saldo restante ou vencimento**:
@@ -73,6 +75,8 @@ Alertas de check-in e embarque podem disparar minutos ou horas após o horário 
 Ouvir o broadcast `ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED` (API 31+) e exibir um banner ou notificação informando o usuário que os alertas perderam precisão.
 
 **Mitigação parcial (v2.3.7):** `AlarmReconciler` (ver seção 44 do `HANDOFF.md`) reagenda todos os alarmes a cada abertura do app, reavaliando `canScheduleExactAlarms()` a cada chamada — se a permissão foi revogada, o próximo alarme recriado já cai automaticamente para `setAndAllowWhileIdle` em vez de ficar referenciando uma permissão inexistente. Isso reduz o risco de imprecisão acumulada, mas **não avisa o usuário** — o gap original desta issue (falta de aviso) continua aberto.
+
+**Correção relacionada (v3.3.64):** a condição de alarme exato era `SDK >= S && canScheduleExactAlarms()`, o que deixava Android 8 a 11 (onde alarme exato não exige permissão) sempre em alarme inexato. Passou a ser `SDK < S || canScheduleExactAlarms()`. O gap desta issue (avisar o usuário quando a permissão é revogada no Android 12+) continua aberto.
 
 **Mitigação adicional (v2.3.8):** a mesma reavaliação de `canScheduleExactAlarms()` agora também roda a cada 12h via `AlarmReconciliationWorker` (WorkManager, ver seção 45 do `HANDOFF.md`), reduzindo ainda mais a janela entre a revogação da permissão e a correção automática do próximo alarme — mesmo que o usuário não abra o app. O aviso proativo ao usuário continua fora de escopo.
 
@@ -161,7 +165,9 @@ Recrutar 12+ testers (via e-mail ou link de opt-in), configurar a track de Close
 | **Severidade** | Low |
 | **Módulo** | Busca de voos / `CloudRunFlightProvider` |
 | **Arquivo** | `data/flight/CloudRunFlightProvider.kt:50` |
-| **Status** | Open |
+| **Status** | Resolvida (v3.3.64) |
+
+**Como foi corrigido (v3.3.64):** o parsing foi extraído para `parseFlightLookupResult()` e todo campo de texto passa por uma checagem `isNull` antes de `optString` — um valor JSON `null` vira vazio/`null` em Kotlin, nunca o texto "null". Coberto por `FlightLookupParsingRobolectricTest`.
 
 **Descrição:**
 O campo é lido com `obj.optString("arrivalTimeLocal", "").ifBlank { null }`. Quando o backend retorna a chave presente com valor JSON `null` (voo sem horário de chegada disponível na AeroDataBox), `org.json.JSONObject.optString` não devolve o valor padrão `""` — devolve a string literal `"null"` (comportamento documentado do `org.json`, já tratado corretamente para `departureUtcOffsetMinutes` via `obj.has(key) && !obj.isNull(key)`, mas não replicado aqui). `"null".isBlank()` é `false`, então o valor não vira `null` em Kotlin e pode ser exibido/salvo como o texto "null".
@@ -346,6 +352,7 @@ Componentes que funcionam corretamente hoje mas representam riscos de manutenç�
 | **Situação atual** | O projeto passou a acumular testes JUnit/Robolectric a partir do módulo de Despesas (v3.1.0): 194 testes automatizados confirmados rodando em `testDebugUnitTest` na auditoria de 2026-08-31, cobrindo `ExpenseSplitCalculator`, `SettlementCalculator`, `MoneyInput`, o fluxo completo de despesas/acertos contra Room em memória (`ExpensesFlowRobolectricTest`), compatibilidade de backup (`BackupDataCompatibilityTest`, `BackupManagerRestoreRobolectricTest`) e vários ViewModels/DAOs (Cards, Sala VIP, Lounges, Home, Flights, Travels, DatabaseSeeder). |
 | **O que ainda falta** | `SaldoCalculator` e `AccessChecker` (a lógica de negócio mais antiga e crítica do app — cobertura de sala VIP) continuam **sem teste automatizado dedicado**, apesar de serem citados como prioridade alta há várias versões. O módulo de Viajantes (`TripParticipant*`) também não tem teste próprio. |
 | **Risco remanescente** | Regressão silenciosa especificamente na lógica de saldo/cobertura de Salas VIP — a parte mais antiga do app e a que seguiu sem teste enquanto o resto ganhou cobertura. |
+| **Atualização (v3.3.64)** | A suíte tinha parado de completar: `HomeLastDayMessageRobolectricTest` travava indefinidamente e outros 4 arquivos de teste estavam defasados em relação a regras já em produção (ou dependiam de data fixa / corrida entre threads). Corrigidos nesta versão, sem apontar defeito no app; a suíte voltou a rodar até o fim. **Pendente:** `ExpensesEmptyStateRobolectricTest` (os dois testes de "ocultar valores") falha de forma intermitente — em 3 execuções completas da suíte nesta rodada, passou em 2. O sintoma é sempre uma gravação da preferência `expenseValuesHidden` feita logo após outra não se concretizar; a suspeita (não comprovada) é falha de renomeação de arquivo do DataStore no Windows dentro do Robolectric, não um defeito do app. Os testes ganharam esperas com tempo limite e rótulo, então falham com mensagem em vez de travar a suíte. |
 | **Prioridade** | Média (rebaixada de Alta — o risco geral do projeto caiu bastante com os 194 testes já existentes; o que resta é um risco localizado) |
 
 ---
@@ -369,6 +376,7 @@ Componentes que funcionam corretamente hoje mas representam riscos de manutenç�
 | **Problema** | `checkinNacionalHours` e `checkinInternacionalHours` são armazenados como `Int` sem nenhum constraint de mínimo ou máximo. Inserir `0` ou um valor negativo resultaria em alertas de check-in agendados no passado (ou no futuro distante), que seriam silenciosamente descartados pelo `FlightNotificationManager`. |
 | **Risco futuro** | Uma companhia customizada com `checkinNacionalHours = 0` nunca geraria a notificação de abertura de check-in, sem nenhum aviso ao usuário. |
 | **Prioridade** | Baixa |
+| **Status** | Resolvido (v3.3.64) — o formulário de companhia trata `0`/vazio como o padrão de 48h; valores negativos já eram impossíveis (campo só aceita dígitos). Salvar a companhia também reagenda os alertas dos voos existentes. |
 
 ---
 
@@ -519,6 +527,24 @@ DisposableEffect(navController) {
 **Causa raiz:** tanto a restauração da nuvem (`CloudBackupManager.restoreBackup()`) quanto a importação local (`BackupManager.importFromJson()`) inserem voos/viagens diretamente no Room, contornando o fluxo de salvar/editar onde os alarmes normalmente são agendados. Nenhum dos dois pontos de chamada em `SettingsViewModel` acionava qualquer reconciliação depois — um voo restaurado ficava sem nenhum alerta até a próxima abertura do app, boot, ou execução periódica do `WorkManager` (até 12h de espera).
 
 **Como foi corrigido:** `SettingsViewModel` passou a injetar `AlarmReconciler` e chamar `rescheduleAll()` após uma restauração da nuvem bem-sucedida e após uma importação local bem-sucedida. O backup automático diário (upload apenas, nunca insere dados localmente) não foi alterado. Ver seção 46.3 do `HANDOFF.md`.
+
+---
+
+### RES-016 — Editar um voo apagava o vínculo com a despesa (v3.3.64)
+
+`FlightsViewModel.saveFlight()` reconstruía o `FlightEntity` sem `linkedExpenseId` (e sobrescrevia `createdAt`), então reeditar um voo que já tinha despesa oferecia criar uma segunda. A edição agora preserva os campos que o formulário não edita. Coberto por `FlightSaveFlowRobolectricTest`.
+
+---
+
+### RES-017 — Backup automático ignorava alterações em 7 tabelas (v3.3.64)
+
+`AutoBackupScheduler` não observava `expenses`, `expense_shares`, `settlements`, `expense_closures`, `trip_participants`, `travel_destination` e `travel_guide_entries`: alterar só esses dados não marcava "alterações pendentes" e o backup semanal era pulado. Lista completada em `AutoBackupScheduler.TRACKED_TABLES`, com teste que a compara às tabelas reais do Room.
+
+---
+
+### RES-018 — Checksum de backup quebraria ao acrescentar qualquer campo ao modelo (v3.3.64)
+
+A verificação de `contentChecksum` (SEC-003) dependia de reserializar o arquivo com o modelo atual; um campo novo em qualquer entidade invalidaria todos os backups já gravados. `BackupManager.checksumMatches()` passou a aceitar também o hash da árvore JSON do próprio arquivo. Detectado antes de causar efeito (nenhum campo havia mudado desde a v3.3.56).
 
 ---
 

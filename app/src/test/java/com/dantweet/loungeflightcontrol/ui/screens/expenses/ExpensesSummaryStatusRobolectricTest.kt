@@ -112,8 +112,9 @@ class ExpensesSummaryStatusRobolectricTest {
         val state = viewModel().uiState.first { it.loaded }
 
         assertEquals(PaymentStatus.PAID, state.owedToYouStatusByCurrency.first { it.first == ExpenseCurrency.BRL }.second)
-        // AJUSTE 2.5 (preservado): o valor numérico NUNCA muda com o status pago/não pago.
-        assertEquals(10_000L, state.owedToYouByCurrency.first { it.first == ExpenseCurrency.BRL }.second)
+        // "Devem a Você" soma só parcelas ainda pendentes (PRODUCT.md §5.10, desde a
+        // v3.3.26): marcar a parcela como paga tira seu valor do indicador.
+        assertEquals(0L, state.owedToYouByCurrency.first { it.first == ExpenseCurrency.BRL }.second)
     }
 
     @Test
@@ -136,6 +137,7 @@ class ExpensesSummaryStatusRobolectricTest {
         val state = viewModel().uiState.first { it.loaded }
 
         assertEquals(PaymentStatus.PARTIAL, state.owedToYouStatusByCurrency.first { it.first == ExpenseCurrency.BRL }.second)
-        assertEquals(8_000L, state.owedToYouByCurrency.first { it.first == ExpenseCurrency.BRL }.second)
+        // Só a parcela ainda pendente (Carlos, 3.000) continua no indicador.
+        assertEquals(3_000L, state.owedToYouByCurrency.first { it.first == ExpenseCurrency.BRL }.second)
     }
 }

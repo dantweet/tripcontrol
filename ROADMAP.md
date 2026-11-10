@@ -318,7 +318,8 @@ Esta seção lista apenas o que **continua genuinamente aberto** hoje (v2.5.0). 
 
 ### 4.1 Correções Abertas (de KNOWN_ISSUES.md)
 
-#### Badge "Acesso" preciso na HomeScreen
+#### ~~Badge "Acesso" preciso na HomeScreen~~ — encerrado como decisão de produto (v3.3.64)
+- **Decisão (2026-11-10):** o selo "Acesso" continua significando "um cartão seu cobre esta sala", independente de saldo. Não implementar a solução abaixo; o texto original fica só como registro.
 - **Issue:** ISSUE-003 (Medium) — `AccessChecker.isCoberta()` não verifica saldo real nem vencimento. Usuário vê badge "Acesso" com 0 visitas restantes.
 - **Impacto:** Constrangimento na porta da sala VIP — expectativa falsa de acesso.
 - **Solução:** Incluir `utilizacoes` no cálculo de `HomeUiState` e usar `SaldoCalculator.isDisponivel()` dentro de `isCoberta()`.
@@ -569,7 +570,7 @@ Ideias com potencial mas sem prioridade clara. Revisitar a cada nova versão.
 
 ### Top 2 próximos itens (v2.3.6 em diante)
 
-**#1 — Badge "Acesso" preciso na HomeScreen (ISSUE-003)**
+**#1 — ~~Badge "Acesso" preciso na HomeScreen (ISSUE-003)~~ — encerrado na v3.3.64 como decisão de produto (o selo indica cobertura, não saldo).**
 A HomeScreen é a primeira tela que o usuário vê. Um badge "Acesso" exibido quando o saldo é zero é o cenário mais constrangedor possível. Correção de médio esforço com impacto direto na confiança do usuário no app.
 
 **#2 — Alerta de saldo baixo e vencimento de benefício**

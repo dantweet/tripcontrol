@@ -2255,6 +2255,34 @@ Revertido junto com 12.7. O comportamento **atual** (seção única expansível,
 
 ---
 
+## 49. Melhorias incrementais: voos, backup e alertas (v3.3.64)
+
+**Voo com despesa vinculada**
+- [ ] Em uma viagem, cadastrar um voo com valor em dinheiro, "Salvar e sair" e aceitar criar a despesa
+- [ ] Reabrir o mesmo voo, alterar o valor e salvar: o app oferece **atualizar** a despesa existente (não criar outra) e Despesas continua com uma única despesa de voos
+- [ ] Editar só o assento/localizador de um voo com despesa vinculada não cria nem duplica nada
+
+**Voo oculto de "Voos Ativos"**
+- [ ] Excluir de "Voos Ativos" um voo vinculado a uma viagem: ele some da lista e continua na timeline da viagem
+- [ ] Fechar e reabrir o app: nenhum alerta desse voo é disparado depois
+- [ ] Editar esse voo pela timeline da viagem: ele **não** reaparece em "Voos Ativos" nem na Home
+
+**Backup automático**
+- [ ] Com conta Google conectada e sem pendências, lançar apenas uma despesa: Configurações → Backup em Nuvem passa a indicar alterações pendentes
+- [ ] O mesmo ao adicionar um viajante, um destino adicional ou um registro no Guia de Viagem
+- [ ] Restaurar um backup local e um da nuvem gerados em versões anteriores (v3.3.56 a v3.3.63): ambos restauram normalmente
+- [ ] Abrir um backup `.json` em um editor, alterar um valor e tentar restaurar: continua sendo rejeitado como inválido
+
+**Alertas**
+- [ ] (Android 8 a 11, se disponível) alertas de check-in/embarque disparam no horário exato
+- [ ] Em Configurações de Voos, alterar as horas de check-in de uma companhia com voo futuro: o alerta "Check-in aberto" passa a valer no novo horário sem precisar reabrir o app
+- [ ] Salvar uma companhia com horas de check-in `0` ou em branco: fica 48
+
+**Busca de voo**
+- [ ] Buscar um voo sem horário de chegada disponível: o campo de chegada fica vazio (nunca o texto "null")
+
+---
+
 ## Resultado Final
 
 ```
