@@ -10,6 +10,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
+import java.security.MessageDigest
+import org.junit.Assert.assertEquals
 import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -122,5 +129,76 @@ class BackupIntegrityChecksumRobolectricTest {
         val result = backupManager.importFromJson(legacyBackupJson)
 
         assertTrue("a pre-existing backup without a checksum must never be blocked by this check: ${result.exceptionOrNull()}", result.isSuccess)
+    }
+
+    private val backupJson = Json { ignoreUnknownKeys = true; prettyPrint = true; encodeDefaults = true }
+
+    private fun sha256Hex(input: String): String =
+        MessageDigest.getInstance("SHA-256").digest(input.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+
+    /**
+     * Um arquivo como uma versão ANTERIOR do app o teria gravado: sem um campo
+     * que o modelo atual tem ([BackupData.flightRunnerHighScore]) e com o
+     * checksum calculado sobre o texto daquela época. Reserializar com o modelo
+     * atual reintroduz o campo — só a verificação sobre o próprio arquivo passa.
+     */
+    private suspend fun backupFromOlderModelShape(): String {
+        val tree = backupJson.parseToJsonElement(backupManager.exportToJson()).jsonObject
+        val olderShape = JsonObject(
+            tree.toMutableMap().apply {
+                remove("flightRunnerHighScore")
+                put("contentChecksum", JsonNull)
+            }
+        )
+        val checksum = sha256Hex(backupJson.encodeToString(JsonElement.serializer(), olderShape))
+        return backupJson.encodeToString(
+            JsonElement.serializer(),
+            JsonObject(olderShape.toMutableMap().apply { put("contentChecksum", JsonPrimitive(checksum)) })
+        )
+    }
+
+    @Test
+    fun `a checksummed backup written before a field existed is still accepted`() = runBlocking {
+        userPreferences.setNomeUsuario("Ana")
+        val olderBackup = backupFromOlderModelShape()
+
+        val result = backupManager.importFromJson(olderBackup)
+
+        assertTrue("adding a field to the model must never invalidate existing backups: ${result.exceptionOrNull()}", result.isSuccess)
+    }
+
+    @Test
+    fun `a checksummed backup from an older model shape is still rejected when tampered`() = runBlocking {
+        userPreferences.setNomeUsuario("Ana")
+        val tampered = backupFromOlderModelShape().replace("\"Ana\"", "\"Pedro\"")
+
+        val result = backupManager.importFromJson(tampered)
+
+        assertFalse(result.isSuccess)
+        assertTrue(result.exceptionOrNull()?.message?.contains("checksum") == true)
+        assertTrue(userPreferences.nomeUsuario.first() == "Ana")
+    }
+
+    @Test
+    fun `re-encoding a backup JSON tree reproduces the exported text byte for byte`() {
+        // What makes the file-based verification valid for real files: the text a
+        // data-class export produced must survive parse + re-encode unchanged.
+        val data = BackupData(
+            version = 10,
+            exportedAt = 1_762_000_000_123L,
+            nomeUsuario = "José \"Zé\" D'Ávila\n— São Paulo / 東京",
+            themeDark = null,
+            loungeOverrides = listOf(
+                LoungeOverride(salaId = "s1", avaliacao = 3.7f, programaIds = emptyList()),
+                LoungeOverride(salaId = "s2", avaliacao = 0f, programaIds = null, localizacao = "Piso 2\tAla <Norte> & Sul")
+            ),
+            flightSettings = FlightSettingsBackup(),
+            flightRunnerHighScore = 42
+        )
+        val exported = backupJson.encodeToString(BackupData.serializer(), data)
+
+        val reEncoded = backupJson.encodeToString(JsonElement.serializer(), backupJson.parseToJsonElement(exported))
+
+        assertEquals(exported, reEncoded)
     }
 }

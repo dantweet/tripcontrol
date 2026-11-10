@@ -10,7 +10,11 @@ import com.dantweet.loungeflightcontrol.data.repository.AirlineRepository
 import com.dantweet.loungeflightcontrol.data.repository.FlightRepository
 import com.dantweet.loungeflightcontrol.data.repository.TravelRepository
 import com.dantweet.loungeflightcontrol.notifications.FlightNotificationManager
+import com.dantweet.loungeflightcontrol.data.local.entity.FlightEntity
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -309,5 +313,41 @@ class FlightSaveFlowRobolectricTest {
         assertEquals("2026-09-01", state.form.date)
         assertEquals("MIA", state.form.originIata)
         assertEquals("", state.form.destinationIata)
+    }
+
+    @Test
+    fun `editing a flight preserves the fields the form does not edit`() = runBlocking {
+        val original = FlightEntity(
+            id = "flight-1",
+            airlineIata = "LA",
+            flightNumber = "LA1234",
+            date = "2026-09-01",
+            originIata = "GRU",
+            destinationIata = "MIA",
+            departureTimeLocal = "10:00",
+            isInternational = true,
+            flightType = FlightType.IDA.name,
+            createdAt = 1234L,
+            hiddenFromActive = true,
+            linkedExpenseId = "expense-1"
+        )
+        flightRepository.save(original)
+
+        viewModel.openEditForm(original)
+        viewModel.setSeat("12A")
+        viewModel.uiState.first { it.form.seat == "12A" }
+        val finished = async(start = CoroutineStart.UNDISPATCHED) {
+            withTimeout(5_000) { viewModel.flightOperationFinishedEvents.first() }
+        }
+        viewModel.saveFlight(SaveFlightAction.EXIT)
+        val emitted = finished.await().single()
+
+        val saved = flightRepository.getById("flight-1")
+        assertEquals("12A", saved?.seat)
+        assertEquals("the expense link must survive an edit", "expense-1", saved?.linkedExpenseId)
+        assertEquals(1234L, saved?.createdAt)
+        assertEquals("a hidden flight stays hidden when edited", true, saved?.hiddenFromActive)
+        // TravelDetailViewModel.resolveFlightExpenseAction reads the link from this event.
+        assertEquals("expense-1", emitted.linkedExpenseId)
     }
 }

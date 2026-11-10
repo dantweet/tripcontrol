@@ -357,6 +357,11 @@ class FlightsViewModel @Inject constructor(
         _form.update { it.copy(isSaving = true) }
         viewModelScope.launch {
             val id = state.editingFlightId ?: UUID.randomUUID().toString()
+            // Campos que o formulário não edita precisam sobreviver à edição: sem
+            // isto, salvar um voo já existente apagava o vínculo com a despesa
+            // (linkedExpenseId) — fazendo o app oferecer "criar despesa" de novo —
+            // e fazia um voo oculto reaparecer em "Voos Ativos".
+            val existing = state.editingFlightId?.let { flightRepository.getById(it) }
             val entity = FlightEntity(
                 id = id,
                 airlineIata = state.selectedAirlineIata,
@@ -368,8 +373,10 @@ class FlightsViewModel @Inject constructor(
                 isInternational = state.isInternational,
                 flightType = state.flightType.name,
                 locator = state.locator.trim().ifBlank { null },
-                createdAt = System.currentTimeMillis(),
+                createdAt = existing?.createdAt ?: System.currentTimeMillis(),
                 departureUtcOffsetMinutes = state.departureUtcOffsetMinutes,
+                hiddenFromActive = existing?.hiddenFromActive ?: false,
+                linkedExpenseId = existing?.linkedExpenseId,
                 arrivalTimeLocal = state.arrivalTime.trim().ifBlank { null },
                 seat = state.seat.trim().ifBlank { null },
                 cashAmountMinor = MoneyInput.parseToMinor(state.cashAmountRawText),
@@ -388,7 +395,8 @@ class FlightsViewModel @Inject constructor(
                 flightRepository.save(entity)
             }
             val airline = airlineRepository.getByIata(entity.airlineIata)
-            if (airline != null) {
+            // Voo oculto de "Voos Ativos" não recebe alertas (mesma regra de AlarmReconciler).
+            if (airline != null && !entity.hiddenFromActive) {
                 // Deep-links the 4 flight alerts to the linked trip's Timeline when this
                 // flight belongs to one, or Home otherwise (see FlightAlarmReceiver).
                 val linkedTravelId = travelRepository.getAllCrossRefs().firstOrNull { it.flightId == id }?.travelId

@@ -41,6 +41,10 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import java.security.MessageDigest
 import java.util.UUID
 import javax.inject.Inject
@@ -199,8 +203,7 @@ class BackupManager @Inject constructor(
             // nem começa). Backups anteriores a esta versão (contentChecksum ==
             // null) são aceitos sem verificação — nunca bloqueados por isso.
             data.contentChecksum?.let { expected ->
-                val recomputed = sha256Hex(json.encodeToString(data.copy(contentChecksum = null)))
-                check(recomputed == expected) {
+                check(checksumMatches(content, data, expected)) {
                     "backup corrompido ou inválido: checksum de integridade não corresponde ao conteúdo"
                 }
             }
@@ -618,6 +621,25 @@ class BackupManager @Inject constructor(
 
             Unit
         }
+    }
+
+    /**
+     * O checksum gravado é o SHA-256 da serialização feita pela versão do app que
+     * EXPORTOU o arquivo. Reserializar com o modelo desta versão (primeira
+     * checagem) só reproduz esse texto enquanto nenhum campo for acrescentado a
+     * [BackupData]/entidades — com `encodeDefaults`, um campo novo passaria a
+     * entrar no texto recalculado e todo backup antigo com checksum seria
+     * rejeitado como "corrompido". A segunda checagem recalcula sobre a árvore
+     * JSON do próprio arquivo (só `contentChecksum` anulado), que não depende do
+     * modelo atual. Qualquer alteração de conteúdo continua falhando nas duas.
+     */
+    private fun checksumMatches(content: String, data: BackupData, expected: String): Boolean {
+        if (sha256Hex(json.encodeToString(data.copy(contentChecksum = null))) == expected) return true
+        return runCatching {
+            val tree = json.parseToJsonElement(content).jsonObject
+            val withoutChecksum = JsonObject(tree.toMutableMap().apply { put("contentChecksum", JsonNull) })
+            sha256Hex(json.encodeToString(JsonElement.serializer(), withoutChecksum)) == expected
+        }.getOrDefault(false)
     }
 
     // AJUSTE (Estatísticas para nerds): expõe a constante já existente para a

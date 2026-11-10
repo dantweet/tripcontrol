@@ -23,6 +23,26 @@ O versionamento segue o padrão [Semantic Versioning](https://semver.org/):
 
 > **Nota de lacuna documental (adicionada nesta rodada):** entre a v3.3.23 (`versionCode` 127) e o início desta rodada, o ícone do Lock de backup foi renomeado de ❄️/"Freeze" para 🔒/"Lock" em código e documentação (sem build/versão própria, a pedido explícito) — a entrada abaixo já reflete a nomenclatura "Lock" desde o início.
 
+## [3.3.64] — 2026-11-10
+
+### Rodada de melhorias incrementais — correções de integridade, backup e alertas
+
+Resultado de uma análise completa do projeto (código + documentação). Nenhuma mudança de schema do banco, de formato de backup ou de arquitetura.
+
+- **Editar um voo não apaga mais o vínculo com a despesa:** `FlightsViewModel.saveFlight()` reconstruía o `FlightEntity` só com os campos do formulário — `linkedExpenseId` voltava a `null` e `createdAt` era sobrescrito a cada edição. Com isso, a "prevenção de duplicidade" de `TravelDetailViewModel.resolveFlightExpenseAction()` nunca funcionava: reeditar um voo já com despesa oferecia "criar despesa" de novo. Agora a edição lê o voo existente e preserva `linkedExpenseId`, `createdAt` e `hiddenFromActive`.
+- **Voo oculto de "Voos Ativos" não recebe mais alertas e continua oculto ao ser editado (decisão do usuário nesta rodada):** antes, os alertas cancelados na exclusão voltavam na abertura seguinte do app (`AlarmReconciler` reagendava todo voo futuro) e editar o voo pela viagem o fazia reaparecer na lista. `AlarmReconciler.rescheduleAll()` agora cancela/pula voos com `hiddenFromActive`, e `saveFlight()` não agenda alertas para eles.
+- **Backup automático: 7 tabelas passaram a marcar "alterações pendentes":** `AutoBackupScheduler` só observava 14 tabelas — faltavam `expenses`, `expense_shares`, `settlements`, `expense_closures`, `trip_participants`, `travel_destination` e `travel_guide_entries`, todas incluídas no backup. Alterar só despesas/viajantes/destinos/guia não marcava pendência, e o backup semanal era pulado. A lista virou `AutoBackupScheduler.TRACKED_TABLES`; formato de data/hora também passou a contar como alteração de configurações.
+- **Checksum de backup à prova de evolução do modelo:** a verificação recalculava o SHA-256 reserializando o arquivo com o modelo da versão atual (`encodeDefaults = true`) — o próximo campo acrescentado a qualquer entidade faria todo backup já gravado com checksum (local e nuvem) ser rejeitado como "corrompido". `BackupManager` agora aceita também o hash calculado sobre a árvore JSON do próprio arquivo, que não depende do modelo. Formato do arquivo inalterado; adulteração continua rejeitada.
+- **Alarme exato também no Android 8–11:** `FlightNotificationManager.scheduleAlert()` exigia `SDK >= S` para usar `setExactAndAllowWhileIdle`, deixando Android 8 a 11 (onde alarme exato não depende de permissão) sempre em alarme inexato.
+- **ISSUE-012 resolvida:** valor JSON `null` da API de voos não vira mais o texto "null" (`parseFlightLookupResult` em `CloudRunFlightProvider.kt`); a conexão HTTP passa a ser fechada também em respostas diferentes de 200.
+- **DEBT-007 resolvida:** horas de check-in `0` (ou vazio) em uma companhia voltam ao padrão de 48h em vez de serem salvas. Salvar uma companhia agora reagenda os alertas dos voos já cadastrados na hora (`AlarmReconciler.rescheduleAll()`), em vez de só na abertura seguinte do app.
+- **ISSUE-003 encerrada como decisão de produto (sem mudança de código):** o selo "Acesso" continua significando "um cartão seu cobre esta sala", independente de saldo — confirmado pelo usuário nesta rodada. O saldo real continua no detalhe da sala.
+
+### Testes
+
+- Novos: `FlightAlarmSchedulingRobolectricTest`, `AutoBackupTrackedTablesRobolectricTest`, `FlightLookupParsingRobolectricTest`; casos novos em `BackupIntegrityChecksumRobolectricTest` e `FlightSaveFlowRobolectricTest`.
+- A suíte não completava mais: `HomeLastDayMessageRobolectricTest` travava para sempre esperando um estado que a regra atual não produz ("desaparecimento com voo de volta"). Corrigidos também testes defasados em relação a regras já documentadas ou dependentes de data fixa/corrida de threads: `HomeNextTripLoungesRobolectricTest`, `ExpensesSummaryStatusRobolectricTest`, `ExpenseFormPrefillRobolectricTest`, `ExpenseFormTravelModeBackupRobolectricTest`. Nenhum deles apontava defeito no app. `ExpensesEmptyStateRobolectricTest` continua intermitente (ver `KNOWN_ISSUES.md` DEBT-005), mas agora falha com mensagem em vez de travar a execução.
+
 ## [3.3.63] — 2026-11-06
 
 ### Retrospectiva Anual — módulo removido completamente

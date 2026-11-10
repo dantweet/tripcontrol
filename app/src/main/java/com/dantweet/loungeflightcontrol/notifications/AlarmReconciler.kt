@@ -38,6 +38,12 @@ class AlarmReconciler @Inject constructor(
 
         val flights = flightRepository.getAllList().filter { it.date >= today }
         flights.forEach { flight ->
+            // Voo removido de "Voos Ativos" (oculto) não recebe alertas: sem isto, os
+            // alertas cancelados na exclusão voltavam na próxima abertura do app.
+            if (flight.hiddenFromActive) {
+                notificationManager.cancelAlertsForFlight(flight.id)
+                return@forEach
+            }
             val airline = airlineRepository.getByIata(flight.airlineIata) ?: return@forEach
             notificationManager.cancelAlertsForFlight(flight.id)
             notificationManager.scheduleAlertsForFlight(flight, airline, travelIdByFlightId[flight.id])

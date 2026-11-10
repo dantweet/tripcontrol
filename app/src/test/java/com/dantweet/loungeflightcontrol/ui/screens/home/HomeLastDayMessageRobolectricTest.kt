@@ -132,10 +132,12 @@ class HomeLastDayMessageRobolectricTest {
         travelRepository.linkFlight("t1", "f1")
         val vm = viewModel()
 
-        // Falls back to the existing ONGOING rule (generic "Você está em viagem
-        // para..." message) — no new phase invented, per the existing rules.
-        val info = vm.uiState.first { it.nextTripInfo != null }.nextTripInfo!!
-        assertEquals(NextTripPhase.ONGOING, info.phase)
+        // Regra atual (HomeViewModel, "desaparecimento com voo de volta"): depois que
+        // o voo de volta decola, a viagem deixa de ser candidata — a mensagem some
+        // de vez, não vira o texto genérico de viagem em andamento. travelsCount
+        // sinaliza que o estado já foi calculado com a viagem carregada.
+        val state = vm.uiState.first { it.travelsCount == 1 }
+        assertEquals(null, state.nextTripInfo)
     }
 
     @Test

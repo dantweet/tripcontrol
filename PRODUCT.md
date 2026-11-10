@@ -523,7 +523,7 @@ Se o saldo restante for 1, o usuário pode entrar mas não pode levar acompanhan
 
 ### Regras de Voos
 
-**R6 — Voo ativo (visível em "Voos Ativos")** é qualquer voo com data ≥ data de hoje **e** não marcado como removido da lista ativa (`hiddenFromActive`, melhoria pós-v2.0.0) — filtro de exibição, não de existência. Desde a v2.0.0, voos com data anterior **não são mais removidos automaticamente**: eles só somem da lista de Voos Ativos, permanecem no banco e continuam aparecendo na timeline de Viagens.
+**R6 — Voo ativo (visível em "Voos Ativos")** é qualquer voo com data ≥ data de hoje **e** não marcado como removido da lista ativa (`hiddenFromActive`, melhoria pós-v2.0.0) — filtro de exibição, não de existência. Desde a v2.0.0, voos com data anterior **não são mais removidos automaticamente**: eles só somem da lista de Voos Ativos, permanecem no banco e continuam aparecendo na timeline de Viagens. **Desde a v3.3.64**, um voo removido da lista ativa também deixa de receber alertas (check-in, aeroporto, embarque) e continua fora da lista mesmo se for editado pela timeline da viagem.
 
 **R7 — Número do voo é opcional** (a partir de v1.1.1). Quando preenchido, é composto por `airlineIata + sufixo` (ex: `"LA" + "3285"` = `"LA3285"`). O IATA é sempre o prefixo no campo de número. Quando o sufixo está em branco, `flightNumber` é salvo como `""` e o lookup automático não é acionado.
 

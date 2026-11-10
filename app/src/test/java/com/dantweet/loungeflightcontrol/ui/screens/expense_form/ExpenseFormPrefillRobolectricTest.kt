@@ -129,10 +129,11 @@ class ExpenseFormPrefillRobolectricTest {
         val vm = viewModel()
         vm.uiState.first { it.loaded }
 
-        var saved = false
-        vm.save { saved = true }
-        // save() launches a coroutine on viewModelScope; UnconfinedTestDispatcher runs it eagerly.
-        assertTrue(saved)
+        val saved = java.util.concurrent.CountDownLatch(1)
+        vm.save { saved.countDown() }
+        // save() persists inside a Room transaction, which runs on Room's own
+        // transaction thread — wait for it instead of racing it.
+        assertTrue(saved.await(5, java.util.concurrent.TimeUnit.SECONDS))
 
         val persisted = expenseRepository.getByTripList(tripId)
         assertEquals(1, persisted.size)

@@ -328,8 +328,10 @@ private fun AirlineFormDialog(
                         urlError = true
                         return@TextButton
                     }
-                    val nac = nacHours.toIntOrNull() ?: 48
-                    val int = intHours.toIntOrNull() ?: 48
+                    // 0 (ou vazio) não é uma janela de check-in válida — o alerta cairia
+                    // no próprio horário do voo. Volta ao padrão de 48h.
+                    val nac = nacHours.toIntOrNull()?.takeIf { it > 0 } ?: 48
+                    val int = intHours.toIntOrNull()?.takeIf { it > 0 } ?: 48
                     if (iata.isNotBlank() && name.isNotBlank()) {
                         onSave(
                             AirlineEntity(
