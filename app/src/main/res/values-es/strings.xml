@@ -108,8 +108,6 @@
     <string name="travel_field_add_destination">DESTINO</string>
     <string name="travel_field_destination_remove">Eliminar destino</string>
     <string name="travel_field_participants">Viajeros</string>
-    <string name="travel_field_participant_name_placeholder">Nombre</string>
-    <string name="travel_field_add_participant">Añadir persona</string>
     <string name="travel_field_remove_participant">Eliminar viajero</string>
     <string name="travel_field_participant_owner_tag">tú</string>
     <string name="travel_detail_expenses">Gastos</string>
@@ -907,7 +905,7 @@
     <string name="notif_bags_body">Viaja dentro de una semana a %1$s.</string>
 
     <!-- ── Secciones de Copia de Seguridad ─────────────────── -->
-    <string name="backup_section_settings">Configuración General</string>
+    <string name="backup_section_settings">Configuración y Preferencias</string>
     <string name="backup_section_lounges">Salas VIP</string>
     <string name="backup_section_cards">Tarjetas</string>
     <string name="backup_section_programs">Programas de Acceso</string>
@@ -915,6 +913,11 @@
     <string name="backup_section_flights">Vuelos</string>
     <string name="backup_section_airlines">Aerolíneas</string>
     <string name="backup_section_travels">Viajes</string>
+    <string name="backup_section_people">Personas</string>
+    <string name="backup_section_expenses">Gastos y Liquidaciones</string>
+    <string name="backup_section_guide">Guía de Viaje</string>
+    <string name="backup_section_requires">Requiere: %1$s</string>
+    <string name="settings_import_dependency_error">No se pudo restaurar: esta categoría también requiere %1$s. No se cambió nada.</string>
 
     <!-- ── Colores de acento ──────────────────────────────── -->
     <string name="accent_fire">Naranja Fuego</string>
@@ -987,5 +990,59 @@
     <string name="onboarding_finish_start">Empezar a usar</string>
     <string name="onboarding_backup_found_title">Backup encontrado</string>
     <string name="onboarding_backup_found_message">Encontramos backups en tu cuenta. ¿Deseas restaurar y recuperar tus datos?</string>
+
+    <!-- AJUSTE (Cadastro Global de Pessoas e Companheiros de viagem) -->
+    <string name="person_owner_format">%1$s (Tú)</string>
+    <string name="person_owner_only">Tú</string>
+    <string name="settings_people_label">Personas</string>
+    <string name="settings_people_sub">Registrar, editar y desactivar personas</string>
+    <string name="people_title">Personas</string>
+    <string name="people_section_active">Activas</string>
+    <string name="people_section_inactive">Inactivas (%1$d)</string>
+    <string name="people_add">Añadir persona</string>
+    <string name="people_owner_hint">Tu nombre se gestiona en Configuración</string>
+    <string name="people_trips_none">Ningún viaje</string>
+    <string name="people_trips_with_completed">%1$s · %2$s</string>
+    <plurals name="people_plural_trips_completed">
+        <item quantity="one">%d concluido</item>
+        <item quantity="other">%d concluidos</item>
+    </plurals>
+    <string name="people_form_title_add">Nueva persona</string>
+    <string name="people_form_title_edit">Editar persona</string>
+    <string name="people_form_name_placeholder">Ej.: María Prima</string>
+    <string name="people_error_blank">Introduce un nombre.</string>
+    <string name="people_error_duplicate">Ya existe una persona con ese nombre.</string>
+    <string name="people_error_owner">Ese es tu nombre. Tu nombre se gestiona en Configuración.</string>
+    <string name="people_action_edit">Editar persona</string>
+    <string name="people_action_inactivate">Desactivar persona</string>
+    <string name="people_action_reactivate">Reactivar persona</string>
+    <string name="people_action_delete">Eliminar persona</string>
+    <string name="people_delete_title">Eliminar persona</string>
+    <string name="people_delete_message">%1$s se eliminará definitivamente. Esta acción no se puede deshacer.</string>
+    <string name="people_inactivate_title">Desactivar persona</string>
+    <string name="people_inactivate_message">%1$s dejará de aparecer en la selección de nuevos viajes.\n\nLa persona seguirá vinculada a los viajes anteriores, el historial de viajes se conservará y seguirá contando en las estadísticas de compañeros de viaje.</string>
+    <string name="people_inactivate_confirm">Desactivar</string>
+    <string name="people_picker_title">Seleccionar personas</string>
+    <string name="people_picker_search">Buscar persona</string>
+    <string name="people_picker_empty">No se encontraron personas.</string>
+    <string name="people_picker_create">Registrar nueva persona</string>
+    <string name="people_picker_manage">Gestionar personas</string>
+    <string name="people_picker_confirm">Confirmar</string>
+    <string name="people_picker_inactive_tag">Inactiva</string>
+    <string name="profile_companions_title">Compañeros de viaje</string>
+    <string name="profile_companions_section_top">Compañero más frecuente</string>
+    <string name="profile_companions_section_ranking">Ranking de compañeros</string>
+    <string name="profile_companions_position">%1$dº</string>
+    <string name="profile_companions_stat_total">Ya has viajado con %1$s.</string>
+    <string name="profile_companions_stat_shared_trips">Has compartido %1$s con otras personas.</string>
+    <string name="profile_companions_stat_days">En total, has pasado %1$s viajando con otras personas.</string>
+    <plurals name="people_picker_selected_count">
+        <item quantity="one">%d persona seleccionada</item>
+        <item quantity="other">%d personas seleccionadas</item>
+    </plurals>
+    <plurals name="profile_plural_companions">
+        <item quantity="one">%d compañero</item>
+        <item quantity="other">%d compañeros</item>
+    </plurals>
 
 </resources>

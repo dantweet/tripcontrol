@@ -68,7 +68,8 @@ class DatabaseSeederProgramRenameRobolectricTest {
             travelDestinationDao = db.travelDestinationDao(),
             travelLodgingDao = db.travelLodgingDao(),
             tripParticipantDao = db.tripParticipantDao(),
-            appDatabase = db
+            appDatabase = db,
+            personRepository = com.dantweet.loungeflightcontrol.data.repository.PersonRepository(db, db.personDao(), db.tripParticipantDao())
         )
     }
 

@@ -274,6 +274,7 @@ Tocar em qualquer notificação abre o app diretamente na aba de Voos.
 - **Tema (Configurações → Aparência, v2.2.2):** três opções — Claro, Escuro ou Seguir o sistema — com seleção manual e persistência imediata. Substituiu o Dark Mode fixo da v1.1.2. **Primeira instalação:** o app sempre inicia em Tema Escuro, independentemente do tema do sistema operacional; "Seguir o sistema" continua disponível e pode ser escolhido a qualquer momento; instalações que já tinham uma preferência salva não são afetadas por essa mudança.
 - Cor de destaque (v3.3.51, paleta reformulada): 8 opções — Fogo (`#FD7A22`), Jaspe (`#DE0000`), Petróleo (`#4A94D0`, padrão), Esmeralda (`#046A38`), Ametista (`#820AD1`), Prata (`#C0C0C0`), Ouro (`#C4974A`) e Diamante (`#B9F2FF`). Os esquemas anteriores Azul Céu, Cereja Latam e Laranja Gol foram descontinuados; uma preferência salva ou um backup antigo com um deles cai automaticamente para o padrão Petróleo.
 - Acesso a Programas de Acesso (gerenciamento centralizado)
+- **Cadastros (v3.3.65: agora logo após Aparência):** Programas de Acesso, Configurações de Voos e **Pessoas** (Cadastro Global de Pessoas, §5.9)
 
 **Orientação de tela fixa (v3.3.22):** o app é travado em orientação retrato em todas as telas — nunca gira para paisagem, mesmo com a rotação automática do aparelho ativada.
 
@@ -299,7 +300,11 @@ Tocar em qualquer notificação abre o app diretamente na aba de Voos.
 **Backup e restauração:**
 - Exportação e importação de todos os dados em formato JSON
 - Seleção granular por seção: o usuário escolhe exatamente o que exportar ou importar
-- 8 seções independentes: Configurações Gerais, Salas VIP, Cartões, Programas, Histórico, Voos, Companhias Aéreas, Viagens (v2.0.0; rótulo renomeado de "Minhas Viagens" para "Viagens" em melhoria pós-v2.0.0)
+- **11 categorias (desde a v3.3.67)**: Configurações e Preferências, Salas VIP, Cartões, Programas de Acesso, Histórico de Utilizações, Voos, Companhias Aéreas, **Viagens**, **Pessoas**, **Despesas e Acertos** e **Guia de Viagem** (antes eram 8: "Viagens" agrupava pessoas, despesas e guia, e "Configurações e Preferências" se chamava "Configurações Gerais"). Backup local e em nuvem usam exatamente as mesmas categorias e o mesmo conteúdo.
+- **Configurações e Preferências** inclui nome, tema (Claro, Escuro ou Seguir o sistema), cor, idioma, formatos de data/hora, recorde do minigame, preferências de backup automático semanal e do Modo Viagem, filtros da lista de Salas VIP e "ocultar valores" de Despesas. Conta Google, e-mail, tokens e dados técnicos internos nunca entram no backup.
+- **Cada categoria é restaurada sem apagar as outras**: restaurar Viagens mantém as despesas das viagens que continuam existindo, restaurar Pessoas mantém quem ainda está em alguma viagem, e o Guia é independente.
+- **Dependências:** Histórico de Utilizações exige Cartões, Programas de Acesso e Salas VIP; Despesas e Acertos exige Viagens. O diálogo avisa ("Requer: …") e seleciona automaticamente o que for necessário.
+- **Importar mostra só o que o arquivo contém** — backups antigos continuam restauráveis: neles, pessoas, despesas e guia ficam disponíveis como categorias próprias quando o arquivo as continha.
 
 **Backup na Nuvem (Google Drive) — v1.2+, múltiplos backups desde v1.5:**
 - Login com conta Google direto nas Configurações (bloco "Backup", item "Conectado como"/"Entrar com Google")
@@ -411,6 +416,8 @@ Tocar em qualquer notificação abre o app diretamente na aba de Voos.
 
 **Cards de categoria:** seis cards — Viagens, Destinos, Voos, Hospedagens, Aluguel de veículos e Outros transportes. Cada card, ao expandir, mostra sempre três seções nesta ordem: **Estatísticas**, **Recordes** e **Curiosidades**, todas em frases naturais (ex.: "Você já realizou 82 voos.", "Julho é o mês em que você mais costuma viajar."). Não há tabelas, números isolados nem gráficos em nenhum lugar da tela. Todo substantivo contável nessas frases (viagens, cidades, países, voos, noites, etc.) aplica singular/plural corretamente (melhoria pós-v2.2.0 — ex.: "1 viagem" vs. "27 viagens", "1 país" vs. "3 países"), tanto em português quanto em inglês, usando os recursos nativos de pluralização do Android.
 
+**Companheiros de viagem (v3.3.65; consistência e ranking ajustados na v3.3.67):** um sétimo cartão expansível, no mesmo padrão dos demais, com cinco indicadores calculados a partir das pessoas globais de cada viagem **concluída**: total de companheiros (pessoas diferentes, cada uma contada uma vez), viagens compartilhadas (viagens com pelo menos uma pessoa além do proprietário, cada uma contada uma vez), dias viajando juntos (soma dos dias das viagens compartilhadas, com a mesma contagem inclusiva de "dias fora de casa"), companheiro mais frequente (com avatar e número de viagens) e ranking dos cinco mais frequentes. O proprietário nunca entra; pessoas inativas continuam contando; empates dividem a mesma posição e a seguinte é sempre o próximo número (ranking denso: 1º, 2º, 3º, 3º, 4º...), todos os empatados no 1º lugar aparecem como "mais frequente" e o ranking mostra as **cinco primeiras posições distintas** com todos os empatados de cada uma (dez empatados em 4º lugar entram os dez e ainda a 5ª posição). As estatísticas acompanham qualquer mudança nos participantes das viagens e usam o mesmo critério da tela Pessoas, que mostra o total de viagens vinculadas e, quando há viagens ainda não concluídas, também quantas já foram concluídas ("11 viagens · 9 concluídas"). O único critério é a participação na **mesma viagem** — não há estatística de voos compartilhados.
+
 **Comportamento dos cards:** apenas um card fica expandido por vez — abrir outro fecha automaticamente o anterior, com uma transição de altura suave.
 
 **Regras gerais das estatísticas:**
@@ -431,13 +438,21 @@ Tocar em qualquer notificação abre o app diretamente na aba de Voos.
 
 ### 5.9 Módulo: Viajantes (v3.1.0)
 
-**O que é:** cada viagem passa a ter seus próprios "viajantes" — as pessoas que participaram dela. **Não é** um cadastro global de pessoas: a mesma pessoa em duas viagens diferentes gera dois registros independentes, sem nenhuma tentativa do app de reconciliá-los.
+**O que é (desde a v3.3.65):** um **Cadastro Global de Pessoas** — cada pessoa é cadastrada uma única vez (só o nome) e pode ser reutilizada em várias viagens. O vínculo de uma pessoa com uma viagem continua sendo o "viajante" da viagem, e é esse vínculo que o módulo de Despesas referencia. Informações complementares ficam no próprio nome ("Rafael Trabalho", "Maria Prima"); não há telefone, e-mail, documento nem foto — o avatar é gerado pelas iniciais: primeira letra do primeiro nome + primeira letra do último nome (se o último estiver entre parênteses, a primeira letra do conteúdo — "Christian (Gedes)" = CG; nome de uma palavra só = uma inicial).
 
-**O proprietário do app:** o usuário do próprio aplicativo (identificado pelo nome cadastrado em Configurações) é automaticamente incluído como viajante em toda viagem, nova ou já existente, e **nunca pode ser removido** — nem pela interface, nem por nenhum fluxo interno (importação, restauração de backup). Alterar o nome em Configurações atualiza automaticamente o nome do proprietário em todas as viagens, sem tocar nos demais viajantes.
+**Padronização do nome:** a primeira letra de cada palavra — e a da palavra logo depois de um parêntese ("Christian (Gedes)") — fica maiúscula e o resto minúsculo; "em, de, do, da, dos, das, e, von, van, del" ficam minúsculas no meio do nome ("Maria da Silva", "Ludwig von Beethoven"). Acentos e espaços são preservados/normalizados e o nome nunca perde acento. Vale para cadastro, edição, migração dos viajantes antigos e para o nome do proprietário vindo de Configurações. Duas pessoas do cadastro não podem ter o mesmo nome (ignorando maiúsculas/minúsculas e espaços).
 
-**Adicionar/remover viajantes:** na tela de criação/edição da viagem, seção "Viajantes" — o proprietário aparece primeiro, sempre; os demais viajantes (adicionados pelo nome, cada um com seu próprio identificador interno) podem ser adicionados ou removidos livremente. Toda viagem tem sempre pelo menos um viajante.
+**O proprietário do app:** é a pessoa global especial do usuário, criada automaticamente, com nome vindo **exclusivamente** de Configurações — aparece como "Nome (Você)" ou apenas "Você" se não houver nome. Está presente e marcado em toda viagem e **nunca pode ser desmarcado, excluído, inativado nem cadastrado manualmente como outra pessoa**. Alterar o nome em Configurações atualiza a pessoa e todos os seus vínculos, sem criar outra pessoa.
 
-**Onde aparece:** contagem de viajantes no cabeçalho da tela de detalhe da viagem (junto dos demais indicadores — voos, hospedagens etc.); lista de nomes visível na mesma tela.
+**Onde gerenciar:** **Configurações → Cadastros → Pessoas** (o bloco Cadastros fica logo depois de Aparência). Lista as pessoas ativas com avatar, nome e quantidade de viagens; permite adicionar, editar o nome, inativar e, quando a pessoa nunca participou de nenhuma viagem, excluir definitivamente. Pessoas inativas ficam numa seção recolhível ("Inativas") e podem ser reativadas.
+
+**Exclusão × inativação:** quem nunca participou de uma viagem pode ser excluído; quem já participou só pode ser **inativado** (sempre depois de uma confirmação que explica o efeito; "Cancelar" não altera nada) — deixa de aparecer na seleção de novas viagens (e de ser copiado ao duplicar uma viagem), mas continua vinculado às viagens anteriores, nas despesas e nas estatísticas, e pode ser reativado a qualquer momento.
+
+**Adicionar/remover viajantes numa viagem:** na tela de criação/edição da viagem, seção "Viajantes" — o proprietário aparece primeiro, sempre; a lista aparece em ordem alfabética depois do proprietário; as demais pessoas são escolhidas em **Selecionar pessoas** (folha com busca, seleção múltipla, contador, "Cadastrar nova pessoa" e "Gerenciar pessoas") e podem ser removidas da viagem. Nada é gravado até salvar a viagem. Pessoa inativada enquanto a viagem está sendo editada **permanece** na viagem em edição. Toda viagem tem sempre pelo menos um viajante.
+
+**Migração (v3.3.65):** os viajantes que já existiam foram convertidos automaticamente em pessoas globais; nomes iguais após ignorar maiúsculas/minúsculas e espaços (acentos continuam diferenciando) viram a mesma pessoa. Nenhuma despesa foi alterada.
+
+**Onde aparece:** contagem de viajantes no cabeçalho da tela de detalhe da viagem (junto dos demais indicadores — voos, hospedagens etc.); lista de nomes visível na mesma tela; estatísticas de companheiros no Perfil do Viajante (§5.8).
 
 **Preparação para o módulo de Despesas:** a estrutura de Viajantes existe hoje principalmente para servir de base ao módulo de Despesas e Acertos (§5.10) — cada despesa referencia viajantes desta lista para saber quem pagou e entre quem dividir.
 

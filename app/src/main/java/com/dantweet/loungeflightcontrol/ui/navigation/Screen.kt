@@ -54,6 +54,9 @@ sealed class Screen(val route: String) {
     data object Programs : Screen("programs")
     data object FlightSettings : Screen("flightSettings")
 
+    // AJUSTE (Cadastro Global de Pessoas): Configurações -> Cadastros -> Pessoas.
+    data object People : Screen("people")
+
     data object FlightForm : Screen("flightForm?flightId={flightId}&travelId={travelId}") {
         const val ARG_FLIGHT_ID = "flightId"
         const val ARG_TRAVEL_ID = "travelId"

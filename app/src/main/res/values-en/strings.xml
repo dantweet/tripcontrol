@@ -108,8 +108,6 @@
     <string name="travel_field_add_destination">DESTINATION</string>
     <string name="travel_field_destination_remove">Remove destination</string>
     <string name="travel_field_participants">Travelers</string>
-    <string name="travel_field_participant_name_placeholder">Name</string>
-    <string name="travel_field_add_participant">Add person</string>
     <string name="travel_field_remove_participant">Remove traveler</string>
     <string name="travel_field_participant_owner_tag">you</string>
     <string name="travel_detail_expenses">Expenses</string>
@@ -907,7 +905,7 @@
     <string name="notif_bags_body">You\'re traveling to %1$s in a week.</string>
 
     <!-- ── Backup section labels ──────────────────────────── -->
-    <string name="backup_section_settings">General Settings</string>
+    <string name="backup_section_settings">Settings and Preferences</string>
     <string name="backup_section_lounges">VIP Lounges</string>
     <string name="backup_section_cards">Cards</string>
     <string name="backup_section_programs">Access Programs</string>
@@ -915,6 +913,11 @@
     <string name="backup_section_flights">Flights</string>
     <string name="backup_section_airlines">Airlines</string>
     <string name="backup_section_travels">Trips</string>
+    <string name="backup_section_people">People</string>
+    <string name="backup_section_expenses">Expenses and Settlements</string>
+    <string name="backup_section_guide">Travel Guide</string>
+    <string name="backup_section_requires">Requires: %1$s</string>
+    <string name="settings_import_dependency_error">Could not restore: this category also requires %1$s. Nothing was changed.</string>
 
     <!-- ── Accent color labels ────────────────────────────── -->
     <string name="accent_fire">Fire Orange</string>
@@ -987,5 +990,59 @@
     <string name="onboarding_finish_start">Start using</string>
     <string name="onboarding_backup_found_title">Backup found</string>
     <string name="onboarding_backup_found_message">We found backups in your account. Do you want to restore and recover your data?</string>
+
+    <!-- AJUSTE (Cadastro Global de Pessoas e Companheiros de viagem) -->
+    <string name="person_owner_format">%1$s (You)</string>
+    <string name="person_owner_only">You</string>
+    <string name="settings_people_label">People</string>
+    <string name="settings_people_sub">Add, edit and deactivate people</string>
+    <string name="people_title">People</string>
+    <string name="people_section_active">Active</string>
+    <string name="people_section_inactive">Inactive (%1$d)</string>
+    <string name="people_add">Add person</string>
+    <string name="people_owner_hint">Your name is managed in Settings</string>
+    <string name="people_trips_none">No trips</string>
+    <string name="people_trips_with_completed">%1$s · %2$s</string>
+    <plurals name="people_plural_trips_completed">
+        <item quantity="one">%d completed</item>
+        <item quantity="other">%d completed</item>
+    </plurals>
+    <string name="people_form_title_add">New person</string>
+    <string name="people_form_title_edit">Edit person</string>
+    <string name="people_form_name_placeholder">E.g. Maria Cousin</string>
+    <string name="people_error_blank">Enter a name.</string>
+    <string name="people_error_duplicate">A person with this name already exists.</string>
+    <string name="people_error_owner">That is your own name. Your name is managed in Settings.</string>
+    <string name="people_action_edit">Edit person</string>
+    <string name="people_action_inactivate">Deactivate person</string>
+    <string name="people_action_reactivate">Reactivate person</string>
+    <string name="people_action_delete">Delete person</string>
+    <string name="people_delete_title">Delete person</string>
+    <string name="people_delete_message">%1$s will be permanently deleted. This action cannot be undone.</string>
+    <string name="people_inactivate_title">Deactivate person</string>
+    <string name="people_inactivate_message">%1$s will no longer appear when selecting people for new trips.\n\nThe person will stay linked to previous trips, the trip history will be preserved, and they will still count in the travel companions statistics.</string>
+    <string name="people_inactivate_confirm">Deactivate</string>
+    <string name="people_picker_title">Select people</string>
+    <string name="people_picker_search">Search person</string>
+    <string name="people_picker_empty">No people found.</string>
+    <string name="people_picker_create">Add new person</string>
+    <string name="people_picker_manage">Manage people</string>
+    <string name="people_picker_confirm">Confirm</string>
+    <string name="people_picker_inactive_tag">Inactive</string>
+    <string name="profile_companions_title">Travel companions</string>
+    <string name="profile_companions_section_top">Most frequent companion</string>
+    <string name="profile_companions_section_ranking">Companions ranking</string>
+    <string name="profile_companions_position">#%1$d</string>
+    <string name="profile_companions_stat_total">You have traveled with %1$s.</string>
+    <string name="profile_companions_stat_shared_trips">You shared %1$s with other people.</string>
+    <string name="profile_companions_stat_days">In total, you spent %1$s traveling with other people.</string>
+    <plurals name="people_picker_selected_count">
+        <item quantity="one">%d person selected</item>
+        <item quantity="other">%d people selected</item>
+    </plurals>
+    <plurals name="profile_plural_companions">
+        <item quantity="one">%d companion</item>
+        <item quantity="other">%d companions</item>
+    </plurals>
 
 </resources>

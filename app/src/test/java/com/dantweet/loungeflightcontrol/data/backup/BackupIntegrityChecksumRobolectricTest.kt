@@ -72,6 +72,7 @@ class BackupIntegrityChecksumRobolectricTest {
             travelCarRentalDao = db.travelCarRentalDao(),
             travelDestinationDao = db.travelDestinationDao(),
             tripParticipantDao = db.tripParticipantDao(),
+            personDao = db.personDao(),
             expenseDao = db.expenseDao(),
             expenseShareDao = db.expenseShareDao(),
             settlementDao = db.settlementDao(),

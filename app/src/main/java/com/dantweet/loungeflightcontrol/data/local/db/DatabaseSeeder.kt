@@ -13,6 +13,7 @@ import com.dantweet.loungeflightcontrol.data.local.entity.CityEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.SalaVipProgramaCrossRef
 import com.dantweet.loungeflightcontrol.data.local.entity.TripParticipantEntity
 import com.dantweet.loungeflightcontrol.data.preferences.UserPreferences
+import com.dantweet.loungeflightcontrol.data.repository.PersonRepository
 import com.dantweet.loungeflightcontrol.domain.util.BRAZIL_UF_TO_STATE
 import com.dantweet.loungeflightcontrol.domain.util.findUniqueCityMatch
 import com.dantweet.loungeflightcontrol.domain.util.normalizeForSearch
@@ -35,7 +36,8 @@ class DatabaseSeeder @Inject constructor(
     private val travelDestinationDao: TravelDestinationDao,
     private val travelLodgingDao: TravelLodgingDao,
     private val tripParticipantDao: TripParticipantDao,
-    private val appDatabase: AppDatabase
+    private val appDatabase: AppDatabase,
+    private val personRepository: PersonRepository
 ) {
     suspend fun seedIfNeeded() {
         migrateInitialOnboardingIfNeeded()
@@ -317,11 +319,23 @@ class DatabaseSeeder @Inject constructor(
      * usuário). Nunca mexe nos demais viajantes de nenhuma viagem.
      */
     private suspend fun ensureTripOwnersIfNeeded() {
-        val ownerName = userPreferences.nomeUsuario.first()
+        // AJUSTE (Cadastro Global de Pessoas): o proprietário também existe como pessoa
+        // global (id fixo) e seu nome acompanha o de Configurações — syncOwnerName é
+        // idempotente e também vincula as linhas-proprietário que ainda não tinham pessoa.
+        val owner = personRepository.syncOwnerName(userPreferences.nomeUsuario.first())
+        personRepository.normalizeStoredNames()
         travelDao.getAllList().forEach { travel ->
             if (tripParticipantDao.getOwner(travel.id) == null) {
                 tripParticipantDao.insertAll(
-                    listOf(TripParticipantEntity(id = UUID.randomUUID().toString(), tripId = travel.id, name = ownerName, isOwner = true))
+                    listOf(
+                        TripParticipantEntity(
+                            id = UUID.randomUUID().toString(),
+                            tripId = travel.id,
+                            name = owner.name,
+                            isOwner = true,
+                            personId = owner.id
+                        )
+                    )
                 )
             }
         }

@@ -7,9 +7,17 @@ import androidx.room.PrimaryKey
 import kotlinx.serialization.Serializable
 
 /**
- * A traveler on a specific trip — never a global "person" record. The same
- * human on two different trips is two independent rows with different ids;
- * the app never tries to reconcile them (see AJUSTE Viajantes).
+ * The LINK between a trip and a person of the global registry
+ * ([PersonEntity], via [personId]). Its own [id] is the historical participant
+ * identity that Despesas references (`paidByParticipantId`/`participantId`) —
+ * it is never rewritten, so old expenses keep resolving after the Cadastro
+ * Global de Pessoas was introduced. [name] mirrors the person's current name
+ * (the link's display name; expense snapshots are separate and never change).
+ *
+ * [personId] is null only for legacy rows that could not be linked (blank name,
+ * or a second row of the same person in the same trip) — they stay untouched so
+ * old expenses keep their participant, but they are ignored by statistics.
+ * (tripId, personId) is unique: a person appears at most once per trip.
  *
  * [isOwner] is the stable, name-independent identifier of "the app's own
  * user" (the person behind [com.dantweet.loungeflightcontrol.data.preferences.UserPreferences.nomeUsuario])
@@ -27,7 +35,7 @@ import kotlinx.serialization.Serializable
             onDelete = ForeignKey.CASCADE
         )
     ],
-    indices = [Index("tripId")]
+    indices = [Index("tripId"), Index(value = ["tripId", "personId"], unique = true)]
 )
 @Serializable
 data class TripParticipantEntity(
@@ -35,5 +43,6 @@ data class TripParticipantEntity(
     val tripId: String,
     val name: String,
     val isOwner: Boolean = false,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val personId: String? = null
 )

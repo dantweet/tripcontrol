@@ -2,6 +2,66 @@ package com.dantweet.loungeflightcontrol.data.local.db
 
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.dantweet.loungeflightcontrol.data.local.entity.PersonEntity
+import com.dantweet.loungeflightcontrol.domain.util.LegacyParticipantRow
+import com.dantweet.loungeflightcontrol.domain.util.PersonLinkPlanner
+import com.dantweet.loungeflightcontrol.domain.util.formatPersonName
+
+val MIGRATION_40_41 = object : Migration(40, 41) {
+    override fun migrate(database: SupportSQLiteDatabase) {
+        // AJUSTE (Cadastro Global de Pessoas): tabela nova `people` + coluna `personId`
+        // (opcional) em `trip_participants`. O id de cada viajante de viagem (usado por
+        // Despesas) NUNCA é alterado — só ganha o vínculo com a pessoa global. Roda
+        // dentro da transação da própria migração do Room: ou tudo é aplicado, ou nada.
+        database.execSQL(
+            "CREATE TABLE IF NOT EXISTS `people` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, " +
+                "`isActive` INTEGER NOT NULL, `isOwner` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, PRIMARY KEY(`id`))"
+        )
+        database.execSQL("ALTER TABLE `trip_participants` ADD COLUMN `personId` TEXT")
+
+        val rows = mutableListOf<LegacyParticipantRow>()
+        database.query("SELECT `id`, `tripId`, `name`, `isOwner`, `createdAt` FROM `trip_participants`").use { cursor ->
+            while (cursor.moveToNext()) {
+                rows += LegacyParticipantRow(
+                    id = cursor.getString(0),
+                    tripId = cursor.getString(1),
+                    name = cursor.getString(2),
+                    isOwner = cursor.getInt(3) != 0,
+                    createdAt = cursor.getLong(4)
+                )
+            }
+        }
+
+        // Nome do proprietário = o das linhas-proprietário (já espelha o nome de
+        // Configurações; o DataStore não é acessível aqui). Sem viagens, nasce vazio e
+        // o DatabaseSeeder o sincroniza com Configurações na abertura seguinte.
+        val ownerRows = rows.filter { it.isOwner }.sortedBy { it.createdAt }
+        val ownerName = formatPersonName(ownerRows.map { it.name }.firstOrNull { it.isNotBlank() }.orEmpty())
+        val plan = PersonLinkPlanner.plan(rows, PersonEntity.OWNER_ID, ownerName)
+
+        fun insertPerson(id: String, name: String, isOwner: Boolean, createdAt: Long) = database.execSQL(
+            "INSERT INTO `people` (`id`, `name`, `isActive`, `isOwner`, `createdAt`) VALUES (?, ?, 1, ?, ?)",
+            arrayOf<Any?>(id, name, if (isOwner) 1 else 0, createdAt)
+        )
+        insertPerson(PersonEntity.OWNER_ID, ownerName, true, ownerRows.firstOrNull()?.createdAt ?: System.currentTimeMillis())
+        plan.newPeople.forEach { insertPerson(it.id, it.name, false, it.createdAt) }
+
+        val nameByPersonId = plan.newPeople.associate { it.id to it.name } + (PersonEntity.OWNER_ID to ownerName)
+        plan.personIdByRowId.forEach { (rowId, personId) ->
+            if (personId != null) {
+                database.execSQL(
+                    "UPDATE `trip_participants` SET `personId` = ?, `name` = ? WHERE `id` = ?",
+                    arrayOf<Any?>(personId, nameByPersonId.getValue(personId), rowId)
+                )
+            }
+        }
+
+        database.execSQL(
+            "CREATE UNIQUE INDEX IF NOT EXISTS `index_trip_participants_tripId_personId` " +
+                "ON `trip_participants` (`tripId`, `personId`)"
+        )
+    }
+}
 
 val MIGRATION_39_40 = object : Migration(39, 40) {
     override fun migrate(database: SupportSQLiteDatabase) {
@@ -685,5 +745,6 @@ val ALL_MIGRATIONS = arrayOf(
     MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10,
     MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20,
     MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29, MIGRATION_29_30,
-    MIGRATION_30_31, MIGRATION_31_32, MIGRATION_32_33, MIGRATION_33_34, MIGRATION_34_35, MIGRATION_35_36, MIGRATION_36_37, MIGRATION_37_38, MIGRATION_38_39, MIGRATION_39_40
+    MIGRATION_30_31, MIGRATION_31_32, MIGRATION_32_33, MIGRATION_33_34, MIGRATION_34_35, MIGRATION_35_36, MIGRATION_36_37, MIGRATION_37_38, MIGRATION_38_39, MIGRATION_39_40,
+    MIGRATION_40_41
 )

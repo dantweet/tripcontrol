@@ -276,6 +276,8 @@ Items implementados nas releases v1.1.0, v1.1.1, v1.1.2 e no ciclo post-v1.1.2 (
 | Filtros de Salas VIP deixaram de ser mutuamente exclusivos: programas combinam via OR entre si, os demais filtros (Próxima viagem/Nacional/Internacional/Minhas Salas) combinam via AND | v2.10.10 | ✅ Concluído |
 | Seção "Salas para sua próxima viagem" da Home passou a cruzar também Nacional/Internacional do voo, não só o aeroporto | v2.10.10 | ✅ Concluído |
 | **Módulo Viajantes**: cada viagem ganha seus próprios participantes (nunca um cadastro global de pessoas); proprietário do app sempre incluído e nunca removível, propagação automática do nome | v3.1.0 | ✅ Concluído |
+| **Backup em 11 categorias** (Pessoas, Despesas e Acertos e Guia de Viagem como categorias próprias; tema "Seguir o sistema" e preferências no backup; dependências entre categorias; importação só com as categorias do arquivo) e correção das estatísticas/ranking de companheiros | v3.3.67 | ✅ Concluído |
+| **Cadastro Global de Pessoas** (Configurações → Cadastros → Pessoas), seleção de pessoas na viagem, inativação/reativação e estatísticas de **Companheiros de viagem** no Perfil do Viajante — supera o "nunca um cadastro global" da linha acima; migração automática dos viajantes existentes | v3.3.65 | ✅ Concluído |
 | **Módulo Despesas e Acertos**: despesas por viagem com rateio (igual/personalizado) entre Viajantes, multimoeda sem conversão, fechamento com cálculo de acertos por moeda, marcar como pago | v3.1.0 | ✅ Concluído |
 | 194 testes automatizados (JUnit/Robolectric) adicionados a partir do módulo de Despesas — cálculo de rateio, cálculo de acertos, fluxo completo contra Room em memória, compatibilidade de backup | v3.1.0 | ✅ Concluído |
 | Refinamentos de Despesas/Acertos: mensagem de diferença no rateio personalizado com valor exato; botão "Despesas" sem sobreposição da barra de navegação; botão "Marcar como pago" alinhado à direita; "Dividir entre: Todos" quando o rateio cobre todos os viajantes; nova despesa inicia com "Todos" pré-selecionado | v3.1.1 | ✅ Concluído |
@@ -502,7 +504,7 @@ Hoje o app continua estritamente mono-usuário no sentido de conta/login. Uma fa
 
 **Impacto arquitetural:** Todas as entities precisam de um campo `profileId`. Migrations seria a maior complexidade — o usuário atual vira o "Perfil 1" automaticamente.
 
-> **Não confundir com o módulo Viajantes (v3.1.0, ver `PRODUCT.md` §5.9/§5.10 e `HANDOFF.md` seção 55):** Viajantes resolve um problema diferente — permite registrar quem mais participou de uma viagem específica, para dividir despesas entre eles. Não cria login, não separa cartões/benefícios/cotas de Salas VIP por pessoa, e cada viajante existe só dentro de uma viagem (sem cadastro global reutilizável). Este item do roadmap ("perfis de conta com cotas separadas") continua genuinamente em aberto.
+> **Não confundir com o módulo Viajantes (v3.1.0, ver `PRODUCT.md` §5.9/§5.10 e `HANDOFF.md` seção 55):** Viajantes resolve um problema diferente — permite registrar quem mais participou de uma viagem específica, para dividir despesas entre eles. Não cria login, não separa cartões/benefícios/cotas de Salas VIP por pessoa, e (até a v3.3.64 cada viajante existia só dentro de uma viagem; desde a v3.3.65 existe um Cadastro Global de Pessoas reutilizável, mas ainda sem login nem cotas por pessoa). Este item do roadmap ("perfis de conta com cotas separadas") continua genuinamente em aberto.
 
 ---
 

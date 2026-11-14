@@ -20,6 +20,9 @@ interface TripParticipantDao {
     @Query("SELECT * FROM trip_participants")
     suspend fun getAllList(): List<TripParticipantEntity>
 
+    @Query("SELECT * FROM trip_participants")
+    fun observeAll(): Flow<List<TripParticipantEntity>>
+
     @Query("SELECT COUNT(*) FROM trip_participants WHERE tripId = :tripId")
     fun getCountForTrip(tripId: String): Flow<Int>
 
@@ -45,6 +48,15 @@ interface TripParticipantDao {
     // coincidentemente tenham o mesmo nome.
     @Query("UPDATE trip_participants SET name = :name WHERE isOwner = 1")
     suspend fun renameAllOwners(name: String)
+
+    // Nome exibido do vínculo acompanha a pessoa global (renomeação) — snapshots de
+    // Despesas não são tocados.
+    @Query("UPDATE trip_participants SET name = :name WHERE personId = :personId")
+    suspend fun renameLinksOfPerson(personId: String, name: String)
+
+    // OR IGNORE: nunca viola o índice único (tripId, personId) se algo já ocupar a vaga.
+    @Query("UPDATE OR IGNORE trip_participants SET personId = :ownerPersonId WHERE isOwner = 1 AND personId IS NULL")
+    suspend fun linkOwnerRows(ownerPersonId: String)
 
     @Query("DELETE FROM trip_participants")
     suspend fun clear()

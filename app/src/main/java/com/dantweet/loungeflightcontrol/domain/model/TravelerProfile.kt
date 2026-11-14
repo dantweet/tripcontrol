@@ -43,9 +43,34 @@ data class TravelerProfileSummary(
     val carRentalsCount: Int
 )
 
+/** Uma pessoa do Cadastro Global no ranking de companheiros; [position] repete em empates. */
+data class CompanionRank(
+    val position: Int,
+    val personId: String,
+    val name: String,
+    val tripsTogether: Int
+)
+
+/**
+ * Seção "Companheiros de viagem": a participação na MESMA viagem é o único critério
+ * (nada de voos compartilhados). O proprietário nunca entra. [totalCompanions] == 0
+ * significa que nenhuma viagem concluída teve outra pessoa.
+ */
+data class TravelerCompanionStats(
+    val totalCompanions: Int = 0,
+    val sharedTrips: Int = 0,
+    val daysTogether: Int = 0,
+    val stats: List<ProfileStatLine> = emptyList(),
+    /** Todos os empatados na 1ª posição. */
+    val mostFrequent: List<CompanionRank> = emptyList(),
+    /** Top 5 — passa de cinco só para preservar um empate na 5ª posição. */
+    val ranking: List<CompanionRank> = emptyList()
+)
+
 data class TravelerProfileUiState(
     val loaded: Boolean = false,
     val hasAnyData: Boolean = false,
     val summary: TravelerProfileSummary = TravelerProfileSummary(0, 0, 0, 0, 0),
-    val categories: List<TravelerProfileCategory> = emptyList()
+    val categories: List<TravelerProfileCategory> = emptyList(),
+    val companions: TravelerCompanionStats = TravelerCompanionStats()
 )

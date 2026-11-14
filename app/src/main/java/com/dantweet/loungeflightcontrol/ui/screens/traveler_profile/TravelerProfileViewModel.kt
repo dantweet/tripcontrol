@@ -4,25 +4,30 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dantweet.loungeflightcontrol.data.repository.AirlineRepository
 import com.dantweet.loungeflightcontrol.data.repository.FlightRepository
+import com.dantweet.loungeflightcontrol.data.repository.PersonRepository
 import com.dantweet.loungeflightcontrol.data.repository.TravelCarRentalRepository
 import com.dantweet.loungeflightcontrol.data.repository.TravelDestinationRepository
 import com.dantweet.loungeflightcontrol.data.repository.TravelLodgingRepository
 import com.dantweet.loungeflightcontrol.data.repository.TravelOtherTransportRepository
 import com.dantweet.loungeflightcontrol.data.repository.TravelRepository
+import com.dantweet.loungeflightcontrol.data.repository.TripParticipantRepository
 import com.dantweet.loungeflightcontrol.domain.model.TravelerProfileUiState
 import com.dantweet.loungeflightcontrol.domain.util.buildTravelerProfile
 import com.dantweet.loungeflightcontrol.ui.screens.flights.FlightWithAirline
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * Loads once per screen open (not a live dashboard) — a snapshot of all
- * historical stats is computed a single time from the existing repositories,
- * avoiding both a >5-flow `combine()` and any new reactive DAO query.
+ * Snapshot of all historical stats computed from the existing repositories. It is recomputed
+ * whenever viagens, vínculos de viajantes or pessoas change (observed below), so the companions
+ * stats never lag behind edits made to a trip's participants; the heavy reads themselves stay
+ * one-shot, avoiding a >5-flow `combine()`.
  */
 @HiltViewModel
 class TravelerProfileViewModel @Inject constructor(
@@ -32,7 +37,9 @@ class TravelerProfileViewModel @Inject constructor(
     private val airlineRepository: AirlineRepository,
     private val travelLodgingRepository: TravelLodgingRepository,
     private val travelCarRentalRepository: TravelCarRentalRepository,
-    private val travelOtherTransportRepository: TravelOtherTransportRepository
+    private val travelOtherTransportRepository: TravelOtherTransportRepository,
+    private val tripParticipantRepository: TripParticipantRepository,
+    private val personRepository: PersonRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(TravelerProfileUiState())
@@ -40,6 +47,16 @@ class TravelerProfileViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
+            combine(
+                travelRepository.getAll(),
+                tripParticipantRepository.observeAll(),
+                personRepository.observeAll()
+            ) { _, _, _ -> }.collectLatest { _uiState.value = loadProfile() }
+        }
+    }
+
+    private suspend fun loadProfile(): TravelerProfileUiState {
+        run {
             val travels = travelRepository.getAllList()
             val destinations = travelDestinationRepository.getAllList()
             val flights = flightRepository.getAllList()
@@ -54,14 +71,16 @@ class TravelerProfileViewModel @Inject constructor(
             val otherTransports = travelOtherTransportRepository.getAllList().filter { it.category != "OWN" }
             val crossRefs = travelRepository.getAllCrossRefs()
 
-            _uiState.value = buildTravelerProfile(
+            return buildTravelerProfile(
                 travels = travels,
                 destinations = destinations,
                 flights = flightsWithAirline,
                 lodgings = lodgings,
                 carRentals = carRentals,
                 otherTransports = otherTransports,
-                crossRefs = crossRefs
+                crossRefs = crossRefs,
+                participants = tripParticipantRepository.getAllList(),
+                people = personRepository.getAllList()
             )
         }
     }

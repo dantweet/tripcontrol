@@ -2283,6 +2283,122 @@ Revertido junto com 12.7. O comportamento **atual** (seção única expansível,
 
 ---
 
+## 50. Cadastro Global de Pessoas e Companheiros de viagem (v3.3.65)
+
+> Os testes desta versão não foram executados pelo desenvolvimento (instrução do usuário) — esta seção é o roteiro de validação manual.
+
+**Migração (atualizar sobre uma instalação com viagens e viajantes já cadastrados)**
+- [ ] O app abre normalmente após a atualização (sem travar na abertura)
+- [ ] Em Configurações → Cadastros → Pessoas, cada nome de viajante antigo aparece uma única vez, com a capitalização padronizada
+- [ ] Viajantes com o mesmo nome em viagens diferentes ("maria silva" / "Maria  Silva") viraram uma única pessoa
+- [ ] Nomes diferentes (inclusive só por acento) continuam pessoas diferentes
+- [ ] O proprietário aparece como `Nome (Você)` e há uma única pessoa para ele
+- [ ] Todas as despesas antigas continuam com os mesmos pagadores, participantes, valores e status Pago/Pendente; Resumo e Quitar em Lote iguais aos de antes
+
+**Regras de nome**
+- [ ] "daniel fernandes poiares" → Daniel Fernandes Poiares; "maria da silva" → Maria da Silva; "joão dos santos" → João dos Santos; "ana de souza e oliveira" → Ana de Souza e Oliveira; "ludwig von beethoven" → Ludwig von Beethoven; "vincent van gogh" → Vincent van Gogh
+- [ ] Acentos preservados; espaços extras removidos
+- [ ] Alterar o nome em Configurações atualiza o proprietário (e só ele) em todas as viagens, já padronizado
+
+**Tela de Pessoas**
+- [ ] Bloco Cadastros aparece logo depois de Aparência, com a linha "Pessoas"; as outras opções de Configurações não mudaram de lugar
+- [ ] Adicionar pessoa; nome vazio, nome repetido e o nome do proprietário são recusados com mensagem
+- [ ] Editar o nome de uma pessoa; o novo nome aparece nas viagens (despesas antigas mantêm o nome gravado)
+- [ ] Pessoa sem nenhuma viagem pode ser excluída definitivamente; pessoa com viagem só tem inativar (sem lixeira)
+- [ ] Inativar tira a pessoa da seleção de novas viagens; ela aparece em "Inativas" e pode ser reativada
+- [ ] O proprietário não tem editar/inativar/excluir
+
+**Seleção na viagem**
+- [ ] Nova viagem: só o proprietário vem marcado; não há mais campo de digitação em "Viajantes"
+- [ ] "Selecionar pessoas": busca, seleção múltipla, contador, Confirmar aplica à lista; fechar sem confirmar não altera
+- [ ] "Cadastrar nova pessoa" dentro da folha cria a pessoa e já a marca
+- [ ] "Gerenciar pessoas" abre Pessoas; ao voltar, o rascunho da viagem está intacto e a folha mostra a lista atualizada
+- [ ] Inativar uma pessoa que já está no rascunho (via Gerenciar pessoas): ela continua na viagem em edição e visível/marcada na folha
+- [ ] Remover e voltar a adicionar a mesma pessoa numa viagem existente não perde as despesas dela
+- [ ] Duplicar uma viagem não copia pessoas inativas
+- [ ] Excluir uma viagem libera a exclusão das pessoas que só participaram dela
+
+**Backup**
+- [ ] Backup local/nuvem → restaurar no mesmo aparelho: pessoas, ativas/inativas e vínculos iguais
+- [ ] Restaurar um backup gerado na v3.3.64 ou anterior: pessoas reconstruídas, proprietário único, despesas intactas
+- [ ] Restaurar só "Configurações" com outro nome atualiza o nome do proprietário
+
+**Perfil do Viajante — Companheiros de viagem**
+- [ ] Cartão "Companheiros de viagem" com os 5 indicadores; sem companheiros mostra "Nenhum registro ainda"
+- [ ] O proprietário nunca aparece em total, mais frequente nem ranking
+- [ ] Viagem com Daniel, Maria e João conta 1 viagem compartilhada no total e 1 para cada um no ranking
+- [ ] Empates dividem a posição; empate no 1º lugar mostra todos como mais frequente
+- [ ] Pessoa inativa continua nas estatísticas; viagens futuras não contam
+- [ ] As estatísticas antigas do Perfil não mudaram
+
+---
+
+## 51. Ajustes em Pessoas e no Perfil do Viajante (v3.3.66)
+
+> Os testes desta versão não foram executados pelo desenvolvimento (instrução do usuário) — esta seção é o roteiro de validação manual.
+
+**Inativar com confirmação**
+- [ ] Tocar no ícone de inativar abre um alerta que fala de: sumir da seleção de novas viagens, continuar nas viagens anteriores, histórico preservado e continuar nas estatísticas de companheiros
+- [ ] "Cancelar" (e tocar fora) fecha o alerta e a pessoa continua ativa
+- [ ] "Inativar" move a pessoa para "Inativas"; "Reativar" continua funcionando direto
+- [ ] O proprietário continua sem ação de inativar; a exclusão definitiva segue só para quem não tem viagens
+
+**Ordem na edição da viagem**
+- [ ] Proprietário primeiro e demais em ordem alfabética, mesmo selecionando fora de ordem
+- [ ] Adicionar/remover pessoas mantém a ordem; ao abrir uma viagem existente a lista já vem ordenada
+- [ ] Salvar a viagem não altera ids/vínculos (despesas da viagem continuam iguais)
+
+**Nomes e iniciais**
+- [ ] "Christian (gedes)" → "Christian (Gedes)" e "Claudecci (getec)" → "Claudecci (Getec)" (nomes já cadastrados também são corrigidos ao abrir o app)
+- [ ] Partículas continuam minúsculas no meio ("Maria da Silva", "Ludwig von Beethoven"); acentos preservados
+- [ ] Iniciais: Christian (Gedes) = CG; Claudecci (Getec) = CG; Daniel Fernandes Poiares = DP; Alex Sander = AS; Valmi Junior = VJ; Josué = J; nunca "(" como inicial
+- [ ] Mesmas iniciais na tela Pessoas, no seletor da viagem e no ranking do Perfil
+
+**Perfil do Viajante — rodapé**
+- [ ] Rolando até o fim, o card "Companheiros de viagem" (inclusive expandido) aparece inteiro acima da barra de navegação
+- [ ] Com navegação por gestos e por 3 botões; sem espaço sobrando exagerado
+
+**Ranking de companheiros**
+- [ ] 13, 11, 9, 9, 7, 7... viagens → 1º, 2º, 3º, 3º, 4º, 4º (sem saltar para 5º)
+- [ ] Empate na 5ª pessoa mostra todos os empatados; "mais frequente", total de companheiros, viagens compartilhadas e dias juntos inalterados
+
+---
+
+## 52. Companheiros, ranking e backups em 11 categorias (v3.3.67)
+
+> Os testes desta versão não foram executados pelo desenvolvimento (instrução do usuário) — esta seção é o roteiro de validação manual.
+
+**Estatísticas de companheiros (consistência)**
+- [ ] Trocar uma pessoa por outra em viagens já registradas: Pessoas e Perfil do Viajante refletem a mudança (a pessoa removida diminui, a adicionada aumenta, sem duplicar)
+- [ ] Incluir e remover participantes em uma viagem: contagens atualizam; viagens ainda não concluídas aparecem em Pessoas como "N viagens · M concluídas" e o Perfil conta só as concluídas
+- [ ] Com o Perfil aberto em segundo plano e a edição de uma viagem feita antes de voltar a ele, o Perfil mostra os números atuais
+- [ ] Inativar e reativar mantém o histórico e as estatísticas; excluir só é possível sem nenhum vínculo
+- [ ] O total de viagens compartilhadas e os dias juntos não duplicam ao substituir pessoas; o proprietário nunca aparece
+
+**Ranking**
+- [ ] 13, 11, 9, 9, 7, 7, 7, 7, 6 viagens → 1º, 2º, 3º, 3º, 4º, 4º, 4º, 4º, 5º (a 5ª posição aparece)
+- [ ] Dez empatados em 4º lugar: aparecem os dez e também a 5ª posição; vários empatados em 5º: todos aparecem
+- [ ] "Mais frequente", total de companheiros, viagens compartilhadas e dias juntos inalterados
+
+**Backup — exportação e categorias**
+- [ ] A tela de exportação lista as 11 categorias com os nomes novos; "Configurações e Preferências" no lugar de "Configurações Gerais"
+- [ ] Exportar só "Pessoas", só "Despesas e Acertos" e só "Guia de Viagem" gera arquivos que restauram apenas essa categoria
+- [ ] Backup completo local e backup em nuvem restauram o mesmo conteúdo
+
+**Backup — restauração**
+- [ ] Restaurar só Viagens não apaga Despesas, Pessoas nem Guia locais (despesas das viagens que continuam existindo permanecem)
+- [ ] Restaurar só Pessoas mantém quem está vinculado a viagens locais; restaurar só Guia não mexe em viagens
+- [ ] Selecionar Despesas e Acertos marca Viagens automaticamente; desmarcar Viagens desmarca Despesas
+- [ ] Selecionar Histórico marca Cartões, Programas e Salas; restaurar Histórico sem as dependências numa instalação limpa é impedido com mensagem clara, sem alterar nada
+- [ ] A importação só lista as categorias que o arquivo contém (arquivo parcial e arquivo antigo); mesma coisa ao restaurar da nuvem
+- [ ] Backup antigo (v3.3.64 ou anterior, e v3.3.65/66): restaura normalmente; Pessoas/Despesas/Guia aparecem como categorias próprias quando o arquivo as continha; nada local é apagado por um módulo que o arquivo não conhecia
+- [ ] Tema Claro, Escuro e "Seguir o sistema" são preservados após exportar → instalação limpa → importar
+- [ ] Backup automático semanal, Backup no Modo Viagem, filtros de Salas VIP e "ocultar valores" são preservados; conta Google e e-mail NÃO são exportados nem restaurados
+- [ ] Importação local não deixa backup automático pendente por causa de dados parcialmente restaurados
+- [ ] Alterar tema, filtros, ordem de companhias, provedor de voos ou recorde do minigame marca "alterações pendentes" no backup em nuvem
+
+---
+
 ## Resultado Final
 
 ```

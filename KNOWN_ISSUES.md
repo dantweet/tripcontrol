@@ -262,9 +262,35 @@ fun consumoFor(beneficioId: String, utilizacoes: List<UtilizacaoEntity>): Int =
 
 O app continua sendo mono-usuário **no sentido de conta/login/perfil separado**: um único `nomeUsuario` nas preferências, um único banco local, sem separação de perfis com cotas de benefício próprias. Dependentes que compartilham benefícios de cartão (Salas VIP) ainda não podem ter controle de cota separado — essa parte da limitação **continua válida**.
 
-**O que mudou (v3.1.0):** o módulo **Viajantes** (`TripParticipantEntity`, ver `HANDOFF.md`) passou a permitir cadastrar outras pessoas **dentro de uma viagem específica** (o proprietário do app + quantos viajantes forem necessários), e o módulo **Despesas** usa esses viajantes para dividir gastos e gerar acertos entre eles. Isso **não é** um sistema de múltiplos perfis/contas — os "viajantes" não têm login, não têm cartões/benefícios próprios, e são registros isolados por viagem (o mesmo nome em duas viagens gera dois registros independentes, nunca reconciliados). Resolve o caso de uso "dividir a conta do hotel entre quem viajou junto", não o caso de uso original desta limitação ("titular e dependente controlando cotas de cartão separadamente").
+**O que mudou (v3.1.0):** o módulo **Viajantes** (`TripParticipantEntity`, ver `HANDOFF.md`) passou a permitir cadastrar outras pessoas **dentro de uma viagem específica** (o proprietário do app + quantos viajantes forem necessários), e o módulo **Despesas** usa esses viajantes para dividir gastos e gerar acertos entre eles. Isso **não é** um sistema de múltiplos perfis/contas — os "viajantes" não têm login, não têm cartões/benefícios próprios, e (**desde a v3.3.65**) são pessoas de um **Cadastro Global de Pessoas** reutilizável entre viagens (antes eram registros isolados por viagem). Resolve o caso de uso "dividir a conta do hotel entre quem viajou junto", não o caso de uso original desta limitação ("titular e dependente controlando cotas de cartão separadamente").
 
 **Impacto:** Famílias ou duplas que compartilham o mesmo cartão (titular + dependente) ainda precisam usar um único app para ambos, misturando cotas e histórico de Salas VIP. Já é possível, porém, dividir e acertar despesas de viagem entre os participantes de uma viagem, sem precisar de um app externo para isso.
+
+---
+
+### LIM-013 — Viajante legado sem pessoa global (v3.3.65)
+
+Na migração para o Cadastro Global de Pessoas, se uma mesma viagem já tinha **duas linhas com o mesmo nome** (ou uma linha com nome em branco, ou um viajante comum com o mesmo nome do proprietário), só uma delas ganha vínculo com a pessoa global — as demais ficam com `TripParticipantEntity.personId = null`. Elas **continuam existindo com o mesmo id**, de propósito, para não alterar nenhuma referência de Despesas.
+
+**Impacto:** essas linhas ainda aparecem na viagem (contagem e nomes) e como opção nas despesas dela, mas são ignoradas nas estatísticas de companheiros. Ao editar a viagem elas aparecem na lista de viajantes e podem ser removidas; despesas antigas continuam exibindo o nome gravado. Não há tela para mesclá-las — o caso é raro (exige nome repetido na mesma viagem).
+
+---
+
+### LIM-015 — Restaurar Viagens sem Voos descarta os vínculos viagem↔voo (v3.3.67)
+
+Os vínculos viagem↔voo (`travel_flight`) pertencem à categoria Viagens, mas só podem ser reinseridos para voos que existem. Restaurar Viagens sem Voos, numa instalação sem esses voos, descarta os vínculos (aviso apenas no log). Não é uma dependência obrigatória no diálogo, porque numa instalação que já tem os voos o resultado é correto.
+
+---
+
+### LIM-016 — Fontes de teste precisam de ajuste mecânico após a v3.3.67
+
+Por instrução expressa (não criar nem atualizar testes), os testes existentes não foram tocados: os que constroem `BackupManager` precisam do novo parâmetro `cloudBackupPreferences`, e `BackupDataCompatibilityTest` lê `expenses`/`travelGuideEntries`, agora anuláveis. Enquanto isso `testDebugUnitTest` não compila (os builds de APK/AAB não são afetados). Os cenários de backup estão na seção 52 do `TEST_CHECKLIST.md`.
+
+---
+
+### LIM-014 — Renomear uma pessoa não altera despesas já registradas (v3.3.65)
+
+Renomear uma pessoa do cadastro atualiza o nome exibido em todas as viagens, mas despesas e parcelas já gravadas guardam um snapshot do nome (por decisão original do módulo de Despesas, para preservar histórico) e continuam mostrando o nome antigo. Mesmo comportamento já existente na renomeação do proprietário.
 
 ---
 
@@ -539,6 +565,18 @@ DisposableEffect(navController) {
 ### RES-017 — Backup automático ignorava alterações em 7 tabelas (v3.3.64)
 
 `AutoBackupScheduler` não observava `expenses`, `expense_shares`, `settlements`, `expense_closures`, `trip_participants`, `travel_destination` e `travel_guide_entries`: alterar só esses dados não marcava "alterações pendentes" e o backup semanal era pulado. Lista completada em `AutoBackupScheduler.TRACKED_TABLES`, com teste que a compara às tabelas reais do Room.
+
+---
+
+### RES-019 — Estatísticas de companheiros divergentes entre Pessoas e Perfil (v3.3.67)
+
+A tela Pessoas contava todos os vínculos (inclusive viagens futuras) e o Perfil só viagens concluídas, calculado uma vez ao abrir. Agora há uma única função de contagem (`personTripCounts`), a tela Pessoas mostra também as concluídas quando diferem e o Perfil se atualiza quando os dados mudam.
+
+---
+
+### RES-020 — Backup: tema "Seguir o sistema" e preferências não eram preservados; "Viagens" apagava Pessoas, Despesas e Guia; importação oferecia categorias ausentes (v3.3.67)
+
+Corrigidos pela reorganização em 11 categorias, `themePreferenceSet` e preferências de backup/interface no backup, dependências entre categorias e lista de categorias lidas do arquivo. Ver `CHANGELOG.md` v3.3.67.
 
 ---
 

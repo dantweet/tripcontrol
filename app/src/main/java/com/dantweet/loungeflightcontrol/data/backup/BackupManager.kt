@@ -2,12 +2,14 @@ package com.dantweet.loungeflightcontrol.data.backup
 
 import android.content.Context
 import android.util.Log
+import com.dantweet.loungeflightcontrol.data.cloud.CloudBackupPreferences
 import com.dantweet.loungeflightcontrol.data.flight.FlightApiPreferences
 import com.dantweet.loungeflightcontrol.data.local.dao.AirlineDao
 import com.dantweet.loungeflightcontrol.data.local.dao.BeneficioDao
 import com.dantweet.loungeflightcontrol.data.local.dao.CardDao
 import com.dantweet.loungeflightcontrol.data.local.dao.CityDao
 import com.dantweet.loungeflightcontrol.data.local.dao.FlightDao
+import com.dantweet.loungeflightcontrol.data.local.dao.PersonDao
 import com.dantweet.loungeflightcontrol.data.local.dao.ProgramDao
 import com.dantweet.loungeflightcontrol.data.local.dao.SalaVipDao
 import androidx.room.withTransaction
@@ -26,12 +28,17 @@ import com.dantweet.loungeflightcontrol.data.local.dao.UtilizacaoDao
 import com.dantweet.loungeflightcontrol.data.local.db.AppDatabase
 import com.dantweet.loungeflightcontrol.data.local.db.LoungeSeedLoader
 import com.dantweet.loungeflightcontrol.data.local.db.SeedData
+import com.dantweet.loungeflightcontrol.data.local.entity.PersonEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.SalaVipProgramaCrossRef
 import com.dantweet.loungeflightcontrol.data.local.entity.TravelFlightCrossRef
 import com.dantweet.loungeflightcontrol.data.local.entity.TripParticipantEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.UtilizacaoEntity
 import com.dantweet.loungeflightcontrol.data.preferences.UserPreferences
+import com.dantweet.loungeflightcontrol.domain.util.LegacyParticipantRow
+import com.dantweet.loungeflightcontrol.domain.util.PersonLinkPlanner
 import com.dantweet.loungeflightcontrol.domain.util.findUniqueCityMatch
+import com.dantweet.loungeflightcontrol.domain.util.formatPersonName
+import com.dantweet.loungeflightcontrol.domain.util.personNameKey
 import com.dantweet.loungeflightcontrol.domain.util.normalizeStateCountry
 import com.dantweet.loungeflightcontrol.domain.util.stripRedundantCityUfSuffix
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -68,6 +75,7 @@ class BackupManager @Inject constructor(
     private val travelCarRentalDao: TravelCarRentalDao,
     private val travelDestinationDao: TravelDestinationDao,
     private val tripParticipantDao: TripParticipantDao,
+    private val personDao: PersonDao,
     private val expenseDao: ExpenseDao,
     private val expenseShareDao: ExpenseShareDao,
     private val settlementDao: SettlementDao,
@@ -76,6 +84,7 @@ class BackupManager @Inject constructor(
     private val loungeSeedLoader: LoungeSeedLoader,
     private val flightApiPreferences: FlightApiPreferences,
     private val userPreferences: UserPreferences,
+    private val cloudBackupPreferences: CloudBackupPreferences,
     private val json: Json
 ) {
 
@@ -128,6 +137,15 @@ class BackupManager @Inject constructor(
             appLanguage = if (BackupSection.SETTINGS in sections) userPreferences.appLanguage.first() else "",
             dateFormat = if (BackupSection.SETTINGS in sections) userPreferences.dateFormat.first() else "",
             timeFormat = if (BackupSection.SETTINGS in sections) userPreferences.timeFormat.first() else "",
+            // Preferências recuperáveis (null = fora desta exportação). Contas, e-mail, tokens, último
+            // erro e marcadores internos de migração/seed NUNCA entram no arquivo.
+            themePreferenceSet = if (BackupSection.SETTINGS in sections) userPreferences.themePreferenceSet.first() else null,
+            autoBackupEnabled = if (BackupSection.SETTINGS in sections) cloudBackupPreferences.autoBackupEnabled.first() else null,
+            travelModeBackupEnabled = if (BackupSection.SETTINGS in sections) cloudBackupPreferences.travelModeBackupEnabled.first() else null,
+            loungesFilter = if (BackupSection.SETTINGS in sections) userPreferences.loungesFilter.first() else null,
+            loungesClassificationFilter = if (BackupSection.SETTINGS in sections) userPreferences.loungesClassificationFilter.first() else null,
+            loungesOriginFilter = if (BackupSection.SETTINGS in sections) userPreferences.loungesOriginFilter.first() else null,
+            expenseValuesHidden = if (BackupSection.SETTINGS in sections) userPreferences.expenseValuesHidden.first() else null,
             programs = if (BackupSection.PROGRAMS in sections) programDao.getAllList() else emptyList(),
             beneficios = if (includeBenefits) beneficioDao.getAllList() else emptyList(),
             cards = if (BackupSection.CARDS in sections) cardDao.getAllList() else emptyList(),
@@ -169,15 +187,14 @@ class BackupManager @Inject constructor(
             travelCarRentals = if (BackupSection.TRAVELS in sections) travelCarRentalDao.getAllList() else emptyList(),
             travelDestinations = if (BackupSection.TRAVELS in sections) travelDestinationDao.getAllList() else emptyList(),
             travelParticipants = if (BackupSection.TRAVELS in sections) tripParticipantDao.getAllList() else emptyList(),
-            // AJUSTE (Despesas): nenhuma seção nova no backup — despesas são dados
-            // de viagem, seguem exatamente a mesma seção TRAVELS.
-            expenses = if (BackupSection.TRAVELS in sections) expenseDao.getAllList() else emptyList(),
-            expenseShares = if (BackupSection.TRAVELS in sections) expenseShareDao.getAllList() else emptyList(),
-            settlements = if (BackupSection.TRAVELS in sections) settlementDao.getAllList() else emptyList(),
-            expenseClosures = if (BackupSection.TRAVELS in sections) expenseClosureDao.getAllList() else emptyList(),
-            // AJUSTE (Guia de viagem): nenhuma seção nova no backup — registros do
-            // guia são dados de viagem, seguem exatamente a mesma seção TRAVELS.
-            travelGuideEntries = if (BackupSection.TRAVELS in sections) travelGuideDao.getAllList() else emptyList(),
+            // Categorias próprias (v12): cada módulo só é gravado quando a sua categoria foi exportada
+            // — fora dela o campo fica nulo ("o arquivo não traz o módulo"), nunca uma lista vazia.
+            people = if (BackupSection.PEOPLE in sections) personDao.getAllList() else null,
+            expenses = if (BackupSection.EXPENSES in sections) expenseDao.getAllList() else null,
+            expenseShares = if (BackupSection.EXPENSES in sections) expenseShareDao.getAllList() else null,
+            settlements = if (BackupSection.EXPENSES in sections) settlementDao.getAllList() else null,
+            expenseClosures = if (BackupSection.EXPENSES in sections) expenseClosureDao.getAllList() else null,
+            travelGuideEntries = if (BackupSection.GUIDE in sections) travelGuideDao.getAllList() else null,
             // AJUSTE 3 (minigame FlightRunner): único dado do jogo que participa do
             // backup — o recorde salvo em SharedPreferences("game")/"hi". Segue a
             // seção Configurações, como todo outro dado sem seção própria.
@@ -216,13 +233,9 @@ class BackupManager @Inject constructor(
                 Log.w(TAG, "importFromJson: backup version ${data.version} is newer than this app's ($CURRENT_VERSION) — unknown fields will be ignored")
             }
 
-            // Determine which sections are actually present in the file.
-            // includedSections empty = v1-v3 backup or v4 full backup → treat all as present.
-            val presentInFile: Set<BackupSection> = if (data.includedSections.isEmpty()) {
-                BackupSection.entries.toSet()
-            } else {
-                BackupSection.entries.filter { it.key in data.includedSections }.toSet()
-            }
+            // Categorias realmente presentes no arquivo (ver BackupData.availableSections: formato
+            // anterior agrupava Pessoas/Despesas/Guia em Viagens; campo ausente != lista vazia).
+            val presentInFile: Set<BackupSection> = data.availableSections()
 
             // Process a section only if the user requested it AND the file contains it.
             fun active(s: BackupSection) = s in sections && s in presentInFile
@@ -269,6 +282,16 @@ class BackupManager @Inject constructor(
                 val salaProgramasSnapshot: List<SalaVipProgramaCrossRef> =
                     if (touchesSalaProgramasIndirectly) salaVipDao.getAllCrossRefs() else emptyList()
 
+                // Despesas, rateios, acertos e fechamentos são filhos de `travels` (FK CASCADE):
+                // restaurar Viagens SEM Despesas apagaria todos eles junto com as viagens antigas. Guarda
+                // os registros para reinserir os das viagens que continuarem existindo — restaurar uma
+                // categoria nunca apaga outra que o usuário não escolheu.
+                val keepExpenses = active(BackupSection.TRAVELS) && !active(BackupSection.EXPENSES)
+                val expensesSnapshot = if (keepExpenses) expenseDao.getAllList() else emptyList()
+                val expenseSharesSnapshot = if (keepExpenses) expenseShareDao.getAllList() else emptyList()
+                val settlementsSnapshot = if (keepExpenses) settlementDao.getAllList() else emptyList()
+                val closuresSnapshot = if (keepExpenses) expenseClosureDao.getAllList() else emptyList()
+
                 // The 63-lounge default catalog (Nacional + Internacional) must survive
                 // every restore, even a backup taken before some of these lounges
                 // existed — only lounges the user created themselves (id outside the
@@ -295,23 +318,29 @@ class BackupManager @Inject constructor(
                 if (active(BackupSection.PROGRAMS)) programDao.clear()
                 if (active(BackupSection.FLIGHTS)) flightDao.clear()
                 if (active(BackupSection.AIRLINES)) airlineDao.clear()
+                if (active(BackupSection.EXPENSES)) {
+                    expenseClosureDao.clear()
+                    settlementDao.clear()
+                    expenseShareDao.clear()
+                    expenseDao.clear()
+                }
                 if (active(BackupSection.TRAVELS)) {
                     travelOtherTransportDao.clear()
                     travelLodgingDao.clear()
                     travelCarRentalDao.clear()
                     travelDestinationDao.clear()
-                    // AJUSTE (Viajantes/Despesas): FK CASCADE de travels já apagaria estas
-                    // linhas ao limpar travelDao.clear() abaixo, mas explícito aqui para
-                    // seguir o mesmo padrão das demais tabelas de viagem nesta lista.
                     tripParticipantDao.clear()
-                    expenseClosureDao.clear()
-                    settlementDao.clear()
-                    expenseShareDao.clear()
-                    expenseDao.clear()
-                    travelGuideDao.clear()
                     travelDao.clearCrossRefs()
+                    // FK CASCADE leva junto o que dependia das viagens — Despesas é preservada pelo
+                    // snapshot acima quando não está sendo restaurada.
                     travelDao.clear()
                 }
+                if (active(BackupSection.PEOPLE)) {
+                    // Com Viagens junto os vínculos são substituídos pelos do arquivo; sozinha, a
+                    // restauração mantém quem ainda está vinculado a alguma viagem local.
+                    if (active(BackupSection.TRAVELS)) personDao.clear() else personDao.deleteUnreferencedNonOwner()
+                }
+                if (active(BackupSection.GUIDE)) travelGuideDao.clear()
 
                 // ── Insert (FK-safe order) ─────────────────────────────────
                 if (active(BackupSection.PROGRAMS)) {
@@ -446,6 +475,14 @@ class BackupManager @Inject constructor(
                     }
                 }
                 if (active(BackupSection.HISTORY)) {
+                    // utilizacoes referencia benefícios (cartão+programa) e salas criadas pelo usuário. Se alguma
+                    // dessas referências não existir (categoria exigida fora desta restauração), falha com uma
+                    // mensagem clara e desfaz tudo, em vez de estourar a FK — nenhum histórico é descartado.
+                    val validSalaIds = salaVipDao.getAllList().map { it.id }.toSet()
+                    val validBeneficioIds = beneficioDao.getAllList().map { it.id }.toSet()
+                    if (data.utilizacoes.any { it.beneficioId !in validBeneficioIds || (it.salaVipId != null && it.salaVipId !in validSalaIds) }) {
+                        throw BackupDependencyException(BackupSection.HISTORY.requires)
+                    }
                     // P2: always insert (even empty list), so backup-with-no-history → app-with-no-history
                     utilizacaoDao.insertAll(data.utilizacoes)
                 } else if (utilizacoesSnapshot.isNotEmpty()) {
@@ -474,6 +511,27 @@ class BackupManager @Inject constructor(
                     } else {
                         airlineDao.insertAll(data.airlines)
                     }
+                }
+                // AJUSTE (Cadastro Global de Pessoas): o proprietário é sempre a pessoa de id fixo, com o
+                // nome de Configurações que valerá ao fim desta restauração (SETTINGS é aplicado logo
+                // abaixo, fora da transação).
+                val ownerName = if (active(BackupSection.SETTINGS) && data.nomeUsuario.isNotBlank()) {
+                    data.nomeUsuario
+                } else {
+                    userPreferences.nomeUsuario.first()
+                }
+                val formattedOwnerName = formatPersonName(ownerName)
+                if (active(BackupSection.PEOPLE)) {
+                    personDao.insertAll(
+                        data.people.orEmpty()
+                            .filter { it.isOwner || it.id != PersonEntity.OWNER_ID }
+                            .map { if (it.isOwner) it.copy(id = PersonEntity.OWNER_ID, name = formattedOwnerName, isActive = true) else it }
+                    )
+                }
+                if ((active(BackupSection.PEOPLE) || active(BackupSection.TRAVELS)) && personDao.getOwner() == null) {
+                    personDao.insertAll(
+                        listOf(PersonEntity(PersonEntity.OWNER_ID, formattedOwnerName, isActive = true, isOwner = true))
+                    )
                 }
                 if (active(BackupSection.TRAVELS)) {
                     // AJUSTE 2: old backups can carry a legacy free-text stateCountry
@@ -519,43 +577,62 @@ class BackupManager @Inject constructor(
                     travelCarRentalDao.insertAll(data.travelCarRentals)
                     travelOtherTransportDao.insertAll(data.travelOtherTransports)
                     travelDestinationDao.insertAll(data.travelDestinations.map { it.copy(stateCountry = normalizeStateCountry(it.stateCountry, it.state)) })
-                    // AJUSTE (Viajantes): restaura os viajantes que o backup trouxer —
-                    // backups antigos (sem esse campo) chegam aqui como lista vazia — e
-                    // então garante o proprietário em CADA viagem restaurada, sem
-                    // duplicar se o backup já o incluía (getOwner antes de inserir).
-                    // Demais viajantes restaurados nunca são tocados por esta garantia.
-                    tripParticipantDao.insertAll(data.travelParticipants)
-                    // Prefer o nome que nomeUsuario terá QUANDO esta restauração terminar
-                    // (SETTINGS é aplicado logo abaixo, fora da transação) — nunca o valor
-                    // pré-restauração, que ficaria inconsistente assim que SETTINGS aplicar.
-                    val ownerName = if (active(BackupSection.SETTINGS) && data.nomeUsuario.isNotBlank()) {
-                        data.nomeUsuario
-                    } else {
-                        userPreferences.nomeUsuario.first()
+                    // AJUSTE (Viajantes + Cadastro Global de Pessoas): restaura os viajantes (vínculos) que o
+                    // backup trouxer. Vínculo cuja pessoa não existe localmente (Pessoas não restaurada, ou backup
+                    // anterior ao cadastro global) é religado pelo NOME à pessoa já existente — ou cria a pessoa —
+                    // pela mesma regra da migration 40→41 (PersonLinkPlanner). Os ids de viajante NUNCA mudam:
+                    // Despesas continua apontando para eles.
+                    val knownPersonIds = personDao.getAllList().map { it.id }.toSet()
+                    val preparedParticipants = data.travelParticipants.map { row ->
+                        when {
+                            row.isOwner -> row.copy(personId = null)
+                            row.personId != null && row.personId !in knownPersonIds -> row.copy(personId = null)
+                            else -> row
+                        }
                     }
+                    val alreadyLinked = preparedParticipants.filter { it.personId != null }
+                    val toLink = preparedParticipants.filter { it.personId == null }
+                    val linkPlan = PersonLinkPlanner.plan(
+                        rows = toLink.map { LegacyParticipantRow(it.id, it.tripId, it.name, it.isOwner, it.createdAt) },
+                        ownerPersonId = PersonEntity.OWNER_ID,
+                        ownerName = formattedOwnerName,
+                        existingPersonIdByKey = personDao.getAllList()
+                            .filter { !it.isOwner }
+                            .associate { personNameKey(it.name) to it.id },
+                        occupiedTripPersons = alreadyLinked.map { it.tripId to it.personId.orEmpty() }.toSet()
+                    )
+                    personDao.insertAll(
+                        linkPlan.newPeople.map { PersonEntity(it.id, it.name, isActive = true, isOwner = false, createdAt = it.createdAt) }
+                    )
+                    val personNameById = personDao.getAllList().associate { it.id to it.name }
+                    tripParticipantDao.insertAll(
+                        preparedParticipants.map { row ->
+                            val plannedPersonId = if (row.personId == null) linkPlan.personIdByRowId[row.id] else null
+                            if (plannedPersonId != null) {
+                                row.copy(personId = plannedPersonId, name = personNameById[plannedPersonId] ?: row.name)
+                            } else {
+                                row
+                            }
+                        }
+                    )
+                    // Garante o proprietário em CADA viagem restaurada, sem duplicar se o
+                    // backup já o incluía (getOwner antes de inserir). Demais viajantes
+                    // restaurados nunca são tocados por esta garantia.
                     data.travels.forEach { restoredTravel ->
                         if (tripParticipantDao.getOwner(restoredTravel.id) == null) {
                             tripParticipantDao.insertAll(
-                                listOf(TripParticipantEntity(id = UUID.randomUUID().toString(), tripId = restoredTravel.id, name = ownerName, isOwner = true))
+                                listOf(
+                                    TripParticipantEntity(
+                                        id = UUID.randomUUID().toString(),
+                                        tripId = restoredTravel.id,
+                                        name = formattedOwnerName,
+                                        isOwner = true,
+                                        personId = PersonEntity.OWNER_ID
+                                    )
+                                )
                             )
                         }
                     }
-                    // AJUSTE (Despesas): restaura integralmente despesas, rateios, acertos
-                    // e estado aberto/fechado — todos FK CASCADE em travels (já inseridas
-                    // acima), então nenhuma linha aqui pode referenciar uma viagem
-                    // inexistente. Backup antigo sem despesas chega aqui como listas
-                    // vazias — não cria nada fictício.
-                    expenseDao.insertAll(data.expenses)
-                    expenseShareDao.insertAll(data.expenseShares)
-                    settlementDao.insertAll(data.settlements)
-                    expenseClosureDao.insertAll(data.expenseClosures)
-                    // AJUSTE (Guia de Viagem por cidade): o Guia não depende mais de uma
-                    // viagem (sem FK) — pertence a um registro de cidade (cityKey). Um
-                    // backup de antes dessa mudança de modelo não carrega cityKey (decodifica
-                    // como "" via default, ver TravelGuideEntryEntity) — esses registros são
-                    // descartados aqui em vez de restaurados órfãos de cidade, por instrução
-                    // explícita do produto (recurso ainda não lançado em produção).
-                    travelGuideDao.insertAll(data.travelGuideEntries.filter { it.cityKey.isNotBlank() })
                     // Cross-ref FK needs both the travel and the flight rows to already
                     // exist. If FLIGHTS wasn't imported alongside, only relink to flights
                     // that already exist in this DB — avoids an FK violation.
@@ -581,6 +658,41 @@ class BackupManager @Inject constructor(
                     }
                     travelDao.insertCrossRefs(restorableLinks)
                 }
+
+                // AJUSTE (Despesas e Acertos como categoria própria): todas FK CASCADE em travels, então só
+                // entram as que apontam para viagem existente (agora que Viagens já foi restaurada, se escolhida).
+                val existingTripIds = travelDao.getAllList().map { it.id }.toSet()
+                if (active(BackupSection.EXPENSES)) {
+                    val backupExpenses = data.expenses.orEmpty()
+                    val backupSettlements = data.settlements.orEmpty()
+                    val backupClosures = data.expenseClosures.orEmpty()
+                    if (backupExpenses.any { it.tripId !in existingTripIds } ||
+                        backupSettlements.any { it.tripId !in existingTripIds } ||
+                        backupClosures.any { it.tripId !in existingTripIds }
+                    ) {
+                        throw BackupDependencyException(BackupSection.EXPENSES.requires)
+                    }
+                    expenseDao.insertAll(backupExpenses)
+                    expenseShareDao.insertAll(data.expenseShares.orEmpty())
+                    settlementDao.insertAll(backupSettlements)
+                    expenseClosureDao.insertAll(backupClosures)
+                } else if (keepExpenses) {
+                    // Viagens foi substituída sem Despesas: devolve as despesas locais das viagens que
+                    // continuam existindo (as de viagens que deixaram de existir não têm mais a quem pertencer).
+                    val keptExpenses = expensesSnapshot.filter { it.tripId in existingTripIds }
+                    val keptExpenseIds = keptExpenses.map { it.id }.toSet()
+                    expenseDao.insertAll(keptExpenses)
+                    expenseShareDao.insertAll(expenseSharesSnapshot.filter { it.expenseId in keptExpenseIds })
+                    settlementDao.insertAll(settlementsSnapshot.filter { it.tripId in existingTripIds })
+                    expenseClosureDao.insertAll(closuresSnapshot.filter { it.tripId in existingTripIds })
+                }
+                // AJUSTE (Guia de Viagem por cidade): o Guia não depende de viagem (sem FK) — pertence a um
+                // registro de cidade (cityKey). Um backup de antes dessa mudança de modelo não carrega cityKey
+                // (decodifica como "" via default, ver TravelGuideEntryEntity) — esses registros são
+                // descartados aqui em vez de restaurados órfãos de cidade, por instrução explícita do produto.
+                if (active(BackupSection.GUIDE)) {
+                    travelGuideDao.insertAll(data.travelGuideEntries.orEmpty().filter { it.cityKey.isNotBlank() })
+                }
             }
 
             // ── Non-Room side effects (DataStore): applied only after the DB
@@ -598,7 +710,15 @@ class BackupManager @Inject constructor(
             if (active(BackupSection.SETTINGS)) {
                 if (data.nomeUsuario.isNotBlank()) userPreferences.setNomeUsuario(data.nomeUsuario)
                 if (data.accentColor.isNotBlank()) userPreferences.setAccentColor(data.accentColor)
-                data.themeDark?.let { userPreferences.setThemeDark(it) }
+                // Tema: com `themePreferenceSet` o backup distingue Claro/Escuro/"Seguir o sistema" (themeDark
+                // nulo + true) de "nunca escolhido" (false: não toca). Backup anterior (sem o campo) mantém a
+                // regra antiga: só aplica um valor explícito.
+                val themeChosen = data.themePreferenceSet
+                if (themeChosen == null) {
+                    data.themeDark?.let { userPreferences.setThemeDark(it) }
+                } else if (themeChosen) {
+                    userPreferences.setThemeDark(data.themeDark)
+                }
                 if (data.appLanguage.isNotBlank()) userPreferences.setAppLanguage(data.appLanguage)
                 // AJUSTE (Idioma e Região): absent on older backups (blank) or an
                 // invalid value both safely fall back to Automático — never an error,
@@ -612,6 +732,19 @@ class BackupManager @Inject constructor(
                 data.flightRunnerHighScore?.let { hi ->
                     context.getSharedPreferences("game", Context.MODE_PRIVATE).edit().putInt("hi", hi).apply()
                 }
+                // Preferências recuperáveis (nulas = backup anterior: nunca sobrescrevem as do aparelho).
+                data.autoBackupEnabled?.let { cloudBackupPreferences.setAutoBackupEnabled(it) }
+                data.travelModeBackupEnabled?.let { cloudBackupPreferences.setTravelModeBackupEnabled(it) }
+                data.loungesFilter?.let { userPreferences.setLoungesFilter(it) }
+                data.loungesClassificationFilter?.let { userPreferences.setLoungesClassificationFilter(it) }
+                data.loungesOriginFilter?.let { userPreferences.setLoungesOriginFilter(it) }
+                data.expenseValuesHidden?.let { userPreferences.setExpenseValuesHidden(it) }
+            }
+            if (active(BackupSection.TRAVELS) || active(BackupSection.SETTINGS) || active(BackupSection.PEOPLE)) {
+                // O nome do proprietário vem SEMPRE de Configurações: depois de restaurar
+                // viagens e/ou configurações, pessoa e vínculos do proprietário acompanham
+                // o nome que ficou valendo (nunca cria outra pessoa nem muda o id).
+                syncOwnerNames()
             }
             if (active(BackupSection.AIRLINES)) {
                 // AJUSTE 2: absent/false on older backups correctly restores to
@@ -642,13 +775,34 @@ class BackupManager @Inject constructor(
         }.getOrDefault(false)
     }
 
+    /**
+     * Lê o arquivo SEM tocar no banco e informa a versão do formato e as categorias que ele de fato contém
+     * — a importação só oferece essas (ver [availableSections]). Falha se o conteúdo não for um backup.
+     */
+    suspend fun inspect(content: String): Result<Set<BackupSection>> = withContext(Dispatchers.Default) {
+        runCatching { json.decodeFromString<BackupData>(content).availableSections() }
+    }
+
+    private suspend fun syncOwnerNames() {
+        val formatted = formatPersonName(userPreferences.nomeUsuario.first())
+        db.withTransaction {
+            if (personDao.getOwner() == null) {
+                personDao.insertIfAbsent(PersonEntity(PersonEntity.OWNER_ID, formatted, isActive = true, isOwner = true))
+            } else {
+                personDao.updateOwnerName(formatted)
+            }
+            tripParticipantDao.linkOwnerRows(PersonEntity.OWNER_ID)
+            tripParticipantDao.renameAllOwners(formatted)
+        }
+    }
+
     // AJUSTE (Estatísticas para nerds): expõe a constante já existente para a
     // nova tela técnica, sem duplicá-la como um número separado em outro lugar.
     fun currentBackupFormatVersion(): Int = CURRENT_VERSION
 
     private companion object {
         const val TAG = "BackupManager"
-        const val CURRENT_VERSION = 10
+        const val CURRENT_VERSION = BackupSection.FORMAT_VERSION
     }
 }
 

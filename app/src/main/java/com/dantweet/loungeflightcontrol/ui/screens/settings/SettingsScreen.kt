@@ -70,6 +70,7 @@ import com.dantweet.loungeflightcontrol.ui.theme.TopBarHeight
 fun SettingsScreen(
     onManagePrograms: () -> Unit,
     onFlightSettings: () -> Unit,
+    onOpenPeople: () -> Unit,
     onOpenLicenses: () -> Unit,
     onOpenNerdStats: () -> Unit,
     onOpenLanguageRegion: () -> Unit,
@@ -112,28 +113,6 @@ fun SettingsScreen(
                 )
 
                 OverlineLabel(
-                    text = stringResource(R.string.settings_section_registrations),
-                    modifier = Modifier.padding(start = Space20, end = Space20, top = Space8, bottom = Space4)
-                )
-                GroupedCard {
-                    RowItem(
-                        icon = AppIcons.ConfirmationNumber,
-                        label = stringResource(R.string.settings_programs_label),
-                        sub = stringResource(R.string.settings_programs_sub),
-                        onClick = onManagePrograms,
-                        trailing = { Chevron() }
-                    )
-                    HorizontalDivider(thickness = BorderThin, color = MaterialTheme.colorScheme.outlineVariant)
-                    RowItem(
-                        icon = AppIcons.Flight,
-                        label = stringResource(R.string.settings_section_flights),
-                        sub = stringResource(R.string.settings_flights_sub),
-                        onClick = onFlightSettings,
-                        trailing = { Chevron() }
-                    )
-                }
-
-                OverlineLabel(
                     text = stringResource(R.string.settings_section_appearance),
                     modifier = Modifier.padding(start = Space20, end = Space20, top = Space8, bottom = Space4)
                 )
@@ -166,6 +145,36 @@ fun SettingsScreen(
                         label = stringResource(R.string.settings_accent_color),
                         sub = stringResource(state.accent.labelResId),
                         onClick = { showAccentDialog = true },
+                        trailing = { Chevron() }
+                    )
+                }
+
+                OverlineLabel(
+                    text = stringResource(R.string.settings_section_registrations),
+                    modifier = Modifier.padding(start = Space20, end = Space20, top = Space8, bottom = Space4)
+                )
+                GroupedCard {
+                    RowItem(
+                        icon = AppIcons.ConfirmationNumber,
+                        label = stringResource(R.string.settings_programs_label),
+                        sub = stringResource(R.string.settings_programs_sub),
+                        onClick = onManagePrograms,
+                        trailing = { Chevron() }
+                    )
+                    HorizontalDivider(thickness = BorderThin, color = MaterialTheme.colorScheme.outlineVariant)
+                    RowItem(
+                        icon = AppIcons.Flight,
+                        label = stringResource(R.string.settings_section_flights),
+                        sub = stringResource(R.string.settings_flights_sub),
+                        onClick = onFlightSettings,
+                        trailing = { Chevron() }
+                    )
+                    HorizontalDivider(thickness = BorderThin, color = MaterialTheme.colorScheme.outlineVariant)
+                    RowItem(
+                        icon = AppIcons.Group,
+                        label = stringResource(R.string.settings_people_label),
+                        sub = stringResource(R.string.settings_people_sub),
+                        onClick = onOpenPeople,
                         trailing = { Chevron() }
                     )
                 }

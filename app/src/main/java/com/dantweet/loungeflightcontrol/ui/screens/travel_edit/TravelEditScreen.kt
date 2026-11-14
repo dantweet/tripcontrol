@@ -36,7 +36,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dantweet.loungeflightcontrol.R
+import com.dantweet.loungeflightcontrol.data.local.entity.PersonEntity
 import com.dantweet.loungeflightcontrol.domain.model.TravelCategory
+import com.dantweet.loungeflightcontrol.domain.util.normalizeForSearch
 import com.dantweet.loungeflightcontrol.ui.components.AppChip
 import com.dantweet.loungeflightcontrol.ui.components.AppChipVariant
 import com.dantweet.loungeflightcontrol.ui.components.AppIcons
@@ -44,7 +46,10 @@ import com.dantweet.loungeflightcontrol.ui.components.AppDateRangePickerDialog
 import com.dantweet.loungeflightcontrol.ui.components.AppTextField
 import com.dantweet.loungeflightcontrol.ui.components.AppTopBar
 import com.dantweet.loungeflightcontrol.ui.components.CitySelector
+import com.dantweet.loungeflightcontrol.ui.components.PersonAvatar
 import com.dantweet.loungeflightcontrol.ui.components.PrimaryButton
+import com.dantweet.loungeflightcontrol.ui.components.SecondaryButton
+import com.dantweet.loungeflightcontrol.ui.components.personDisplayName
 import com.dantweet.loungeflightcontrol.ui.screens.travel_detail.FormLabel
 import com.dantweet.loungeflightcontrol.ui.screens.travel_detail.SelectorButton
 import com.dantweet.loungeflightcontrol.ui.screens.travel_detail.formatDateDisplay
@@ -58,6 +63,8 @@ import com.dantweet.loungeflightcontrol.ui.theme.Space16
 @Composable
 fun TravelEditScreen(
     onBack: () -> Unit,
+    // Nulo no onboarding (a tela roda fora do NavHost, sem destino "Pessoas"): sem o atalho "Gerenciar pessoas".
+    onManagePeople: (() -> Unit)? = null,
     onSaved: (String) -> Unit,
     viewModel: TravelEditViewModel = hiltViewModel()
 ) {
@@ -194,22 +201,28 @@ fun TravelEditScreen(
                 }
             }
 
-            // AJUSTE (Viajantes): o proprietário sempre aparece primeiro e não é
-            // removível — apenas os demais viajantes ganham o botão de remoção.
-            Column {
+            // AJUSTE (Cadastro Global de Pessoas): os viajantes agora são pessoas já cadastradas
+            // (Configurações -> Cadastros -> Pessoas), escolhidas em "Selecionar pessoas" — nada
+            // mais é digitado aqui. O proprietário sempre aparece primeiro e não é removível.
+            Column(verticalArrangement = Arrangement.spacedBy(Space8)) {
                 FormLabel(stringResource(R.string.travel_field_participants))
-                state.participants.forEach { participant ->
+                val peopleById = state.people.associateBy { it.id }
+                // Só apresentação: proprietário primeiro, demais em ordem alfabética — a lista
+                // do rascunho e os vínculos gravados não são reordenados.
+                val sortedParticipants = state.participants.sortedWith(
+                    compareByDescending<ParticipantDraft> { it.isOwner }
+                        .thenBy { (peopleById[it.personId]?.name ?: it.name).normalizeForSearch() }
+                )
+                sortedParticipants.forEach { participant ->
+                    val person = peopleById[participant.personId]
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Space8)
+                        horizontalArrangement = Arrangement.spacedBy(Space12)
                     ) {
+                        PersonAvatar(isOwner = participant.isOwner, name = person?.name ?: participant.name)
                         Text(
-                            text = if (participant.isOwner) {
-                                "${participant.name} (${stringResource(R.string.travel_field_participant_owner_tag)})"
-                            } else {
-                                participant.name
-                            },
+                            text = personDisplayName(participant.isOwner, person?.name ?: participant.name),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.weight(1f)
@@ -225,25 +238,12 @@ fun TravelEditScreen(
                         }
                     }
                 }
-                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space8)) {
-                    AppTextField(
-                        value = state.newParticipantName,
-                        onValueChange = viewModel::setNewParticipantName,
-                        label = stringResource(R.string.travel_field_participant_name_placeholder),
-                        placeholder = stringResource(R.string.label_optional),
-                        capitalization = KeyboardCapitalization.Words,
-                        imeAction = ImeAction.Done,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                TextButton(onClick = { viewModel.addParticipant() }) {
-                    Icon(imageVector = AppIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text(
-                        text = stringResource(R.string.travel_field_add_participant),
-                        style = MaterialTheme.typography.labelLarge,
-                        modifier = Modifier.padding(start = Space8)
-                    )
-                }
+                SecondaryButton(
+                    text = stringResource(R.string.people_picker_title),
+                    icon = AppIcons.Group,
+                    onClick = viewModel::openPeoplePicker,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
 
@@ -262,6 +262,25 @@ fun TravelEditScreen(
                 )
             }
         }
+    }
+
+    if (state.peoplePickerOpen) {
+        // Ativas + inativas que já estão no rascunho (continuam visíveis e marcadas).
+        val draftPersonIds = state.participants.mapNotNull { it.personId }.toSet()
+        val candidates = state.people
+            .filter { it.isOwner || it.isActive || it.id in draftPersonIds }
+            .sortedWith(compareByDescending<PersonEntity> { it.isOwner }.thenBy { it.name.normalizeForSearch() })
+        PeoplePickerSheet(
+            people = candidates,
+            selectedIds = state.pickerSelection,
+            onToggle = viewModel::togglePickerPerson,
+            onCreate = viewModel::createPersonFromPicker,
+            // O seletor continua marcado como aberto no ViewModel: ao voltar de "Pessoas" ele
+            // reaparece com a lista atualizada e o rascunho da viagem intacto.
+            onManagePeople = onManagePeople,
+            onConfirm = viewModel::confirmPeoplePicker,
+            onDismiss = viewModel::closePeoplePicker
+        )
     }
 
     if (showRangePicker) {
