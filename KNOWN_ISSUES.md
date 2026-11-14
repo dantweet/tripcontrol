@@ -282,9 +282,9 @@ Os vínculos viagem↔voo (`travel_flight`) pertencem à categoria Viagens, mas 
 
 ---
 
-### LIM-016 — Fontes de teste precisam de ajuste mecânico após a v3.3.67
+### LIM-016 — Fontes de teste precisam de ajuste mecânico após a v3.3.67 (RESOLVIDO)
 
-Por instrução expressa (não criar nem atualizar testes), os testes existentes não foram tocados: os que constroem `BackupManager` precisam do novo parâmetro `cloudBackupPreferences`, e `BackupDataCompatibilityTest` lê `expenses`/`travelGuideEntries`, agora anuláveis. Enquanto isso `testDebugUnitTest` não compila (os builds de APK/AAB não são afetados). Os cenários de backup estão na seção 52 do `TEST_CHECKLIST.md`.
+Resolvido em 2026-11-14, só em arquivos de teste (sem mudança de produção): os testes que constroem `BackupManager` passaram a informar `cloudBackupPreferences`; `BackupDataCompatibilityTest` passou a tratar os campos de módulos novos como anuláveis (ausente = `null`); o teste de guia em `TravelGuideBackupRobolectricTest` passou a afirmar o contrato atual (backup sem o campo não apaga o guia local); e `ExpensesEmptyStateRobolectricTest` ganhou espera por polling com o looper principal liberado, o que eliminou a instabilidade intermitente. `testDebugUnitTest`: 53 classes, 313 testes, 0 falhas.
 
 ---
 

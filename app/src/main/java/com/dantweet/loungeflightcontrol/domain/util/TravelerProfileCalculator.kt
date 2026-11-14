@@ -136,32 +136,32 @@ fun buildTravelerProfile(
         hasAnyData = hasAnyData,
         summary = summary,
         categories = categories,
-        companions = buildCompanionStats(completedTravels, participants, people)
+        companions = buildCompanionStats(travels, participants, people)
     )
 }
 
 /**
- * Estatísticas de companheiros de viagem — mesma base das demais estatísticas do Perfil:
- * só viagens CONCLUÍDAS (`endDate < hoje`) e duração inclusiva em dias (início e fim contam,
- * como em "Ao todo, você já passou N dias fora de casa"). Regras:
+ * Estatísticas de companheiros de viagem. Consideram TODAS as viagens cadastradas — já realizadas, em
+ * andamento e futuras, sem olhar a data de término. Não existe estado "cancelada" no modelo de viagem e
+ * uma viagem excluída deixa de existir (os vínculos vão junto por CASCADE), então nenhuma das duas chega
+ * aqui. Duração inclusiva em dias (início e fim contam, como em "dias fora de casa"). Regras:
  *
- * - a pessoa é identificada pelo id GLOBAL (nunca pelo nome); vínculos sem pessoa global
- *   (viajante legado) são ignorados; pessoas inativas continuam contando;
+ * - a pessoa é identificada pelo id GLOBAL (nunca pelo nome); vínculos sem pessoa global (viajante
+ *   legado) são ignorados; pessoas inativas continuam contando;
  * - o proprietário nunca é companheiro, nem entra em ranking ou contagens;
- * - cada viagem conta uma única vez no total de viagens compartilhadas e nos dias, e uma vez
- *   para cada companheiro — o total geral nunca é somado a partir do ranking individual;
+ * - cada viagem conta uma vez no total geral e nos dias, e uma vez para cada companheiro — o total geral
+ *   nunca é somado a partir do ranking individual;
  * - empates dividem a mesma posição em ranking denso (1, 2, 3, 3, 4...), sem critério artificial de desempate;
- *   o ranking exibido cobre as cinco primeiras posições distintas, com todos os empatados (a
- *   ordem entre empatados na tela é só alfabética).
+ *   o ranking exibido cobre as cinco primeiras posições distintas, com todos os empatados
  */
 fun buildCompanionStats(
-    completedTravels: List<TravelEntity>,
+    travels: List<TravelEntity>,
     participants: List<TripParticipantEntity>,
     people: List<PersonEntity>
 ): TravelerCompanionStats {
     val peopleById = people.associateBy { it.id }
     val ownerIds = people.filter { it.isOwner }.map { it.id }.toSet() + PersonEntity.OWNER_ID
-    val travelsById = completedTravels.associateBy { it.id }
+    val travelsById = travels.associateBy { it.id }
 
     val tripPersonPairs = participants
         .filter { !it.isOwner && it.personId != null && it.personId !in ownerIds && it.tripId in travelsById && it.personId in peopleById }

@@ -2399,6 +2399,30 @@ Revertido junto com 12.7. O comportamento **atual** (seção única expansível,
 
 ---
 
+## 53. Companheiros contam viagens futuras e em andamento (v3.3.68)
+
+> Os testes desta versão não foram executados pelo desenvolvimento (instrução do usuário) — esta seção é o roteiro de validação manual.
+
+- [ ] Cadastrar uma viagem futura com um companheiro: total de companheiros, viagens compartilhadas, dias juntos e ranking já refletem essa viagem, sem esperar sua realização
+- [ ] Uma viagem em andamento com companheiro também conta
+- [ ] Excluir uma viagem tira a contribuição dela de todos os indicadores; remover a pessoa de uma viagem tira só aquela viagem do companheiro
+- [ ] O número de viagens de cada pessoa na tela Pessoas é igual ao que o ranking mostra para ela (sem o texto "· N concluídas")
+- [ ] Uma viagem com vários companheiros conta 1 vez no total de viagens compartilhadas e 1 vez para cada companheiro
+- [ ] O ranking continua com as cinco primeiras posições distintas e todos os empatados; o proprietário nunca aparece; pessoas inativas continuam contando
+- [ ] As demais categorias do Perfil (Viagens, Destinos, Voos...) continuam só com viagens concluídas
+
+---
+
+## 54. Teclado em "Cadastrar nova pessoa" (v3.3.69)
+
+- [ ] Editar viagem > Selecionar pessoas > Cadastrar nova pessoa: o formulário aparece
+- [ ] Tocar no campo de nome abre o teclado sem cobrir o campo; o conteúdo se ajusta/rola
+- [ ] Cancelar e Salvar ficam acessíveis com o teclado aberto; salvar sem fechar o teclado funciona
+- [ ] Após salvar, a pessoa aparece/é selecionada como antes; a lista e "Confirmar" seguem funcionando
+- [ ] Sem teclado, a folha tem o mesmo visual de antes; testar em tela pequena e com navegação por gestos e por botões
+
+---
+
 ## Resultado Final
 
 ```

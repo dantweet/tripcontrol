@@ -13,11 +13,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -102,7 +105,12 @@ fun PeoplePickerSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                // Teclado: a folha fica numa janela própria, então o conteúdo precisa abrir espaço para o
+                // IME (imePadding antes de navigationBarsPadding, para não somar a barra de navegação duas
+                // vezes) e rolar quando a altura restante não comporta o formulário de nova pessoa.
+                .imePadding()
                 .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = Space16)
         ) {
             Box(

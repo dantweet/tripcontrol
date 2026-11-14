@@ -23,6 +23,31 @@ O versionamento segue o padrão [Semantic Versioning](https://semver.org/):
 
 > **Nota de lacuna documental (adicionada nesta rodada):** entre a v3.3.23 (`versionCode` 127) e o início desta rodada, o ícone do Lock de backup foi renomeado de ❄️/"Freeze" para 🔒/"Lock" em código e documentação (sem build/versão própria, a pedido explícito) — a entrada abaixo já reflete a nomenclatura "Lock" desde o início.
 
+## [3.3.69] — 2026-11-14
+
+### Correção: teclado cobria o formulário "Cadastrar nova pessoa" em Selecionar pessoas
+
+Sem mudança de banco, de backup nem de regras de negócio.
+
+- **Problema:** na folha "Selecionar pessoas" da edição de viagem, ao tocar em "Cadastrar nova pessoa" e abrir o teclado, o campo de nome e os botões Cancelar/Salvar ficavam atrás do teclado.
+- **Causa:** a folha modal roda em uma janela própria e o conteúdo não aplicava o inset do teclado (IME) nem rolava; com a lista (até 320dp) mais o formulário, a altura restante ficava menor que o conteúdo.
+- **Correção:** o conteúdo da folha agora usa `imePadding()` (antes de `navigationBarsPadding()`, para não somar a barra de navegação duas vezes) e `verticalScroll`. Com o teclado aberto o conteúdo se ajusta à área disponível e rola, mantendo nome e Salvar acessíveis; o cadastro e a seleção da pessoa seguem o fluxo de antes.
+- Arquivo: `PeoplePickerSheet.kt`. Nenhum outro formulário foi alterado.
+
+## [3.3.68] — 2026-11-14
+
+### Companheiros de viagem: viagens futuras e em andamento também contam
+
+Sem mudança de banco (versão 41) nem de formato de backup.
+
+- **Regra anterior:** as estatísticas de companheiros (e o ranking) consideravam só viagens concluídas (`endDate < hoje`).
+- **Regra nova:** consideram **todas as viagens cadastradas** — realizadas, em andamento e futuras. Uma viagem futura já cadastrada passa a contar imediatamente, para o total de companheiros, as viagens compartilhadas, os dias juntos (mesma contagem inclusiva, agora também sobre as viagens futuras), o companheiro mais frequente e o ranking. Os cinco indicadores usam o mesmo conjunto de viagens, para o ranking nunca somar mais viagens do que o total geral.
+- **Canceladas e excluídas:** o modelo de viagem (`TravelEntity`) não tem estado "cancelada", então não há o que excluir por esse critério; uma viagem excluída é removida de fato (`DELETE` em `travels`, com os vínculos e as despesas indo junto por CASCADE) e portanto nunca entra. Nada foi criado para isso.
+- **Preservado:** ranking denso, cinco primeiras posições distintas com todos os empatados, desempate apenas visual, uma viagem conta uma vez no total e uma vez por companheiro, identificação por id global, pessoas inativas continuam contando, proprietário nunca entra e vínculos legados sem pessoa global continuam ignorados.
+- **Tela Pessoas:** passou a mostrar só o total de viagens vinculadas, o mesmo número que as estatísticas agora usam (o texto "· N concluídas", introduzido na v3.3.67, deixou de fazer sentido e foi removido junto com seus textos). A regra de exclusão (só sem vínculos) não mudou.
+- As demais estatísticas do Perfil (Viagens, Destinos, Voos, Hospedagens, Aluguel de veículos, Outros transportes e o resumo) continuam considerando apenas viagens concluídas.
+- Arquivos: `TravelerProfileCalculator.kt` (`buildCompanionStats` recebe todas as viagens), `PersonTripCounts.kt`, `PeopleViewModel.kt`, `PeopleScreen.kt`, `strings.xml` (pt/en/es). Testes não executados, conforme instrução.
+
 ## [3.3.67] — 2026-11-14
 
 ### Estatísticas de companheiros consistentes, ranking de cinco posições e backups reorganizados em 11 categorias
