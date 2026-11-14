@@ -6,10 +6,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dantweet.loungeflightcontrol.R
 import com.dantweet.loungeflightcontrol.data.local.entity.CityEntity
+import com.dantweet.loungeflightcontrol.data.local.entity.PersonEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.TravelDestinationEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.TravelEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.TripParticipantEntity
 import com.dantweet.loungeflightcontrol.data.preferences.UserPreferences
+import com.dantweet.loungeflightcontrol.data.repository.PersonRepository
+import com.dantweet.loungeflightcontrol.data.repository.PersonSaveResult
 import com.dantweet.loungeflightcontrol.data.repository.TravelDestinationRepository
 import com.dantweet.loungeflightcontrol.data.repository.TravelRepository
 import com.dantweet.loungeflightcontrol.data.repository.TripParticipantRepository
@@ -17,6 +20,7 @@ import com.dantweet.loungeflightcontrol.domain.model.TravelCategory
 import com.dantweet.loungeflightcontrol.domain.model.toTravelCategories
 import com.dantweet.loungeflightcontrol.domain.model.toTravelCategoriesString
 import com.dantweet.loungeflightcontrol.domain.util.formatCityStateCountry
+import com.dantweet.loungeflightcontrol.domain.util.normalizeForSearch
 import com.dantweet.loungeflightcontrol.notifications.FlightNotificationManager
 import com.dantweet.loungeflightcontrol.ui.navigation.Screen
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -38,12 +42,15 @@ data class DestinationDraft(
     val countryCode: String? = null
 )
 
-/** AJUSTE (Viajantes): [isOwner] só é true para o participante-proprietário do app
+/** AJUSTE (Viajantes + Cadastro Global de Pessoas): [isOwner] só é true para o participante-proprietário do app
  *  (nomeUsuario) — nunca removível, ver [TravelEditViewModel.removeParticipant]. */
 data class ParticipantDraft(
+    /** Id do vínculo viagem↔pessoa (o id histórico de viajante usado por Despesas). */
     val localId: String = UUID.randomUUID().toString(),
     val name: String = "",
-    val isOwner: Boolean = false
+    val isOwner: Boolean = false,
+    /** Pessoa do Cadastro Global; nulo só em viajante legado que não pôde ser vinculado. */
+    val personId: String? = null
 )
 
 data class TravelEditUiState(
@@ -59,7 +66,11 @@ data class TravelEditUiState(
     val categories: Set<TravelCategory> = emptySet(),
     val extraDestinations: List<DestinationDraft> = emptyList(),
     val participants: List<ParticipantDraft> = emptyList(),
-    val newParticipantName: String = "",
+    /** Cadastro global (ativas e inativas) — resolve nomes atuais e alimenta a seleção. */
+    val people: List<PersonEntity> = emptyList(),
+    /** Seletor "Selecionar pessoas" aberto — fica aqui (não na tela) para sobreviver à ida a "Pessoas". */
+    val peoplePickerOpen: Boolean = false,
+    val pickerSelection: Set<String> = emptySet(),
     val loaded: Boolean = false,
     val dirty: Boolean = false
 ) {
@@ -80,6 +91,7 @@ class TravelEditViewModel @Inject constructor(
     private val travelRepository: TravelRepository,
     private val travelDestinationRepository: TravelDestinationRepository,
     private val tripParticipantRepository: TripParticipantRepository,
+    private val personRepository: PersonRepository,
     private val userPreferences: UserPreferences,
     private val notificationManager: FlightNotificationManager
 ) : ViewModel() {
@@ -90,6 +102,9 @@ class TravelEditViewModel @Inject constructor(
     // cadastro NOVO com dados de outra viagem.
     private val duplicateFromId: String? = savedStateHandle.get<String>(Screen.TravelEdit.ARG_DUPLICATE_FROM)
     private var existing: TravelEntity? = null
+    // Vínculo já gravado de cada pessoa nesta viagem: quem sai e volta na mesma edição
+    // reaproveita o MESMO id de viajante (Despesas continua apontando para ele).
+    private var originalLinkIdByPersonId: Map<String, String> = emptyMap()
 
     private val _uiState = MutableStateFlow(
         TravelEditUiState(isEditing = travelId != null)
@@ -98,6 +113,11 @@ class TravelEditViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
+            personRepository.observeAll().collect { people -> _uiState.update { it.copy(people = people) } }
+        }
+        viewModelScope.launch {
+            // O proprietário também é uma pessoa do Cadastro Global (id fixo); o nome vem de Configurações.
+            val ownerPerson = personRepository.syncOwnerName(userPreferences.nomeUsuario.first())
             val current = travelId?.let { travelRepository.getById(it) }
             existing = current
             if (current != null) {
@@ -106,6 +126,9 @@ class TravelEditViewModel @Inject constructor(
                 // persistidos (proprietário sempre presente, ver DatabaseSeeder/
                 // BackupManager para viagens antigas/restauradas).
                 val participants = tripParticipantRepository.getByTripList(current.id)
+                originalLinkIdByPersonId = participants
+                    .filter { it.personId != null }
+                    .associate { it.personId.orEmpty() to it.id }
                 _uiState.update {
                     it.copy(
                         isEditing = true,
@@ -127,7 +150,14 @@ class TravelEditViewModel @Inject constructor(
                                 countryCode = d.countryCode
                             )
                         },
-                        participants = participants.map { p -> ParticipantDraft(localId = p.id, name = p.name, isOwner = p.isOwner) },
+                        participants = participants.map { p ->
+                            ParticipantDraft(
+                                localId = p.id,
+                                name = p.name,
+                                isOwner = p.isOwner,
+                                personId = if (p.isOwner) ownerPerson.id else p.personId
+                            )
+                        },
                         loaded = true
                     )
                 }
@@ -141,6 +171,8 @@ class TravelEditViewModel @Inject constructor(
                 if (duplicateSource != null) {
                     val sourceDestinations = travelDestinationRepository.getByTravel(duplicateSource.id).first()
                     val sourceParticipants = tripParticipantRepository.getByTripList(duplicateSource.id)
+                    // Pessoas inativas não entram em viagens novas — nem por duplicação.
+                    val activePersonIds = personRepository.getAllList().filter { it.isActive }.map { it.id }.toSet()
                     val originalTitle = duplicateSource.name?.takeIf { it.isNotBlank() } ?: duplicateSource.destinationCity
                     _uiState.update {
                         it.copy(
@@ -165,7 +197,13 @@ class TravelEditViewModel @Inject constructor(
                                     countryCode = d.countryCode
                                 )
                             },
-                            participants = sourceParticipants.map { p -> ParticipantDraft(name = p.name, isOwner = p.isOwner) },
+                            participants = sourceParticipants.mapNotNull { p ->
+                                when {
+                                    p.isOwner -> ParticipantDraft(name = ownerPerson.name, isOwner = true, personId = ownerPerson.id)
+                                    p.personId != null && p.personId in activePersonIds -> ParticipantDraft(name = p.name, personId = p.personId)
+                                    else -> null
+                                }
+                            },
                             loaded = true
                         )
                     }
@@ -173,10 +211,9 @@ class TravelEditViewModel @Inject constructor(
                     // AJUSTE (Viajantes): nova viagem — o proprietário do app já entra
                     // automaticamente como viajante, identificado por isOwner (nunca pelo
                     // nome), a partir do nomeUsuario atual de Configurações.
-                    val ownerName = userPreferences.nomeUsuario.first()
                     _uiState.update {
                         it.copy(
-                            participants = listOf(ParticipantDraft(name = ownerName, isOwner = true)),
+                            participants = listOf(ParticipantDraft(name = ownerPerson.name, isOwner = true, personId = ownerPerson.id)),
                             loaded = true
                         )
                     }
@@ -217,18 +254,61 @@ class TravelEditViewModel @Inject constructor(
         it.copy(extraDestinations = it.extraDestinations.filterNot { d -> d.localId == localId }, dirty = true)
     }
 
-    fun setNewParticipantName(value: String) = _uiState.update { it.copy(newParticipantName = value) }
+    /** Abre "Selecionar pessoas" já com as pessoas atuais do rascunho marcadas. */
+    fun openPeoplePicker() = _uiState.update { state ->
+        state.copy(peoplePickerOpen = true, pickerSelection = state.participants.mapNotNull { it.personId }.toSet())
+    }
 
-    /** AJUSTE (Viajantes): "+ Adicionar pessoa" — cada viajante ganha seu próprio
-     *  id (nunca o nome como identificador). Nome em branco é ignorado. */
-    fun addParticipant() = _uiState.update {
-        val name = it.newParticipantName.trim()
-        if (name.isBlank()) return@update it
-        it.copy(
-            participants = it.participants + ParticipantDraft(name = name),
-            newParticipantName = "",
-            dirty = true
+    fun closePeoplePicker() = _uiState.update { it.copy(peoplePickerOpen = false) }
+
+    /** O proprietário é sempre obrigatório — nunca é desmarcado. */
+    fun togglePickerPerson(personId: String) = _uiState.update { state ->
+        if (personId == PersonEntity.OWNER_ID) return@update state
+        val selection = if (personId in state.pickerSelection) state.pickerSelection - personId else state.pickerSelection + personId
+        state.copy(pickerSelection = selection)
+    }
+
+    /** "Cadastrar nova pessoa" dentro da seleção: cria a pessoa global e já a marca. */
+    fun createPersonFromPicker(rawName: String, onResult: (PersonSaveResult) -> Unit) {
+        viewModelScope.launch {
+            val result = personRepository.create(rawName)
+            if (result is PersonSaveResult.Success) {
+                _uiState.update { state ->
+                    state.copy(
+                        people = (state.people + result.person).distinctBy { it.id },
+                        pickerSelection = state.pickerSelection + result.person.id
+                    )
+                }
+            }
+            onResult(result)
+        }
+    }
+
+    /**
+     * Aplica a seleção ao rascunho (nada é gravado até "Salvar" da viagem). Quem já estava
+     * no rascunho mantém o mesmo id de vínculo; pessoas inativas já vinculadas continuam
+     * até serem desmarcadas; viajantes legados sem pessoa global nunca são tocados aqui.
+     */
+    fun confirmPeoplePicker() = _uiState.update { state ->
+        val peopleById = state.people.associateBy { it.id }
+        val kept = state.participants.filter { it.isOwner || it.personId == null || it.personId in state.pickerSelection }
+        val keptPersonIds = kept.mapNotNull { it.personId }.toSet()
+        val added = state.pickerSelection.filter { it !in keptPersonIds }.mapNotNull { personId ->
+            peopleById[personId]?.let { person ->
+                ParticipantDraft(
+                    localId = originalLinkIdByPersonId[personId] ?: UUID.randomUUID().toString(),
+                    name = person.name,
+                    isOwner = false,
+                    personId = personId
+                )
+            }
+        }
+        val participants = (kept + added).sortedWith(
+            compareByDescending<ParticipantDraft> { it.isOwner }
+                .thenBy { (peopleById[it.personId]?.name ?: it.name).normalizeForSearch() }
         )
+        val changed = participants.map { it.localId }.toSet() != state.participants.map { it.localId }.toSet()
+        state.copy(participants = participants, peoplePickerOpen = false, dirty = state.dirty || changed)
     }
 
     /** AJUSTE (Viajantes) — REGRA ABSOLUTA: o proprietário nunca pode ser removido,
@@ -308,7 +388,10 @@ class TravelEditViewModel @Inject constructor(
             tripParticipantRepository.replaceForTravel(
                 id,
                 state.participants.map { p ->
-                    TripParticipantEntity(id = p.localId, tripId = id, name = p.name.trim(), isOwner = p.isOwner)
+                    // O vínculo espelha o nome atual da pessoa global (snapshots de Despesas
+                    // não são tocados); legado sem pessoa mantém o nome que já tinha.
+                    val currentName = state.people.firstOrNull { it.id == p.personId }?.name ?: p.name.trim()
+                    TripParticipantEntity(id = p.localId, tripId = id, name = currentName, isOwner = p.isOwner, personId = p.personId)
                 }
             )
             existing = entity

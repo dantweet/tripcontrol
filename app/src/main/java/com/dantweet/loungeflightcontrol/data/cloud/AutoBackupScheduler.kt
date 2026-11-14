@@ -1,15 +1,22 @@
 package com.dantweet.loungeflightcontrol.data.cloud
 
+import android.content.Context
+import android.content.SharedPreferences
 import android.util.Log
 import androidx.room.invalidationTrackerFlow
+import com.dantweet.loungeflightcontrol.data.flight.FlightApiPreferences
 import com.dantweet.loungeflightcontrol.data.local.db.AppDatabase
 import com.dantweet.loungeflightcontrol.data.preferences.UserPreferences
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
@@ -58,7 +65,9 @@ class AutoBackupScheduler @Inject constructor(
     private val db: AppDatabase,
     private val cloudBackupManager: CloudBackupManager,
     private val prefs: CloudBackupPreferences,
-    private val userPreferences: UserPreferences
+    private val userPreferences: UserPreferences,
+    private val flightApiPreferences: FlightApiPreferences,
+    @ApplicationContext private val context: Context
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var started = false
@@ -79,7 +88,19 @@ class AutoBackupScheduler @Inject constructor(
                 userPreferences.appLanguage,
                 userPreferences.themeDark.map { it.toString() },
                 userPreferences.dateFormat,
-                userPreferences.timeFormat
+                userPreferences.timeFormat,
+                // Preferências que passaram a integrar o backup (categoria Configurações e Preferências,
+                // Voos e Companhias Aéreas): qualquer mudança nelas também marca "alterações pendentes".
+                userPreferences.themePreferenceSet.map { it.toString() },
+                userPreferences.loungesFilter,
+                userPreferences.loungesClassificationFilter,
+                userPreferences.loungesOriginFilter,
+                userPreferences.expenseValuesHidden.map { it.toString() },
+                userPreferences.airlinesOrderCustomized.map { it.toString() },
+                prefs.autoBackupEnabled.map { it.toString() },
+                prefs.travelModeBackupEnabled.map { it.toString() },
+                flightApiPreferences.provider,
+                gameHighScoreFlow().map { it.toString() }
             )
         ) { }.drop(1)
 
@@ -98,6 +119,17 @@ class AutoBackupScheduler @Inject constructor(
         // Catch-up check on app start, in case the WorkManager job hasn't run yet today
         // (e.g. the app is being opened before its next periodic execution).
         scope.launch { runScheduledBackupIfDue() }
+    }
+
+    /** Recorde do minigame (SharedPreferences "game"/"hi"), que também entra no backup. */
+    private fun gameHighScoreFlow(): Flow<Int> = callbackFlow {
+        val gamePrefs = context.getSharedPreferences("game", Context.MODE_PRIVATE)
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == "hi") trySend(gamePrefs.getInt("hi", 0))
+        }
+        gamePrefs.registerOnSharedPreferenceChangeListener(listener)
+        trySend(gamePrefs.getInt("hi", 0))
+        awaitClose { gamePrefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
     /**
@@ -148,7 +180,7 @@ class AutoBackupScheduler @Inject constructor(
             "cards", "programs", "beneficios", "salas_vip", "sala_programa",
             "amenities", "utilizacoes", "airlines", "flights",
             "travels", "travel_flight", "travel_other_transport", "travel_lodging", "travel_car_rental",
-            "travel_destination", "trip_participants",
+            "travel_destination", "trip_participants", "people",
             "expenses", "expense_shares", "settlements", "expense_closures",
             "travel_guide_entries"
         )

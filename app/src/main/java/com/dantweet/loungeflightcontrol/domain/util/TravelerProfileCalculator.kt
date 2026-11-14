@@ -1,14 +1,18 @@
 package com.dantweet.loungeflightcontrol.domain.util
 
 import com.dantweet.loungeflightcontrol.R
+import com.dantweet.loungeflightcontrol.data.local.entity.PersonEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.TravelCarRentalEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.TravelDestinationEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.TravelEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.TravelFlightCrossRef
 import com.dantweet.loungeflightcontrol.data.local.entity.TravelLodgingEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.TravelOtherTransportEntity
+import com.dantweet.loungeflightcontrol.data.local.entity.TripParticipantEntity
+import com.dantweet.loungeflightcontrol.domain.model.CompanionRank
 import com.dantweet.loungeflightcontrol.domain.model.ProfileStatLine
 import com.dantweet.loungeflightcontrol.domain.model.StatArg
+import com.dantweet.loungeflightcontrol.domain.model.TravelerCompanionStats
 import com.dantweet.loungeflightcontrol.domain.model.TravelerProfileCategory
 import com.dantweet.loungeflightcontrol.domain.model.TravelerProfileSummary
 import com.dantweet.loungeflightcontrol.domain.model.TravelerProfileUiState
@@ -82,11 +86,13 @@ fun buildTravelerProfile(
     lodgings: List<TravelLodgingEntity>,
     carRentals: List<TravelCarRentalEntity>,
     otherTransports: List<TravelOtherTransportEntity>,
-    @Suppress("UNUSED_PARAMETER") crossRefs: List<TravelFlightCrossRef>
+    @Suppress("UNUSED_PARAMETER") crossRefs: List<TravelFlightCrossRef>,
+    participants: List<TripParticipantEntity> = emptyList(),
+    people: List<PersonEntity> = emptyList()
 ): TravelerProfileUiState {
     val today = LocalDate.now().toString()
 
-    val completedTravels = travels.filter { it.endDate < today }
+    val completedTravels = travels.filter { it.isCompletedTrip(today) }
     val completedTravelIds = completedTravels.map { it.id }.toSet()
     val completedFlights = flights.filter { it.flight.date < today }
     val completedLodgings = lodgings.filter { it.checkOutDate < today }
@@ -125,7 +131,77 @@ fun buildTravelerProfile(
         buildOtherTransportCategory(completedOtherTransports)
     )
 
-    return TravelerProfileUiState(loaded = true, hasAnyData = hasAnyData, summary = summary, categories = categories)
+    return TravelerProfileUiState(
+        loaded = true,
+        hasAnyData = hasAnyData,
+        summary = summary,
+        categories = categories,
+        companions = buildCompanionStats(completedTravels, participants, people)
+    )
+}
+
+/**
+ * Estatísticas de companheiros de viagem — mesma base das demais estatísticas do Perfil:
+ * só viagens CONCLUÍDAS (`endDate < hoje`) e duração inclusiva em dias (início e fim contam,
+ * como em "Ao todo, você já passou N dias fora de casa"). Regras:
+ *
+ * - a pessoa é identificada pelo id GLOBAL (nunca pelo nome); vínculos sem pessoa global
+ *   (viajante legado) são ignorados; pessoas inativas continuam contando;
+ * - o proprietário nunca é companheiro, nem entra em ranking ou contagens;
+ * - cada viagem conta uma única vez no total de viagens compartilhadas e nos dias, e uma vez
+ *   para cada companheiro — o total geral nunca é somado a partir do ranking individual;
+ * - empates dividem a mesma posição em ranking denso (1, 2, 3, 3, 4...), sem critério artificial de desempate;
+ *   o ranking exibido cobre as cinco primeiras posições distintas, com todos os empatados (a
+ *   ordem entre empatados na tela é só alfabética).
+ */
+fun buildCompanionStats(
+    completedTravels: List<TravelEntity>,
+    participants: List<TripParticipantEntity>,
+    people: List<PersonEntity>
+): TravelerCompanionStats {
+    val peopleById = people.associateBy { it.id }
+    val ownerIds = people.filter { it.isOwner }.map { it.id }.toSet() + PersonEntity.OWNER_ID
+    val travelsById = completedTravels.associateBy { it.id }
+
+    val tripPersonPairs = participants
+        .filter { !it.isOwner && it.personId != null && it.personId !in ownerIds && it.tripId in travelsById && it.personId in peopleById }
+        .map { it.tripId to it.personId.orEmpty() }
+        .distinct()
+    if (tripPersonPairs.isEmpty()) return TravelerCompanionStats()
+
+    val sharedTripIds = tripPersonPairs.map { it.first }.toSet()
+    val tripsByPerson = tripPersonPairs.groupBy({ it.second }, { it.first })
+    val daysTogether = sharedTripIds.sumOf { id ->
+        travelsById[id]?.let { trip -> daysBetween(trip.startDate, trip.endDate)?.plus(1) } ?: 0
+    }
+
+    val sorted = tripsByPerson
+        .map { (personId, trips) -> Triple(personId, peopleById.getValue(personId).name, trips.size) }
+        .sortedWith(compareByDescending<Triple<String, String, Int>> { it.third }.thenBy { it.second.normalizeForSearch() })
+    // Ranking denso: a posição é a quantidade de valores DISTINTOS maiores que o da pessoa, mais um
+    // — empatados dividem a posição e a seguinte é sempre o próximo número (1, 2, 3, 3, 4...).
+    val distinctCountsDescending = sorted.map { it.third }.distinct()
+    val ranked = sorted.map { (personId, name, count) ->
+        CompanionRank(distinctCountsDescending.indexOf(count) + 1, personId, name, count)
+    }
+
+    val mostFrequent = ranked.filter { it.tripsTogether == ranked.first().tripsTogether }
+    // As cinco primeiras POSIÇÕES distintas (ranking denso), com todos os empatados em cada uma —
+    // nunca "cinco pessoas": dez empatados em 4º lugar entram os dez e ainda a 5ª posição.
+    val ranking = ranked.filter { it.position <= 5 }
+
+    return TravelerCompanionStats(
+        totalCompanions = ranked.size,
+        sharedTrips = sharedTripIds.size,
+        daysTogether = daysTogether,
+        stats = listOf(
+            ProfileStatLine(R.string.profile_companions_stat_total, listOf(plural(R.plurals.profile_plural_companions, ranked.size))),
+            ProfileStatLine(R.string.profile_companions_stat_shared_trips, listOf(plural(R.plurals.profile_plural_trips, sharedTripIds.size))),
+            ProfileStatLine(R.string.profile_companions_stat_days, listOf(plural(R.plurals.profile_plural_days, daysTogether)))
+        ),
+        mostFrequent = mostFrequent,
+        ranking = ranking
+    )
 }
 
 private fun buildTravelsCategory(completedTravels: List<TravelEntity>): TravelerProfileCategory {

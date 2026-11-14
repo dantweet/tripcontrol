@@ -11,6 +11,7 @@ import com.dantweet.loungeflightcontrol.data.local.entity.ExpenseEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.ExpenseShareEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.SettlementEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.FlightEntity
+import com.dantweet.loungeflightcontrol.data.local.entity.PersonEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.ProgramEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.SalaVipEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.SalaVipProgramaCrossRef
@@ -25,7 +26,15 @@ import com.dantweet.loungeflightcontrol.data.local.entity.TripParticipantEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.UtilizacaoEntity
 import kotlinx.serialization.Serializable
 
-enum class BackupSection(val key: String, @StringRes val labelResId: Int) {
+/**
+ * Categorias de backup. As [key]s já gravadas em `includedSections` são estáveis (nunca renomear);
+ * só o rótulo exibido pode mudar.
+ *
+ * [sinceVersion]: versão do formato (`BackupData.version`) em que a categoria passou a existir como
+ * categoria PRÓPRIA. Em arquivos mais antigos os dados de Pessoas, Despesas e Guia vinham agrupados
+ * na categoria Viagens — ver [availableSections].
+ */
+enum class BackupSection(val key: String, @StringRes val labelResId: Int, val sinceVersion: Int = 1) {
     SETTINGS("settings", R.string.backup_section_settings),
     SALAS("lounges", R.string.backup_section_lounges),
     CARDS("cards", R.string.backup_section_cards),
@@ -33,8 +42,41 @@ enum class BackupSection(val key: String, @StringRes val labelResId: Int) {
     HISTORY("history", R.string.backup_section_history),
     FLIGHTS("flights", R.string.backup_section_flights),
     AIRLINES("airlines", R.string.backup_section_airlines),
-    TRAVELS("travels", R.string.backup_section_travels)
+    TRAVELS("travels", R.string.backup_section_travels),
+    PEOPLE("people", R.string.backup_section_people, sinceVersion = 12),
+    EXPENSES("expenses", R.string.backup_section_expenses, sinceVersion = 12),
+    GUIDE("guide", R.string.backup_section_guide, sinceVersion = 12);
+
+    /** Categorias sem as quais esta não pode ser restaurada de forma consistente (FKs). */
+    val requires: Set<BackupSection>
+        get() = when (this) {
+            // utilizacoes -> beneficios (cartão + programa) e -> salas_vip (salas criadas pelo usuário)
+            HISTORY -> setOf(CARDS, PROGRAMS, SALAS)
+            // expenses -> travels (tripId, FK CASCADE)
+            EXPENSES -> setOf(TRAVELS)
+            else -> emptySet()
+        }
+
+    companion object {
+        /** Versão do formato de backup gravada por esta versão do app. */
+        const val FORMAT_VERSION = 12
+
+        /**
+         * Alterna [section] na seleção respeitando as dependências: marcar traz as categorias que ela
+         * exige (as disponíveis no arquivo); desmarcar uma categoria também desmarca as que dependem dela.
+         */
+        fun toggled(selected: Set<BackupSection>, section: BackupSection, available: Set<BackupSection>): Set<BackupSection> =
+            if (section in selected) {
+                (selected - section).filterNot { section in it.requires }.toSet()
+            } else {
+                selected + section + section.requires.filter { it in available }
+            }
+    }
 }
+
+/** A restauração pedida deixaria dados inconsistentes (FK) — nada é gravado. */
+class BackupDependencyException(val required: Set<BackupSection>) :
+    IllegalStateException("restauração exige também: ${required.joinToString { it.key }}")
 
 // Only the fields that are genuinely the user's own personalization of a
 // standard (seed) lounge. Everything structural — name, IATA, terminal,
@@ -84,6 +126,16 @@ data class BackupData(
     // on restore — see BackupManager.
     val dateFormat: String = "",
     val timeFormat: String = "",
+    // AJUSTE (Configurações e Preferências): todos opcionais — null = backup anterior (ou categoria não
+    // selecionada), e nesse caso a restauração NUNCA toca a preferência atual do aparelho.
+    // `themePreferenceSet` distingue "Seguir o sistema" (themeDark nulo + true) de "nunca escolhido".
+    val themePreferenceSet: Boolean? = null,
+    val autoBackupEnabled: Boolean? = null,
+    val travelModeBackupEnabled: Boolean? = null,
+    val loungesFilter: String? = null,
+    val loungesClassificationFilter: String? = null,
+    val loungesOriginFilter: String? = null,
+    val expenseValuesHidden: Boolean? = null,
     // Programas de Acesso
     val programs: List<ProgramEntity> = emptyList(),
     val beneficios: List<BeneficioEntity> = emptyList(),
@@ -116,15 +168,23 @@ data class BackupData(
     // via ignoreUnknownKeys/default) — BackupManager garante o proprietário em
     // cada viagem restaurada mesmo quando este campo vem vazio.
     val travelParticipants: List<TripParticipantEntity> = emptyList(),
+    // AJUSTE (Cadastro Global de Pessoas): ausente em backups anteriores (decodifica como
+    // lista vazia) — a restauração então reconstrói as pessoas a partir dos viajantes de
+    // cada viagem (mesma regra da migration 40→41). Segue a seção TRAVELS, como os
+    // próprios viajantes; `travelParticipants[].personId` liga cada viajante à pessoa.
+    val people: List<PersonEntity>? = null,
     // AJUSTE (Despesas): também ausentes/vazios em backups anteriores a este
     // módulo — restauração não cria despesas fictícias nesse caso.
-    val expenses: List<ExpenseEntity> = emptyList(),
-    val expenseShares: List<ExpenseShareEntity> = emptyList(),
-    val settlements: List<SettlementEntity> = emptyList(),
-    val expenseClosures: List<ExpenseClosureEntity> = emptyList(),
+    // AJUSTE (categorias próprias — v12): null = o arquivo NÃO traz o módulo (backup de uma versão que
+    // ainda não o tinha, ou categoria não exportada); lista vazia = o módulo existia e estava vazio.
+    // Essa diferença impede que um backup antigo apague dados locais de um módulo que ele nem conhecia.
+    val expenses: List<ExpenseEntity>? = null,
+    val expenseShares: List<ExpenseShareEntity>? = null,
+    val settlements: List<SettlementEntity>? = null,
+    val expenseClosures: List<ExpenseClosureEntity>? = null,
     // AJUSTE (Guia de viagem): ausente/vazio em backups anteriores a este
     // módulo — restauração não cria registros fictícios nesse caso.
-    val travelGuideEntries: List<TravelGuideEntryEntity> = emptyList(),
+    val travelGuideEntries: List<TravelGuideEntryEntity>? = null,
     // AJUSTE 3 (minigame FlightRunner): único dado do minigame que participa
     // do backup — o recorde (High Score), lido/gravado em
     // SharedPreferences("game"), chave "hi" (Int). Nenhum outro dado do jogo
@@ -152,3 +212,26 @@ data class FlightSettingsBackup(
     // removed — neither is used anymore. Old backups still carrying either
     // key are still readable: Json uses ignoreUnknownKeys = true.
 )
+
+/**
+ * Categorias que este arquivo realmente contém (e que podem ser oferecidas na importação).
+ *
+ * - Formato com categorias próprias (`version >= sinceVersion`): vale `includedSections`
+ *   (vazio = backup completo).
+ * - Formato anterior: Pessoas, Despesas e Guia vinham AGRUPADOS em Viagens — cada uma só existe se
+ *   Viagens está no arquivo E o campo do módulo estava presente (ausente != lista vazia).
+ * - Em qualquer versão, uma categoria cujo campo de dados é nulo nunca é considerada presente.
+ */
+fun BackupData.availableSections(): Set<BackupSection> {
+    fun listed(section: BackupSection) = includedSections.isEmpty() || section.key in includedSections
+    fun hasModuleData(section: BackupSection): Boolean = when (section) {
+        BackupSection.PEOPLE -> people != null
+        BackupSection.EXPENSES -> expenses != null && expenseShares != null && settlements != null && expenseClosures != null
+        BackupSection.GUIDE -> travelGuideEntries != null
+        else -> true
+    }
+    return BackupSection.entries.filter { section ->
+        val carried = if (section.sinceVersion > version) listed(BackupSection.TRAVELS) else listed(section)
+        carried && hasModuleData(section)
+    }.toSet()
+}

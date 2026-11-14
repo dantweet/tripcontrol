@@ -12,6 +12,7 @@ import com.dantweet.loungeflightcontrol.data.local.dao.ExpenseClosureDao
 import com.dantweet.loungeflightcontrol.data.local.dao.ExpenseDao
 import com.dantweet.loungeflightcontrol.data.local.dao.ExpenseShareDao
 import com.dantweet.loungeflightcontrol.data.local.dao.FlightDao
+import com.dantweet.loungeflightcontrol.data.local.dao.PersonDao
 import com.dantweet.loungeflightcontrol.data.local.dao.ProgramDao
 import com.dantweet.loungeflightcontrol.data.local.dao.SalaVipDao
 import com.dantweet.loungeflightcontrol.data.local.dao.TravelCarRentalDao
@@ -117,4 +118,7 @@ object AppModule {
 
     @Provides
     fun provideTravelGuideDao(db: AppDatabase): TravelGuideDao = db.travelGuideDao()
+
+    @Provides
+    fun providePersonDao(db: AppDatabase): PersonDao = db.personDao()
 }

@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.dantweet.loungeflightcontrol.R
+import com.dantweet.loungeflightcontrol.data.backup.BackupDependencyException
 import com.dantweet.loungeflightcontrol.data.backup.BackupSection
 import com.dantweet.loungeflightcontrol.ui.components.AppIcons
 import com.dantweet.loungeflightcontrol.ui.components.AppTopBar
@@ -81,6 +82,8 @@ fun BackupLocalScreen(
     var pendingImportContent by remember { mutableStateOf<String?>(null) }
     var showImportSectionDialog by remember { mutableStateOf(false) }
     var pendingImportSections by remember { mutableStateOf(BackupSection.entries.toSet()) }
+    // Categorias que o arquivo escolhido realmente contém — só elas são oferecidas na importação.
+    var pendingImportAvailable by remember { mutableStateOf(BackupSection.entries.toSet()) }
     var showImportConfirmDialog by remember { mutableStateOf(false) }
 
     val exportLauncher = rememberLauncherForActivityResult(
@@ -109,9 +112,17 @@ fun BackupLocalScreen(
             if (content.isNullOrBlank()) {
                 scope.launch { snackbarHostState.showSnackbar(context.getString(R.string.settings_import_file_error)) }
             } else {
-                pendingImportContent = content
-                pendingImportSections = BackupSection.entries.toSet()
-                showImportSectionDialog = true
+                scope.launch {
+                    val available = viewModel.inspectBackup(content).getOrNull().orEmpty()
+                    if (available.isEmpty()) {
+                        snackbarHostState.showSnackbar(context.getString(R.string.settings_import_error))
+                    } else {
+                        pendingImportContent = content
+                        pendingImportAvailable = available
+                        pendingImportSections = available
+                        showImportSectionDialog = true
+                    }
+                }
             }
         }
     }
@@ -192,13 +203,12 @@ fun BackupLocalScreen(
             subtitle = stringResource(R.string.settings_import_dialog_subtitle),
             confirmLabel = stringResource(R.string.settings_next),
             selected = pendingImportSections,
+            available = pendingImportAvailable,
+            showRequirements = true,
             onToggle = { section ->
-                pendingImportSections = if (section in pendingImportSections)
-                    pendingImportSections - section
-                else
-                    pendingImportSections + section
+                pendingImportSections = BackupSection.toggled(pendingImportSections, section, pendingImportAvailable)
             },
-            onSelectAll = { pendingImportSections = BackupSection.entries.toSet() },
+            onSelectAll = { pendingImportSections = pendingImportAvailable },
             onClearAll = { pendingImportSections = emptySet() },
             onDismiss = {
                 showImportSectionDialog = false
@@ -222,9 +232,16 @@ fun BackupLocalScreen(
                 if (content != null) {
                     scope.launch {
                         val result = viewModel.importBackup(content, sections)
+                        val failure = result.exceptionOrNull()
                         snackbarHostState.showSnackbar(
-                            if (result.isSuccess) context.getString(R.string.settings_import_success)
-                            else context.getString(R.string.settings_import_error)
+                            when {
+                                result.isSuccess -> context.getString(R.string.settings_import_success)
+                                failure is BackupDependencyException -> context.getString(
+                                    R.string.settings_import_dependency_error,
+                                    failure.required.joinToString(", ") { context.getString(it.labelResId) }
+                                )
+                                else -> context.getString(R.string.settings_import_error)
+                            }
                         )
                     }
                 }
@@ -292,7 +309,10 @@ internal fun BackupSectionDialog(
     onSelectAll: () -> Unit,
     onClearAll: () -> Unit,
     onDismiss: () -> Unit,
-    onConfirm: () -> Unit
+    onConfirm: () -> Unit,
+    // Importação: só as categorias que o arquivo contém, com o aviso de dependência entre elas.
+    available: Set<BackupSection> = BackupSection.entries.toSet(),
+    showRequirements: Boolean = false
 ) {
     val noneSelected = selected.isEmpty()
 
@@ -330,9 +350,12 @@ internal fun BackupSectionDialog(
                 }
                 HorizontalDivider(thickness = BorderThin, color = MaterialTheme.colorScheme.outlineVariant)
 
-                BackupSection.entries.forEach { section ->
+                BackupSection.entries.filter { it in available }.forEach { section ->
+                    val requirementNames = if (showRequirements) section.requires.map { stringResource(it.labelResId) } else emptyList()
                     SectionCheckRow(
                         label = stringResource(section.labelResId),
+                        hint = if (requirementNames.isEmpty()) null
+                        else stringResource(R.string.backup_section_requires, requirementNames.joinToString(", ")),
                         checked = section in selected,
                         onToggle = { onToggle(section) }
                     )
@@ -369,7 +392,7 @@ internal fun BackupSectionDialog(
 }
 
 @Composable
-private fun SectionCheckRow(label: String, checked: Boolean, onToggle: () -> Unit) {
+private fun SectionCheckRow(label: String, checked: Boolean, onToggle: () -> Unit, hint: String? = null) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -406,10 +429,19 @@ private fun SectionCheckRow(label: String, checked: Boolean, onToggle: () -> Uni
                 )
             }
         }
-        Text(
-            text = label,
-            style = AppTextStyles.settingsLabel,
-            color = MaterialTheme.colorScheme.onSurface
-        )
+        Column {
+            Text(
+                text = label,
+                style = AppTextStyles.settingsLabel,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            if (hint != null) {
+                Text(
+                    text = hint,
+                    style = AppTextStyles.settingsSub,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
     }
 }

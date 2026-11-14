@@ -224,6 +224,18 @@ class CloudBackupManager @Inject constructor(
     }
 
     /**
+     * Baixa o backup e informa as categorias que ele contém (sem alterar nada), para a tela de
+     * restauração só oferecer o que existe no arquivo. Nulo = não foi possível ler agora (offline,
+     * conta/consentimento pendente...) — quem chama então oferece todas e a restauração ignora as ausentes.
+     */
+    suspend fun inspectBackup(fileId: String): Set<BackupSection>? {
+        if (prefs.signedInEmail.first().isBlank() || !isOnline()) return null
+        val auth = authManager.getAccessToken() as? AuthTokenResult.Token ?: return null
+        val content = runCatching { drive.downloadBackup(auth.accessToken, fileId) }.getOrNull() ?: return null
+        return backupManager.inspect(content).getOrNull()
+    }
+
+    /**
      * Deletes one cloud backup by file id, for the manual "Gerenciar backups em
      * nuvem" screen. No extra confirmation here — the screen itself is the
      * confirmation surface, same as the rest of this manager's operations.

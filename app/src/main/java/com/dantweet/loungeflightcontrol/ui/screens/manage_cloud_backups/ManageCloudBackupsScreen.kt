@@ -52,6 +52,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dantweet.loungeflightcontrol.R
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import com.dantweet.loungeflightcontrol.data.backup.BackupSection
 import com.dantweet.loungeflightcontrol.data.cloud.BackupOrigin
 import com.dantweet.loungeflightcontrol.ui.components.AppDeleteDialog
@@ -99,6 +101,11 @@ fun ManageCloudBackupsScreen(
     // com as categorias escolhidas.
     var restoreSectionsTarget by remember { mutableStateOf<String?>(null) }
     var pendingRestoreSections by remember { mutableStateOf(BackupSection.entries.toSet()) }
+    // Categorias que o backup escolhido contém (lidas antes de abrir o diálogo; se não for possível
+    // ler, cai para todas e a restauração ignora as ausentes).
+    var pendingRestoreAvailable by remember { mutableStateOf(BackupSection.entries.toSet()) }
+    var inspectingBackup by remember { mutableStateOf(false) }
+    val inspectScope = rememberCoroutineScope()
     var restoreConfirmTarget by remember { mutableStateOf<Pair<String, Set<BackupSection>>?>(null) }
     // AJUSTE (Excluir todos os backups): confirmação obrigatória antes da
     // exclusão em massa — mesmo padrão de diálogo destrutivo já usado acima.
@@ -185,10 +192,17 @@ fun ManageCloudBackupsScreen(
                                 origin = backup.origin,
                                 locked = backup.locked,
                                 isRestoringThis = cloudState.restoringFileId == backup.fileId,
-                                restoreEnabled = cloudState.restoringFileId == null,
+                                restoreEnabled = cloudState.restoringFileId == null && !inspectingBackup,
                                 onRestore = {
-                                    pendingRestoreSections = BackupSection.entries.toSet()
-                                    restoreSectionsTarget = backup.fileId
+                                    inspectScope.launch {
+                                        inspectingBackup = true
+                                        val available = settingsViewModel.inspectCloudBackup(backup.fileId)
+                                            ?: BackupSection.entries.toSet()
+                                        pendingRestoreAvailable = available
+                                        pendingRestoreSections = available
+                                        restoreSectionsTarget = backup.fileId
+                                        inspectingBackup = false
+                                    }
                                 },
                                 onToggleLocked = { viewModel.setLocked(backup.fileId, !backup.locked) },
                                 // AJUSTE (bloqueio de exclusão individual de backup travado):
@@ -301,13 +315,12 @@ fun ManageCloudBackupsScreen(
             subtitle = stringResource(R.string.settings_import_dialog_subtitle),
             confirmLabel = stringResource(R.string.settings_next),
             selected = pendingRestoreSections,
+            available = pendingRestoreAvailable,
+            showRequirements = true,
             onToggle = { section ->
-                pendingRestoreSections = if (section in pendingRestoreSections)
-                    pendingRestoreSections - section
-                else
-                    pendingRestoreSections + section
+                pendingRestoreSections = BackupSection.toggled(pendingRestoreSections, section, pendingRestoreAvailable)
             },
-            onSelectAll = { pendingRestoreSections = BackupSection.entries.toSet() },
+            onSelectAll = { pendingRestoreSections = pendingRestoreAvailable },
             onClearAll = { pendingRestoreSections = emptySet() },
             onDismiss = { restoreSectionsTarget = null },
             onConfirm = {

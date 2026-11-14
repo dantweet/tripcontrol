@@ -11,6 +11,7 @@ import com.dantweet.loungeflightcontrol.data.local.dao.ExpenseClosureDao
 import com.dantweet.loungeflightcontrol.data.local.dao.ExpenseDao
 import com.dantweet.loungeflightcontrol.data.local.dao.ExpenseShareDao
 import com.dantweet.loungeflightcontrol.data.local.dao.FlightDao
+import com.dantweet.loungeflightcontrol.data.local.dao.PersonDao
 import com.dantweet.loungeflightcontrol.data.local.dao.ProgramDao
 import com.dantweet.loungeflightcontrol.data.local.dao.SalaVipDao
 import com.dantweet.loungeflightcontrol.data.local.dao.TravelCarRentalDao
@@ -32,6 +33,7 @@ import com.dantweet.loungeflightcontrol.data.local.entity.ExpenseClosureEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.ExpenseEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.ExpenseShareEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.FlightEntity
+import com.dantweet.loungeflightcontrol.data.local.entity.PersonEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.ProgramEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.SalaVipEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.SalaVipProgramaCrossRef
@@ -71,8 +73,9 @@ import com.dantweet.loungeflightcontrol.data.local.entity.UtilizacaoEntity
         SettlementEntity::class,
         ExpenseClosureEntity::class,
         TravelGuideEntryEntity::class,
+        PersonEntity::class,
     ],
-    version = 40,
+    version = 41,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -96,6 +99,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun settlementDao(): SettlementDao
     abstract fun expenseClosureDao(): ExpenseClosureDao
     abstract fun travelGuideDao(): TravelGuideDao
+    abstract fun personDao(): PersonDao
 
     companion object {
         const val DB_NAME = "salas_vip.db"
@@ -106,6 +110,6 @@ abstract class AppDatabase : RoomDatabase() {
         // `getAnnotation(Database::class.java)` sempre retorna null e um `!!`
         // nela lança NullPointerException. Mantenha este número em sincronia
         // manual com o tamanho da lista `entities = [...]` acima.
-        const val ENTITY_COUNT = 23
+        const val ENTITY_COUNT = 24
     }
 }

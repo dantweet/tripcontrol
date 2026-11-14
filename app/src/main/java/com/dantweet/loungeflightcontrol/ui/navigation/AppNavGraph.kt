@@ -55,6 +55,7 @@ import com.dantweet.loungeflightcontrol.ui.screens.language_region.LanguageRegio
 import com.dantweet.loungeflightcontrol.ui.screens.cards.CardEditScreen
 import com.dantweet.loungeflightcontrol.ui.screens.cards.CardsScreen
 import com.dantweet.loungeflightcontrol.ui.screens.flight_settings.FlightSettingsScreen
+import com.dantweet.loungeflightcontrol.ui.screens.people.PeopleScreen
 import com.dantweet.loungeflightcontrol.ui.screens.flights.FlightFormScreen
 import com.dantweet.loungeflightcontrol.ui.screens.flights.FlightViewScreen
 import com.dantweet.loungeflightcontrol.ui.screens.flights.FlightsScreen
@@ -267,6 +268,7 @@ fun AppNavGraph() {
                     SettingsScreen(
                         onManagePrograms = { navController.navigate(Screen.Programs.route) },
                         onFlightSettings = { navController.navigate(Screen.FlightSettings.route) },
+                        onOpenPeople = { navController.navigate(Screen.People.route) { launchSingleTop = true } },
                         onOpenLicenses = { navController.navigate(Screen.Licenses.route) },
                         onOpenNerdStats = { navController.navigate(Screen.NerdStats.route) },
                         onOpenLanguageRegion = { navController.navigate(Screen.LanguageRegion.route) },
@@ -571,6 +573,9 @@ fun AppNavGraph() {
                 ) {
                     TravelEditScreen(
                         onBack = { navController.popBackStack() },
+                        // O rascunho da viagem vive no TravelEditViewModel (preso à entrada da
+                        // pilha) — ir para Pessoas e voltar não perde nada do que foi digitado.
+                        onManagePeople = { navController.navigate(Screen.People.route) { launchSingleTop = true } },
                         onSaved = { newTravelId ->
                             navController.navigate(Screen.TravelDetail.createRoute(newTravelId)) {
                                 popUpTo(Screen.TravelEdit.route) { inclusive = true }
@@ -798,6 +803,16 @@ fun AppNavGraph() {
                     popExitTransition = { slideOutHorizontally(tween(SLIDE_DURATION)) { it } + fadeOut(tween(SLIDE_DURATION)) }
                 ) {
                     FlightSettingsScreen(onBack = { navController.popBackStack() })
+                }
+
+                composable(
+                    route = Screen.People.route,
+                    enterTransition = { slideInHorizontally(tween(SLIDE_DURATION)) { it } + fadeIn(tween(SLIDE_DURATION)) },
+                    exitTransition = { fadeOut(tween(SLIDE_DURATION)) },
+                    popEnterTransition = { fadeIn(tween(SLIDE_DURATION)) },
+                    popExitTransition = { slideOutHorizontally(tween(SLIDE_DURATION)) { it } + fadeOut(tween(SLIDE_DURATION)) }
+                ) {
+                    PeopleScreen(onBack = { navController.popBackStack() })
                 }
             }
         }

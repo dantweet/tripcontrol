@@ -15,7 +15,7 @@ import com.dantweet.loungeflightcontrol.data.cloud.CloudSyncResult
 import com.dantweet.loungeflightcontrol.data.cloud.GoogleAuthManager
 import com.dantweet.loungeflightcontrol.data.cloud.SignInResult
 import com.dantweet.loungeflightcontrol.data.preferences.UserPreferences
-import com.dantweet.loungeflightcontrol.data.repository.TripParticipantRepository
+import com.dantweet.loungeflightcontrol.data.repository.PersonRepository
 import com.dantweet.loungeflightcontrol.domain.model.AccentOption
 import com.dantweet.loungeflightcontrol.notifications.AlarmReconciler
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -84,7 +84,7 @@ class SettingsViewModel @Inject constructor(
     private val cloudBackupManager: CloudBackupManager,
     private val alarmReconciler: AlarmReconciler,
     private val cloudPrefs: CloudBackupPreferences,
-    private val tripParticipantRepository: TripParticipantRepository
+    private val personRepository: PersonRepository
 ) : ViewModel() {
 
     private val _recreateEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
@@ -323,10 +323,11 @@ class SettingsViewModel @Inject constructor(
         val nome = value.trim()
         viewModelScope.launch {
             userPreferences.setNomeUsuario(nome)
-            // AJUSTE (Viajantes): propaga para o participante-proprietário de TODAS
-            // as viagens de uma vez, via isOwner (nunca por nome) — os demais
-            // viajantes nunca são tocados por esta chamada.
-            tripParticipantRepository.renameAllOwners(nome)
+            // AJUSTE (Viajantes + Cadastro Global de Pessoas): propaga para a pessoa-proprietário
+            // (id fixo, nome padronizado) e para o viajante-proprietário de TODAS as viagens
+            // de uma vez, via isOwner (nunca por nome) — as demais pessoas e viajantes nunca
+            // são tocados por esta chamada.
+            personRepository.syncOwnerName(nome)
         }
     }
 
@@ -356,12 +357,27 @@ class SettingsViewModel @Inject constructor(
     suspend fun exportJson(sections: Set<BackupSection> = BackupSection.entries.toSet()): String =
         backupManager.exportToJson(sections)
 
+    /** Categorias que o arquivo contém (a importação só oferece essas) — não altera nada. */
+    suspend fun inspectBackup(content: String): Result<Set<BackupSection>> = backupManager.inspect(content)
+
+    /** Idem para um backup da nuvem; nulo = não foi possível ler (offline, sem consentimento...). */
+    suspend fun inspectCloudBackup(fileId: String): Set<BackupSection>? = cloudBackupManager.inspectBackup(fileId)
+
     suspend fun importBackup(
         content: String,
         sections: Set<BackupSection> = BackupSection.entries.toSet()
-    ): Result<Unit> = backupManager.importFromJson(content, sections).also { result ->
-        // Same reasoning as the cloud restore path: imported flights/trips bypass the
-        // save/edit flow, so alarms must be reconciled explicitly after a successful import.
-        if (result.isSuccess) alarmReconciler.rescheduleAll()
+    ): Result<Unit> {
+        // Mesmo mecanismo da restauração em nuvem: enquanto a importação grava no banco, as mudanças
+        // não disparam o gatilho do backup automático (nunca um backup de dados parcialmente restaurados).
+        cloudBackupManager.suppressAutoBackup.set(true)
+        return try {
+            backupManager.importFromJson(content, sections).also { result ->
+                // Same reasoning as the cloud restore path: imported flights/trips bypass the
+                // save/edit flow, so alarms must be reconciled explicitly after a successful import.
+                if (result.isSuccess) alarmReconciler.rescheduleAll()
+            }
+        } finally {
+            cloudBackupManager.suppressAutoBackup.set(false)
+        }
     }
 }

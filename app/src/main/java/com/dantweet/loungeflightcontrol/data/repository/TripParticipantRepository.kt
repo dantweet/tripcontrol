@@ -13,6 +13,10 @@ class TripParticipantRepository @Inject constructor(private val dao: TripPartici
 
     suspend fun getByTripList(tripId: String): List<TripParticipantEntity> = dao.getByTripList(tripId)
 
+    suspend fun getAllList(): List<TripParticipantEntity> = dao.getAllList()
+
+    fun observeAll(): Flow<List<TripParticipantEntity>> = dao.observeAll()
+
     suspend fun getOwner(tripId: String): TripParticipantEntity? = dao.getOwner(tripId)
 
     suspend fun insertAll(entities: List<TripParticipantEntity>) = dao.insertAll(entities)

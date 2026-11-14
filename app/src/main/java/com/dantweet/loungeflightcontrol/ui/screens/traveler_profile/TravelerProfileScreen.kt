@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -44,15 +47,19 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dantweet.loungeflightcontrol.R
+import com.dantweet.loungeflightcontrol.domain.model.CompanionRank
 import com.dantweet.loungeflightcontrol.domain.model.ProfileStatLine
+import com.dantweet.loungeflightcontrol.domain.model.TravelerCompanionStats
 import com.dantweet.loungeflightcontrol.domain.model.TravelerProfileCategory
 import com.dantweet.loungeflightcontrol.ui.components.AppIcons
 import com.dantweet.loungeflightcontrol.ui.components.AppTopBar
 import com.dantweet.loungeflightcontrol.ui.components.OverlineLabel
+import com.dantweet.loungeflightcontrol.ui.components.PersonAvatar
 import com.dantweet.loungeflightcontrol.ui.components.screenEnter
 import com.dantweet.loungeflightcontrol.ui.util.resolveStatLine
 import com.dantweet.loungeflightcontrol.ui.theme.AppTextStyles
@@ -119,7 +126,14 @@ fun TravelerProfileScreen(
             val summary = state.summary
             LazyColumn(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentPadding = PaddingValues(start = Space16, end = Space16, top = Space18, bottom = Space32)
+                // A tela fica fora da barra inferior do app e o NavHost não consome os insets de navegação:
+                // soma a barra do sistema ao respiro final para o último card poder rolar até aparecer inteiro.
+                contentPadding = PaddingValues(
+                    start = Space16,
+                    end = Space16,
+                    top = Space18,
+                    bottom = Space32 + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                )
             ) {
                 item {
                     OverlineLabel(stringResource(R.string.profile_summary_header), modifier = Modifier.padding(bottom = Space10))
@@ -151,6 +165,14 @@ fun TravelerProfileScreen(
                         onToggle = { expandedId = if (expandedId == category.id) null else category.id }
                     )
                     if (index != state.categories.lastIndex) Spacer(Modifier.height(Space10))
+                }
+                item(key = COMPANIONS_ID) {
+                    Spacer(Modifier.height(Space10))
+                    CompanionsCard(
+                        stats = state.companions,
+                        expanded = expandedId == COMPANIONS_ID,
+                        onToggle = { expandedId = if (expandedId == COMPANIONS_ID) null else COMPANIONS_ID }
+                    )
                 }
             }
         } else {
@@ -241,6 +263,118 @@ private fun ProfileCategoryCard(category: TravelerProfileCategory, expanded: Boo
             }
         }
     }
+}
+
+private const val COMPANIONS_ID = "companheiros"
+
+/** Seção "Companheiros de viagem" — mesmo cartão expansível das demais categorias. */
+@Composable
+private fun CompanionsCard(stats: TravelerCompanionStats, expanded: Boolean, onToggle: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(ShapeM)
+            .background(AppTheme.colors.surface1)
+            .border(BorderThin, MaterialTheme.colorScheme.outlineVariant, ShapeM)
+            .animateContentSize()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onToggle
+                )
+                .padding(horizontal = Space16, vertical = Space14),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Space12)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(Icon40)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(imageVector = AppIcons.Group, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(Icon20))
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = stringResource(R.string.profile_companions_title), style = AppTextStyles.settingsLabel, color = MaterialTheme.colorScheme.onSurface)
+                Text(
+                    text = if (stats.totalCompanions > 0) {
+                        pluralStringResource(R.plurals.profile_plural_companions, stats.totalCompanions, stats.totalCompanions)
+                    } else {
+                        stringResource(R.string.profile_category_no_records)
+                    },
+                    style = AppTextStyles.settingsSub,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = Space2)
+                )
+            }
+            Icon(
+                imageVector = if (expanded) AppIcons.ChevronUp else AppIcons.ChevronDown,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(Icon20)
+            )
+        }
+        if (expanded) {
+            Column(modifier = Modifier.fillMaxWidth().padding(start = Space16, end = Space16, bottom = Space18)) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Spacer(Modifier.height(Space14))
+                if (stats.totalCompanions == 0) {
+                    Text(
+                        text = stringResource(R.string.profile_category_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    StatSection(title = stringResource(R.string.profile_section_stats), lines = stats.stats)
+                    CompanionSection(title = stringResource(R.string.profile_companions_section_top), ranks = stats.mostFrequent, showPosition = false)
+                    CompanionSection(title = stringResource(R.string.profile_companions_section_ranking), ranks = stats.ranking, showPosition = true)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CompanionSection(title: String, ranks: List<CompanionRank>, showPosition: Boolean) {
+    if (ranks.isEmpty()) return
+    OverlineLabel(text = title, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(bottom = Space8))
+    ranks.forEach { rank ->
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(bottom = Space8),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Space10)
+        ) {
+            if (showPosition) {
+                Text(
+                    text = stringResource(R.string.profile_companions_position, rank.position),
+                    style = AppTextStyles.settingsLabel,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.width(28.dp)
+                )
+            }
+            PersonAvatar(name = rank.name)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = rank.name,
+                    style = AppTextStyles.settingsLabel,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = pluralStringResource(R.plurals.profile_plural_trips, rank.tripsTogether, rank.tripsTogether),
+                    style = AppTextStyles.settingsSub,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+    Spacer(Modifier.height(Space6))
 }
 
 @Composable
