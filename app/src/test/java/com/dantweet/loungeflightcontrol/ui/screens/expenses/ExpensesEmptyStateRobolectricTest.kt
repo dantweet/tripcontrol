@@ -75,7 +75,19 @@ class ExpensesEmptyStateRobolectricTest {
 
     // Uma espera que nunca se cumpre vira falha com rotulo, em vez de travar a suite inteira.
     private suspend fun <T> step(label: String, block: suspend () -> T): T =
-        kotlinx.coroutines.withTimeoutOrNull(5_000) { block() } ?: throw AssertionError("timed out: $label")
+        kotlinx.coroutines.withTimeoutOrNull(10_000) { block() } ?: throw AssertionError("timed out: $label")
+
+    // O toggle grava via viewModelScope; sem dar vez ao looper principal do Robolectric a
+    // gravacao pode ficar parada e o runBlocking esperando — por isso a espera por polling.
+    private suspend fun waitUntil(label: String, condition: suspend () -> Boolean) {
+        val deadline = System.currentTimeMillis() + 10_000
+        while (System.currentTimeMillis() < deadline) {
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            if (condition()) return
+            kotlinx.coroutines.delay(25)
+        }
+        throw AssertionError("timed out: $label")
+    }
 
     private fun viewModel(travelId: String): ExpensesViewModel = ExpensesViewModel(
         savedStateHandle = SavedStateHandle(mapOf(Screen.Expenses.ARG to travelId)),
@@ -122,13 +134,15 @@ class ExpensesEmptyStateRobolectricTest {
         travelRepository.save(TravelEntity(id = travelB, destinationCity = "Recife", destinationState = "PE", startDate = "2026-12-01", endDate = "2026-12-05", createdAt = 0L))
 
         val vmA = viewModel(travelA)
-        step("A loaded") { vmA.uiState.first { it.loaded } }
+        // Espera a tela refletir o padrao (oculto): o DataStore e um singleton e o primeiro estado
+        // carregado pode ainda trazer o valor deixado por um teste anterior.
+        step("A loaded and hidden") { vmA.uiState.first { it.loaded && it.valuesHidden } }
         assertTrue(vmA.uiState.value.valuesHidden) // default: oculto
 
         // Usuário reexibe os valores a partir da tela de Despesas da viagem A.
         vmA.toggleValuesHidden()
         // A gravacao e assincrona — espera persistir antes de abrir outra tela.
-        step("pref visible; vmA=${vmA.uiState.value.valuesHidden}") { userPreferences.expenseValuesHidden.first { !it } }
+        waitUntil("pref visible; vmA=${vmA.uiState.value.valuesHidden}") { !userPreferences.expenseValuesHidden.first() }
 
         // Uma nova instância de ExpensesViewModel para a viagem B (troca de viagem)
         // lê o MESMO UserPreferences (DataStore único/global) — sem tripId em
@@ -153,16 +167,15 @@ class ExpensesEmptyStateRobolectricTest {
         travelRepository.save(TravelEntity(id = travelId, destinationCity = "Manaus", destinationState = "AM", startDate = "2026-11-01", endDate = "2026-11-05", createdAt = 0L))
 
         val vm1 = viewModel(travelId)
-        step("vm1 loaded") { vm1.uiState.first { it.loaded } }
+        step("vm1 loaded and hidden") { vm1.uiState.first { it.loaded && it.valuesHidden } }
         vm1.toggleValuesHidden() // oculto -> visível
-        step("pref visible; vm1=${vm1.uiState.value.valuesHidden}") { userPreferences.expenseValuesHidden.first { !it } }
+        waitUntil("pref visible; vm1=${vm1.uiState.value.valuesHidden}") { !userPreferences.expenseValuesHidden.first() }
         // toggleValuesHidden() inverte o valor que a tela esta mostrando — espera
         // a tela refletir o primeiro toque antes do segundo, como um usuario faria.
-        step("vm1 shows visible") { vm1.uiState.first { !it.valuesHidden } }
+        waitUntil("vm1 shows visible") { !vm1.uiState.value.valuesHidden }
 
         vm1.toggleValuesHidden() // visível -> oculto de novo
-        val hiddenAgain = step("pref hidden again") { userPreferences.expenseValuesHidden.first { it } }
-        assertTrue(hiddenAgain)
+        waitUntil("pref hidden again") { userPreferences.expenseValuesHidden.first() }
 
         val vm2 = viewModel(travelId)
         val state2 = step("vm2 loaded") { vm2.uiState.first { it.loaded } }

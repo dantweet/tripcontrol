@@ -1002,11 +1002,6 @@
     <string name="people_add">Add person</string>
     <string name="people_owner_hint">Your name is managed in Settings</string>
     <string name="people_trips_none">No trips</string>
-    <string name="people_trips_with_completed">%1$s · %2$s</string>
-    <plurals name="people_plural_trips_completed">
-        <item quantity="one">%d completed</item>
-        <item quantity="other">%d completed</item>
-    </plurals>
     <string name="people_form_title_add">New person</string>
     <string name="people_form_title_edit">Edit person</string>
     <string name="people_form_name_placeholder">E.g. Maria Cousin</string>

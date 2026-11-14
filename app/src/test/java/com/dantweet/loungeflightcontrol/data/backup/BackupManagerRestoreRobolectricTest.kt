@@ -111,6 +111,7 @@ class BackupManagerRestoreRobolectricTest {
             loungeSeedLoader = loungeSeedLoader,
             flightApiPreferences = FlightApiPreferences(context),
             userPreferences = UserPreferences(context),
+            cloudBackupPreferences = com.dantweet.loungeflightcontrol.data.cloud.CloudBackupPreferences(context),
             json = json
         )
     }

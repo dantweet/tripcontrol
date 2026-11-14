@@ -81,6 +81,7 @@ class BackupIntegrityChecksumRobolectricTest {
             loungeSeedLoader = LoungeSeedLoader(context, json),
             flightApiPreferences = FlightApiPreferences(context),
             userPreferences = userPreferences,
+            cloudBackupPreferences = com.dantweet.loungeflightcontrol.data.cloud.CloudBackupPreferences(context),
             json = json
         )
     }

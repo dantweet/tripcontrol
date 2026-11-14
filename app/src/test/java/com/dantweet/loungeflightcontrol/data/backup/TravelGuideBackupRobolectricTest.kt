@@ -72,6 +72,7 @@ class TravelGuideBackupRobolectricTest {
             loungeSeedLoader = LoungeSeedLoader(context, json),
             flightApiPreferences = FlightApiPreferences(context),
             userPreferences = UserPreferences(context),
+            cloudBackupPreferences = com.dantweet.loungeflightcontrol.data.cloud.CloudBackupPreferences(context),
             json = json
         )
     }
@@ -132,7 +133,7 @@ class TravelGuideBackupRobolectricTest {
     }
 
     @Test
-    fun `importing a backup with no travelGuideEntries field at all never fails and never creates fictitious records`() = runBlocking {
+    fun `importing a backup with no travelGuideEntries field at all never fails, never creates fictitious records and never erases the local guide`() = runBlocking {
         db.travelDao().insert(travel("t1"))
         db.travelGuideDao().insert(TravelGuideEntryEntity(id = "g1", cityKey = gramadoKey, cityName = "Gramado", cityState = "RS", name = "Já existente"))
 
@@ -143,10 +144,12 @@ class TravelGuideBackupRobolectricTest {
         val result = backupManager.importFromJson(oldBackupJson)
 
         assertTrue(result.isSuccess)
-        // TRAVELS section is active and clears travel_guide_entries via FK
-        // cascade/explicit clear — an old backup with no entries correctly
-        // leaves the trip with none, never invents data that wasn't there.
-        assertTrue(db.travelGuideDao().getAllList().isEmpty())
+        // Guia de Viagem é categoria própria desde o formato v12 e o campo ausente (null) significa "o
+        // arquivo não traz o módulo" — restaurar Viagens de um backup antigo nunca apaga o guia local,
+        // nem inventa registros que não existiam.
+        val entries = db.travelGuideDao().getAllList()
+        assertEquals(1, entries.size)
+        assertEquals("Já existente", entries.single().name)
     }
 
     @Test

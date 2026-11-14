@@ -8,7 +8,6 @@ import com.dantweet.loungeflightcontrol.data.repository.PersonRepository
 import com.dantweet.loungeflightcontrol.data.repository.PersonSaveResult
 import com.dantweet.loungeflightcontrol.data.repository.TravelRepository
 import com.dantweet.loungeflightcontrol.data.repository.TripParticipantRepository
-import com.dantweet.loungeflightcontrol.domain.util.PersonTripCounts
 import com.dantweet.loungeflightcontrol.domain.util.personTripCounts
 import com.dantweet.loungeflightcontrol.domain.util.normalizeForSearch
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -21,7 +20,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /** Pessoa + suas contagens de viagens (mesma fonte do Perfil do Viajante — ver [personTripCounts]). */
-data class PersonWithTrips(val person: PersonEntity, val counts: PersonTripCounts)
+data class PersonWithTrips(val person: PersonEntity, val tripCount: Int)
 
 data class PeopleUiState(
     val owner: PersonEntity? = null,
@@ -51,9 +50,8 @@ class PeopleViewModel @Inject constructor(
         tripParticipantRepository.observeAll()
     ) { people, travels, participants ->
         val counts = personTripCounts(travels, participants)
-        val noTrips = PersonTripCounts(0, 0)
         val others = people.filter { !it.isOwner }
-            .map { PersonWithTrips(it, counts[it.id] ?: noTrips) }
+            .map { PersonWithTrips(it, counts[it.id] ?: 0) }
             .sortedBy { it.person.name.normalizeForSearch() }
         PeopleUiState(
             owner = people.firstOrNull { it.isOwner },

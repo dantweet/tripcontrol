@@ -7,6 +7,7 @@ import com.dantweet.loungeflightcontrol.data.local.entity.SettlementEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.TravelGuideEntryEntity
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -95,7 +96,7 @@ class BackupDataCompatibilityTest {
     }
 
     @Test
-    fun `AJUSTE Despesas — old backup without any expense field decodes to empty lists, never a crash`() {
+    fun `AJUSTE Despesas — old backup without any expense field decodes to absent (null), never a crash`() {
         val oldBackupJson = """
             {
               "version": 6,
@@ -107,10 +108,10 @@ class BackupDataCompatibilityTest {
 
         val data = json.decodeFromString<BackupData>(oldBackupJson)
 
-        assertTrue(data.expenses.isEmpty())
-        assertTrue(data.expenseShares.isEmpty())
-        assertTrue(data.settlements.isEmpty())
-        assertTrue(data.expenseClosures.isEmpty())
+        assertNull(data.expenses)
+        assertNull(data.expenseShares)
+        assertNull(data.settlements)
+        assertNull(data.expenseClosures)
         assertEquals(1, data.travels.size)
     }
 
@@ -138,17 +139,17 @@ class BackupDataCompatibilityTest {
         val encoded = json.encodeToString(BackupData.serializer(), original)
         val data = json.decodeFromString<BackupData>(encoded)
 
-        assertEquals(1, data.expenses.size)
-        assertEquals("Jantar", data.expenses.first().description)
-        assertEquals(1, data.expenseShares.size)
-        assertEquals(1, data.settlements.size)
-        assertEquals(5_000L, data.settlements.first().amountMinor)
-        assertEquals(1, data.expenseClosures.size)
-        assertTrue(data.expenseClosures.first().isClosed)
+        assertEquals(1, data.expenses!!.size)
+        assertEquals("Jantar", data.expenses!!.first().description)
+        assertEquals(1, data.expenseShares!!.size)
+        assertEquals(1, data.settlements!!.size)
+        assertEquals(5_000L, data.settlements!!.first().amountMinor)
+        assertEquals(1, data.expenseClosures!!.size)
+        assertTrue(data.expenseClosures!!.first().isClosed)
     }
 
     @Test
-    fun `AJUSTE Guia de viagem — old backup without the field decodes to an empty list, never a crash`() {
+    fun `AJUSTE Guia de viagem — old backup without the field decodes to absent (null), never a crash`() {
         val oldBackupJson = """
             {
               "version": 9,
@@ -160,7 +161,7 @@ class BackupDataCompatibilityTest {
 
         val data = json.decodeFromString<BackupData>(oldBackupJson)
 
-        assertTrue(data.travelGuideEntries.isEmpty())
+        assertNull(data.travelGuideEntries)
         assertEquals(1, data.travels.size)
     }
 
@@ -183,8 +184,8 @@ class BackupDataCompatibilityTest {
         val encoded = json.encodeToString(BackupData.serializer(), original)
         val data = json.decodeFromString<BackupData>(encoded)
 
-        assertEquals(2, data.travelGuideEntries.size)
-        val full = data.travelGuideEntries.first { it.id == "g1" }
+        assertEquals(2, data.travelGuideEntries!!.size)
+        val full = data.travelGuideEntries!!.first { it.id == "g1" }
         assertEquals("Restaurante X", full.name)
         assertEquals("gramado", full.cityKey)
         assertEquals("RESTAURANT", full.category)
@@ -192,7 +193,7 @@ class BackupDataCompatibilityTest {
         assertEquals("(11) 99999-0000", full.contact)
         assertEquals("Pedir o risoto de camarão", full.notes)
 
-        val minimal = data.travelGuideEntries.first { it.id == "g2" }
+        val minimal = data.travelGuideEntries!!.first { it.id == "g2" }
         assertEquals("Guia turístico Z", minimal.name)
         assertEquals(null, minimal.category)
         assertEquals(null, minimal.address)

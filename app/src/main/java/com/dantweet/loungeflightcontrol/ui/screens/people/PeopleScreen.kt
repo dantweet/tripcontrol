@@ -256,17 +256,10 @@ private fun PersonRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(person.name, style = AppTextStyles.settingsLabel, color = MaterialTheme.colorScheme.onSurface)
             Text(
-                text = when {
-                    item.counts.linkedTrips == 0 -> stringResource(R.string.people_trips_none)
-                    item.counts.completedTrips == item.counts.linkedTrips ->
-                        pluralStringResource(R.plurals.profile_plural_trips, item.counts.linkedTrips, item.counts.linkedTrips)
-                    // Há viagens ainda não concluídas: mostra o total vinculado e, ao lado, as concluídas
-                    // — esse segundo número é exatamente o que o Perfil do Viajante conta.
-                    else -> stringResource(
-                        R.string.people_trips_with_completed,
-                        pluralStringResource(R.plurals.profile_plural_trips, item.counts.linkedTrips, item.counts.linkedTrips),
-                        pluralStringResource(R.plurals.people_plural_trips_completed, item.counts.completedTrips, item.counts.completedTrips)
-                    )
+                text = if (item.tripCount == 0) {
+                    stringResource(R.string.people_trips_none)
+                } else {
+                    pluralStringResource(R.plurals.profile_plural_trips, item.tripCount, item.tripCount)
                 },
                 style = AppTextStyles.settingsSub,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -281,7 +274,7 @@ private fun PersonRow(
         }
         // Exclusão definitiva só existe para quem nunca participou de uma viagem — com
         // histórico a pessoa só pode ser inativada (a guarda também está no DAO).
-        if (item.counts.linkedTrips == 0) {
+        if (item.tripCount == 0) {
             RowIconButton(AppIcons.Delete, stringResource(R.string.people_action_delete), MaterialTheme.colorScheme.error, onDelete)
         }
     }

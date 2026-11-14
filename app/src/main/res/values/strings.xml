@@ -1026,11 +1026,6 @@
     <string name="people_add">Adicionar pessoa</string>
     <string name="people_owner_hint">Seu nome é gerenciado em Configurações</string>
     <string name="people_trips_none">Nenhuma viagem</string>
-    <string name="people_trips_with_completed">%1$s · %2$s</string>
-    <plurals name="people_plural_trips_completed">
-        <item quantity="one">%d concluída</item>
-        <item quantity="other">%d concluídas</item>
-    </plurals>
     <string name="people_form_title_add">Nova pessoa</string>
     <string name="people_form_title_edit">Editar pessoa</string>
     <string name="people_form_name_placeholder">Ex.: Maria Prima</string>
