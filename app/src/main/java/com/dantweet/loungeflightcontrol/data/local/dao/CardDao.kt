@@ -5,6 +5,7 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import com.dantweet.loungeflightcontrol.data.local.entity.CardEntity
 import kotlinx.coroutines.flow.Flow
@@ -35,6 +36,24 @@ interface CardDao {
 
     @Delete
     suspend fun delete(card: CardEntity)
+
+    @Query(
+        "UPDATE utilizacoes SET cardNome = :name, cardBanco = :bank, cardLast4 = :last4, " +
+            "programaNome = COALESCE((SELECT name FROM programs WHERE programs.id = utilizacoes.programaId), programaNome) " +
+            "WHERE cardId = :cardId"
+    )
+    suspend fun snapshotCardOnUsages(cardId: String, name: String, bank: String, last4: String)
+
+    /**
+     * Exclui o cartão preservando o histórico: grava no histórico a identificação do cartão e o nome
+     * do benefício (programa) e só então apaga o cartão. Os benefícios saem por CASCADE e a
+     * utilização perde apenas o vínculo com o benefício (FK SET_NULL) — tudo na mesma transação.
+     */
+    @Transaction
+    suspend fun deletePreservingHistory(card: CardEntity) {
+        snapshotCardOnUsages(card.id, card.name, card.bank, card.last4)
+        delete(card)
+    }
 
     @Query("DELETE FROM cards")
     suspend fun clear()

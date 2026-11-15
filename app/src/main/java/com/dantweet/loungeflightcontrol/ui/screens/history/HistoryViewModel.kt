@@ -89,8 +89,11 @@ class HistoryViewModel @Inject constructor(
                         numeroVoo = u.numeroVoo,
                         acompanhantes = u.acompanhantes,
                         consumoTotal = u.consumoTotal,
-                        programaNome = program?.name ?: "-",
-                        cardLabel = card?.let { "${it.name} ••${it.last4}" } ?: context.getString(R.string.fallback_card_removed)
+                        // Cartão/benefício excluídos: usa a identificação histórica gravada na utilização.
+                        programaNome = program?.name ?: u.programaNome ?: "-",
+                        cardLabel = card?.let { "${it.name} ••${it.last4}" }
+                            ?: u.cardNome?.let { nome -> "$nome ••${u.cardLast4.orEmpty()}" }
+                            ?: context.getString(R.string.fallback_card_removed)
                     )
                 }
                 HistoryUiState(items = items, loading = false)

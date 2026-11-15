@@ -21,4 +21,6 @@ class UtilizacaoRepository @Inject constructor(
     suspend fun update(utilizacao: UtilizacaoEntity) = utilizacaoDao.update(utilizacao)
 
     suspend fun deleteById(id: String) = utilizacaoDao.deleteById(id)
+
+    suspend fun deleteByBeneficio(beneficioId: String) = utilizacaoDao.deleteByBeneficio(beneficioId)
 }

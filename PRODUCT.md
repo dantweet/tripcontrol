@@ -136,6 +136,10 @@ O app é organizado em 7 módulos funcionais com entrada própria na navegação
 
 **Saldo calculado em tempo real:** Para benefícios LIMITADO, o app conta automaticamente quantas utilizações foram registradas no histórico dentro do período de vigência do benefício e calcula o saldo restante. Esse saldo é exibido com indicadores visuais (dots) tanto na listagem de cartões quanto na tela de detalhe de cada sala. Se o cartão tiver qualquer benefício ILIMITADO ativo, ele é exibido como ilimitado — independentemente de ter benefícios LIMITADO esgotados.
 
+**Ordem da lista (v3.3.70):** os cartões aparecem do mais recente para o mais antigo, pela data original de cadastro — editar um cartão não muda sua posição e um cartão novo entra no topo.
+
+**Exclusão de cartão (v3.3.70):** excluir um cartão remove permanentemente os benefícios dele, mas **preserva o histórico de utilizações**. Cada utilização guarda o nome do cartão, o banco emissor, os quatro últimos dígitos e o nome do benefício (programa) usado, então o Histórico continua identificando o cartão mesmo depois de excluído. O diálogo de confirmação informa exatamente isso. Remover apenas um programa na edição do cartão continua apagando o histórico daquele programa, com aviso próprio.
+
 **Lista de salas por cartão:** ao expandir um cartão, a lista de salas acessíveis exibe até 5 itens. Um botão "Ver todas as salas" aparece quando há mais de 5, expandindo a lista completa.
 
 **Visual:** Cada cartão é renderizado como um cartão físico com gradiente, bandeira e número mascarado. O texto (nome, número) muda automaticamente para preto ou branco dependendo da luminância do gradiente — garantindo legibilidade em qualquer cor.
@@ -264,6 +268,8 @@ Tocar em qualquer notificação abre o app diretamente na aba de Voos.
 **Regra de acompanhantes:** O número máximo de acompanhantes que pode ser registrado em uma visita é igual ao saldo restante do benefício menos 1 (o próprio titular). Exemplo: se restam 3 visitas e o titular usa 1, pode registrar até 2 acompanhantes.
 
 **Uso do histórico:** Os registros alimentam diretamente o cálculo de saldo dos benefícios. Toda utilização registrada reduz o saldo visível nos cartões e nas telas de detalhe de sala.
+
+**Histórico de cartões excluídos (v3.3.70):** as utilizações de um cartão excluído permanecem no Histórico, identificadas pelo nome do cartão e pelos quatro últimos dígitos gravados no próprio registro, com o nome do programa utilizado.
 
 ---
 
@@ -448,7 +454,7 @@ Tocar em qualquer notificação abre o app diretamente na aba de Voos.
 
 **Exclusão × inativação:** quem nunca participou de uma viagem pode ser excluído; quem já participou só pode ser **inativado** (sempre depois de uma confirmação que explica o efeito; "Cancelar" não altera nada) — deixa de aparecer na seleção de novas viagens (e de ser copiado ao duplicar uma viagem), mas continua vinculado às viagens anteriores, nas despesas e nas estatísticas, e pode ser reativado a qualquer momento.
 
-**Adicionar/remover viajantes numa viagem:** na tela de criação/edição da viagem, seção "Viajantes" — o proprietário aparece primeiro, sempre; a lista aparece em ordem alfabética depois do proprietário; as demais pessoas são escolhidas em **Selecionar pessoas** (folha com busca, seleção múltipla, contador, "Cadastrar nova pessoa" e "Gerenciar pessoas") e podem ser removidas da viagem. Nada é gravado até salvar a viagem. Pessoa inativada enquanto a viagem está sendo editada **permanece** na viagem em edição. Toda viagem tem sempre pelo menos um viajante.
+**Adicionar/remover viajantes numa viagem:** na tela de criação/edição da viagem, seção "Viajantes" — o proprietário aparece primeiro, sempre; a lista aparece em ordem alfabética depois do proprietário; as demais pessoas são escolhidas em **Selecionar pessoas** (folha com busca, seleção múltipla, contador, "Cadastrar nova pessoa" e "Gerenciar pessoas") e podem ser removidas da viagem. Nada é gravado até salvar a viagem. Ao voltar de "Gerenciar pessoas", o painel de seleção reabre sozinho com as marcações preservadas e a lista atualizada (v3.3.70); no formulário "Cadastrar nova pessoa", o campo de nome e os botões ficam inteiros acima do teclado. Pessoa inativada enquanto a viagem está sendo editada **permanece** na viagem em edição. Toda viagem tem sempre pelo menos um viajante.
 
 **Migração (v3.3.65):** os viajantes que já existiam foram convertidos automaticamente em pessoas globais; nomes iguais após ignorar maiúsculas/minúsculas e espaços (acentos continuam diferenciando) viram a mesma pessoa. Nenhuma despesa foi alterada.
 
@@ -605,7 +611,7 @@ A janela de check-in é sempre a janela específica da companhia, independente d
 
 1. Salas → toca em "Plaza Premium Lounge — GRU"
 2. App exibe: informações da sala + programas aceitos
-3. Seção "Seu Acesso": mostra cartões com cobertura ativa e saldo disponível
+3. Seção "Seu Acesso": mostra cartões com cobertura ativa e saldo disponível — cada cartão identificado por nome, banco emissor e quatro últimos dígitos (ex.: "Elo Diners Bradesco**2926", desde a v3.3.70; nomes longos quebram linha e os dígitos ficam sempre visíveis)
 4. Se não tiver cobertura: seção mostra "Sem acesso disponível"
 5. HomeScreen: sala favorita exibe badge "Acesso" quando há cobertura ativa
 

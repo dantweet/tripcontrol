@@ -529,7 +529,7 @@
     <string name="cards_delete_detailed_utilizacoes">%1$d utilización(es) registrada(s)</string>
     <string name="cards_delete_detailed_consequence_title">Al eliminarla se eliminarán permanentemente:</string>
     <string name="cards_delete_detailed_consequence_benefits">todos los beneficios</string>
-    <string name="cards_delete_detailed_consequence_utilizacoes">todo el historial de utilizaciones asociado</string>
+    <string name="cards_delete_detailed_consequence_utilizacoes">El historial de utilizaciones se conservará y seguirá disponible en Historial.</string>
     <string name="cards_accessible_lounges">Salas Accesibles</string>
     <string name="cards_no_lounges">Ninguna sala registrada para esta tarjeta</string>
     <string name="cards_see_all_lounges">Ver todas las salas</string>

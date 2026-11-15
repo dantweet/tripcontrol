@@ -140,7 +140,11 @@ class RegistrarUtilizacaoViewModel @Inject constructor(
                     dataHora = System.currentTimeMillis(),
                     acompanhantes = state.acompanhantes,
                     consumoTotal = state.consumoTotal,
-                    numeroVoo = ""
+                    numeroVoo = "",
+                    cardNome = option.card.name,
+                    cardBanco = option.card.bank,
+                    cardLast4 = option.card.last4,
+                    programaNome = option.program.name
                 )
             )
             onDone()

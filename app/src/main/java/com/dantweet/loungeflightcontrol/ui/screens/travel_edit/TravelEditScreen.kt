@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -34,6 +35,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dantweet.loungeflightcontrol.R
 import com.dantweet.loungeflightcontrol.data.local.entity.PersonEntity
@@ -264,7 +267,15 @@ fun TravelEditScreen(
         }
     }
 
-    if (state.peoplePickerOpen) {
+    // "Gerenciar pessoas": a folha é uma janela (diálogo) por cima do NavHost. Mantê-la montada enquanto
+    // a tela de Pessoas entra — e remontá-la enquanto ela ainda está saindo — deixava a folha sobre a
+    // transição e capturando o Voltar. Agora ela sai no toque e só volta quando esta tela está de novo em
+    // primeiro plano (ON_RESUME, fim da transição de retorno). `peoplePickerOpen` e a seleção continuam
+    // no ViewModel, então o painel reabre sozinho, com as marcações e a lista atualizada.
+    var managingPeople by rememberSaveable { mutableStateOf(false) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { managingPeople = false }
+
+    if (state.peoplePickerOpen && !managingPeople) {
         // Ativas + inativas que já estão no rascunho (continuam visíveis e marcadas).
         val draftPersonIds = state.participants.mapNotNull { it.personId }.toSet()
         val candidates = state.people
@@ -277,7 +288,7 @@ fun TravelEditScreen(
             onCreate = viewModel::createPersonFromPicker,
             // O seletor continua marcado como aberto no ViewModel: ao voltar de "Pessoas" ele
             // reaparece com a lista atualizada e o rascunho da viagem intacto.
-            onManagePeople = onManagePeople,
+            onManagePeople = onManagePeople?.let { navigate -> { managingPeople = true; navigate() } },
             onConfirm = viewModel::confirmPeoplePicker,
             onDismiss = viewModel::closePeoplePicker
         )
