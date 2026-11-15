@@ -299,7 +299,7 @@ class CardEditViewModel @Inject constructor(
         }
 
         // Beneficios: diff by programId, preserving IDs of surviving benefits so that
-        // utilizacoes (FK beneficioId, CASCADE) remain intact across edits.
+        // utilizacoes (FK beneficioId) remain linked across edits.
         val existingByProgram = existingBeneficios.associateBy { it.programId }
         val enabledDrafts = state.benefits.filter { it.enabled }
         val enabledProgramIds = enabledDrafts.map { it.programId }.toSet()
@@ -328,7 +328,13 @@ class CardEditViewModel @Inject constructor(
         // Delete only benefits the user actually disabled in this edit
         existingBeneficios
             .filter { it.programId !in enabledProgramIds }
-            .forEach { beneficioRepository.delete(it) }
+            .forEach {
+                // Remover um programa na edição continua apagando o histórico dele (já confirmado no
+                // aviso acima). Explícito porque a FK passou a SET_NULL — só a exclusão do cartão
+                // inteiro preserva o histórico.
+                utilizacaoRepository.deleteByBeneficio(it.id)
+                beneficioRepository.delete(it)
+            }
 
         existing = card
         existingBeneficios = beneficioRepository.getAllList().filter { it.cardId == id }

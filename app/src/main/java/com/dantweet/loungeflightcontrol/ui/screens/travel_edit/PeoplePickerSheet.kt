@@ -3,6 +3,7 @@ package com.dantweet.loungeflightcontrol.ui.screens.travel_edit
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -10,6 +11,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -19,6 +22,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
@@ -29,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -74,7 +81,7 @@ import com.dantweet.loungeflightcontrol.ui.theme.Space20
  * rascunho (essas continuam visíveis e marcadas). O proprietário vem marcado e
  * bloqueado. Nada é gravado aqui — [onConfirm] só aplica a seleção ao rascunho.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun PeoplePickerSheet(
     people: List<PersonEntity>,
@@ -91,6 +98,9 @@ fun PeoplePickerSheet(
     var newName by remember { mutableStateOf("") }
     var createError by remember { mutableStateOf<PersonSaveResult?>(null) }
 
+    val formBringIntoView = remember { BringIntoViewRequester() }
+    val imeBottom = WindowInsets.ime.getBottom(LocalDensity.current)
+
     val visible = remember(people, query) {
         val needle = query.normalizeForSearch()
         people.filter { needle.isBlank() || it.name.normalizeForSearch().contains(needle) }
@@ -105,12 +115,13 @@ fun PeoplePickerSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                // Teclado: a folha fica numa janela própria, então o conteúdo precisa abrir espaço para o
-                // IME (imePadding antes de navigationBarsPadding, para não somar a barra de navegação duas
-                // vezes) e rolar quando a altura restante não comporta o formulário de nova pessoa.
+                // Teclado: a altura da folha encolhe com o IME (imePadding antes de navigationBarsPadding,
+                // para não somar a barra de navegação duas vezes). Quem cede espaço é só a lista de
+                // pessoas (weight, abaixo) — cabeçalho e rodapé (formulário de nova pessoa + botões) ficam
+                // sempre inteiros acima do teclado. A coluna NÃO rola: uma rolagem externa em volta da
+                // LazyColumn disputava o gesto com ela e fazia a lista parar em blocos.
                 .imePadding()
                 .navigationBarsPadding()
-                .verticalScroll(rememberScrollState())
                 .padding(horizontal = Space16)
         ) {
             Box(
@@ -150,7 +161,8 @@ fun PeoplePickerSheet(
                 )
             } else {
                 LazyColumn(
-                    modifier = Modifier.heightIn(max = 320.dp),
+                    // fill = false: ocupa só o que precisa (até 320dp) e encolhe quando o teclado abre.
+                    modifier = Modifier.weight(1f, fill = false).heightIn(max = 320.dp),
                     verticalArrangement = Arrangement.spacedBy(Space8)
                 ) {
                     items(visible, key = { it.id }) { person ->
@@ -163,8 +175,15 @@ fun PeoplePickerSheet(
                 }
             }
 
+            // Rodapé: medido antes da lista (que tem weight), então nunca é espremido por ela. A rolagem
+            // própria só entra em ação se nem o rodapé couber na altura que sobra (telas muito baixas).
+            Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
             Spacer(Modifier.height(Space12))
             if (creating) {
+                // Mantém o formulário inteiro (campo, erro e Cancelar/Salvar) à vista sempre que o
+                // teclado abre ou muda de altura — o campo focado sozinho só garante a linha do cursor.
+                LaunchedEffect(imeBottom) { formBringIntoView.bringIntoView() }
+                Column(modifier = Modifier.fillMaxWidth().bringIntoViewRequester(formBringIntoView)) {
                 AppTextField(
                     value = newName,
                     onValueChange = { newName = it; createError = null },
@@ -193,6 +212,7 @@ fun PeoplePickerSheet(
                         }
                     ) { Text(stringResource(R.string.action_save), color = MaterialTheme.colorScheme.primary) }
                 }
+                }
             } else {
                 SecondaryButton(
                     text = stringResource(R.string.people_picker_create),
@@ -217,6 +237,7 @@ fun PeoplePickerSheet(
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(Modifier.height(Space20))
+            }
         }
     }
 }

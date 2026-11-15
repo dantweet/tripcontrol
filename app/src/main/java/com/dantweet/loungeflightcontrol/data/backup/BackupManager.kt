@@ -480,7 +480,7 @@ class BackupManager @Inject constructor(
                     // mensagem clara e desfaz tudo, em vez de estourar a FK — nenhum histórico é descartado.
                     val validSalaIds = salaVipDao.getAllList().map { it.id }.toSet()
                     val validBeneficioIds = beneficioDao.getAllList().map { it.id }.toSet()
-                    if (data.utilizacoes.any { it.beneficioId !in validBeneficioIds || (it.salaVipId != null && it.salaVipId !in validSalaIds) }) {
+                    if (data.utilizacoes.any { (it.beneficioId != null && it.beneficioId !in validBeneficioIds) || (it.salaVipId != null && it.salaVipId !in validSalaIds) }) {
                         throw BackupDependencyException(BackupSection.HISTORY.requires)
                     }
                     // P2: always insert (even empty list), so backup-with-no-history → app-with-no-history
@@ -496,8 +496,13 @@ class BackupManager @Inject constructor(
                     val validSalaIds = salaVipDao.getAllList().map { it.id }.toSet()
                     val validBeneficioIds = beneficioDao.getAllList().map { it.id }.toSet()
                     val restoredUtilizacoes = utilizacoesSnapshot
-                        .filter { it.beneficioId in validBeneficioIds }
+                        // beneficioId nulo = histórico de cartão já excluído (identificação gravada no
+                        // próprio registro): continua sendo mantido.
+                        .filter { it.beneficioId == null || it.beneficioId in validBeneficioIds }
                         .map { u -> if (u.salaVipId != null && u.salaVipId !in validSalaIds) u.copy(salaVipId = null) else u }
+                    // A FK do benefício é SET_NULL desde a v42: as linhas já não somem sozinhas quando os
+                    // benefícios são limpos acima, então a tabela é esvaziada antes de regravar o retrato.
+                    utilizacaoDao.clear()
                     utilizacaoDao.insertAll(restoredUtilizacoes)
                 }
                 if (active(BackupSection.FLIGHTS)) {

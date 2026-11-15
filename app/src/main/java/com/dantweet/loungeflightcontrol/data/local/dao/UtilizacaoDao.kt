@@ -35,6 +35,9 @@ interface UtilizacaoDao {
     @Query("DELETE FROM utilizacoes WHERE id = :id")
     suspend fun deleteById(id: String)
 
+    @Query("DELETE FROM utilizacoes WHERE beneficioId = :beneficioId")
+    suspend fun deleteByBeneficio(beneficioId: String)
+
     @Query("DELETE FROM utilizacoes")
     suspend fun clear()
 }

@@ -7,6 +7,56 @@ import com.dantweet.loungeflightcontrol.domain.util.LegacyParticipantRow
 import com.dantweet.loungeflightcontrol.domain.util.PersonLinkPlanner
 import com.dantweet.loungeflightcontrol.domain.util.formatPersonName
 
+val MIGRATION_41_42 = object : Migration(41, 42) {
+    override fun migrate(database: SupportSQLiteDatabase) {
+        // AJUSTE (excluir cartão preserva o histórico): `utilizacoes.beneficioId` passa de
+        // NOT NULL / ON DELETE CASCADE para anulável / ON DELETE SET NULL, e a tabela ganha a
+        // identificação histórica do cartão e do benefício (programa). O SQLite não altera FK
+        // no lugar: recria a tabela, copia e troca. Nenhuma utilização existente é descartada;
+        // os campos históricos nascem preenchidos com o cadastro atual (nulos se o cartão ou o
+        // programa já não existir).
+        database.execSQL(
+            "CREATE TABLE IF NOT EXISTS `utilizacoes_new` (" +
+                "`id` TEXT NOT NULL, " +
+                "`salaVipId` TEXT, " +
+                "`beneficioId` TEXT, " +
+                "`cardId` TEXT NOT NULL, " +
+                "`programaId` TEXT NOT NULL, " +
+                "`dataHora` INTEGER NOT NULL, " +
+                "`acompanhantes` INTEGER NOT NULL, " +
+                "`consumoTotal` INTEGER NOT NULL, " +
+                "`numeroVoo` TEXT NOT NULL, " +
+                "`observacoes` TEXT NOT NULL, " +
+                "`cardNome` TEXT, " +
+                "`cardBanco` TEXT, " +
+                "`cardLast4` TEXT, " +
+                "`programaNome` TEXT, " +
+                "PRIMARY KEY(`id`), " +
+                "FOREIGN KEY(`salaVipId`) REFERENCES `salas_vip`(`id`) " +
+                "ON UPDATE NO ACTION ON DELETE SET NULL , " +
+                "FOREIGN KEY(`beneficioId`) REFERENCES `beneficios`(`id`) " +
+                "ON UPDATE NO ACTION ON DELETE SET NULL )"
+        )
+        database.execSQL(
+            "INSERT INTO utilizacoes_new " +
+                "(id, salaVipId, beneficioId, cardId, programaId, dataHora, acompanhantes, consumoTotal, numeroVoo, observacoes, " +
+                "cardNome, cardBanco, cardLast4, programaNome) " +
+                "SELECT u.id, u.salaVipId, u.beneficioId, u.cardId, u.programaId, u.dataHora, u.acompanhantes, u.consumoTotal, " +
+                "u.numeroVoo, u.observacoes, " +
+                "(SELECT c.name FROM cards c WHERE c.id = u.cardId), " +
+                "(SELECT c.bank FROM cards c WHERE c.id = u.cardId), " +
+                "(SELECT c.last4 FROM cards c WHERE c.id = u.cardId), " +
+                "(SELECT p.name FROM programs p WHERE p.id = u.programaId) " +
+                "FROM utilizacoes u"
+        )
+        database.execSQL("DROP TABLE utilizacoes")
+        database.execSQL("ALTER TABLE utilizacoes_new RENAME TO utilizacoes")
+        database.execSQL("CREATE INDEX IF NOT EXISTS `index_utilizacoes_salaVipId` ON `utilizacoes` (`salaVipId`)")
+        database.execSQL("CREATE INDEX IF NOT EXISTS `index_utilizacoes_beneficioId` ON `utilizacoes` (`beneficioId`)")
+        database.execSQL("CREATE INDEX IF NOT EXISTS `index_utilizacoes_cardId` ON `utilizacoes` (`cardId`)")
+    }
+}
+
 val MIGRATION_40_41 = object : Migration(40, 41) {
     override fun migrate(database: SupportSQLiteDatabase) {
         // AJUSTE (Cadastro Global de Pessoas): tabela nova `people` + coluna `personId`
@@ -746,5 +796,5 @@ val ALL_MIGRATIONS = arrayOf(
     MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20,
     MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25, MIGRATION_25_26, MIGRATION_26_27, MIGRATION_27_28, MIGRATION_28_29, MIGRATION_29_30,
     MIGRATION_30_31, MIGRATION_31_32, MIGRATION_32_33, MIGRATION_33_34, MIGRATION_34_35, MIGRATION_35_36, MIGRATION_36_37, MIGRATION_37_38, MIGRATION_38_39, MIGRATION_39_40,
-    MIGRATION_40_41
+    MIGRATION_40_41, MIGRATION_41_42
 )

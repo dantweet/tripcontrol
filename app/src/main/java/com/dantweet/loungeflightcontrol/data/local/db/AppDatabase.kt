@@ -75,7 +75,7 @@ import com.dantweet.loungeflightcontrol.data.local.entity.UtilizacaoEntity
         TravelGuideEntryEntity::class,
         PersonEntity::class,
     ],
-    version = 41,
+    version = 42,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {

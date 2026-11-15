@@ -23,6 +23,7 @@ import javax.inject.Inject
 
 data class AccessOptionUi(
     val cardName: String,
+    val cardLast4: String,
     val program: ProgramEntity,
     val saldo: CardSaldo
 )
@@ -67,7 +68,8 @@ class LoungeDetailViewModel @Inject constructor(
                         CardSaldo.Finite(total = total, used = (total - remaining).coerceAtLeast(0))
                     }
                     AccessOptionUi(
-                        cardName = "${option.card.name} - ${option.card.bank}",
+                        cardName = "${option.card.name} ${option.card.bank}",
+                        cardLast4 = option.card.last4,
                         program = option.program,
                         saldo = saldo
                     )

@@ -41,7 +41,9 @@ class CardsViewModel @Inject constructor(
         utilizacaoRepository.getAll()
     ) { cards, programs, beneficios, salas, utilizacoes ->
         val programById = programs.associateBy { it.id }
-        val items = cards.map { card ->
+        // Mais recente primeiro, pela data ORIGINAL de cadastro (createdAt nunca muda na edição).
+        // Ordenado aqui, e não no DAO, porque getActiveCards() também alimenta outras telas.
+        val items = cards.sortedByDescending { it.createdAt }.map { card ->
             val bens = beneficios.filter { it.cardId == card.id }
             val cardProgramIds = bens.map { it.programId }.toSet()
             val cardPrograms = cardProgramIds.mapNotNull { programById[it] }

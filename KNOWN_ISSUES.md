@@ -328,6 +328,14 @@ As bandeiras exibidas no bloco lateral do card de Viagens (`domain/util/CountryF
 
 **Possível solução:** fora de escopo por ora — mesma dependência já descrita para outras features estruturadas (ex.: filtro "Próxima viagem"/"Próximo voo" em Salas VIP), resolvida apenas quando o usuário reabre e salva a viagem através do seletor de cidade.
 
+### LIM-017 — Histórico de cartões excluídos antes da v3.3.70 não é recuperável
+
+Até a v3.3.69, excluir um cartão apagava em cascata o histórico de utilizações dele. A partir da v3.3.70 (banco 42) o histórico é preservado, mas as utilizações de cartões excluídos em versões anteriores já não existem no banco e a migração não tem como recriá-las (só voltam restaurando um backup anterior à exclusão). Remover um único programa na edição do cartão continua, por decisão de escopo, apagando o histórico daquele programa (com aviso).
+
+### LIM-018 — Teclado, rolagem e retorno em "Selecionar pessoas" sem validação em dispositivo (v3.3.70)
+
+As correções da v3.3.70 no painel "Selecionar pessoas" (campo de nome acima do teclado, rolagem contínua da lista e retorno de "Gerenciar pessoas") foram feitas por análise do código — a gravação de tela que motivou o pedido não estava acessível e o Robolectric não reproduz teclado, gestos nem transições. Validar com a seção 55 do `TEST_CHECKLIST.md`; se o retorno de "Gerenciar pessoas" ainda exigir dois toques em Voltar, investigar o tratamento de Voltar da própria tela Pessoas.
+
 ---
 
 ## 3. Technical Debt

@@ -23,6 +23,24 @@ O versionamento segue o padrão [Semantic Versioning](https://semver.org/):
 
 > **Nota de lacuna documental (adicionada nesta rodada):** entre a v3.3.23 (`versionCode` 127) e o início desta rodada, o ícone do Lock de backup foi renomeado de ❄️/"Freeze" para 🔒/"Lock" em código e documentação (sem build/versão própria, a pedido explícito) — a entrada abaixo já reflete a nomenclatura "Lock" desde o início.
 
+## [3.3.70] — 2026-11-14
+
+### Cartões: histórico preservado na exclusão, ordem por cadastro e identificação completa; Pessoas: teclado, retorno e rolagem
+
+**Banco 41 → 42** (`MIGRATION_41_42`). Formato de backup inalterado (os campos novos da utilização são opcionais).
+
+- **Excluir um cartão preserva o histórico de utilizações.** Antes, excluir o cartão apagava em cascata os benefícios **e** todo o histórico (FK `utilizacoes.beneficioId` com `ON DELETE CASCADE`). Agora os benefícios continuam sendo excluídos, mas as utilizações ficam: a FK passou a `ON DELETE SET NULL` (`beneficioId` anulável) e cada utilização guarda a identificação histórica do cartão e do benefício — `cardNome`, `cardBanco`, `cardLast4` e `programaNome`. Esses campos são gravados ao registrar a utilização e reafirmados na exclusão do cartão (`CardDao.deletePreservingHistory`, numa única transação). O Histórico mostra o cartão excluído pelo nome e pelos quatro últimos dígitos gravados (em vez de "Cartão removido") e continua mostrando o nome do programa/benefício.
+- **Migração:** recria `utilizacoes` copiando todas as linhas (nenhuma utilização é descartada) e preenche os campos históricos a partir do cadastro atual de cartões e programas. Utilizações de cartões que **já** tinham sido excluídos antes desta versão não existem mais no banco (eram apagadas pela regra antiga) e não podem ser recuperadas.
+- **Diálogo de exclusão do cartão:** informa que os benefícios serão removidos permanentemente e que o histórico de utilizações será preservado (pt/en/es).
+- **Remover um programa na edição do cartão** não mudou: continua pedindo confirmação e apagando o histórico daquele programa (agora de forma explícita, já que a FK deixou de fazer isso sozinha).
+- **Meus Cartões em ordem de cadastro:** do mais recente para o mais antigo, pela data original de inclusão (`createdAt`, que a edição nunca altera). A ordenação é feita em `CardsViewModel`; as demais telas que listam cartões não mudaram.
+- **Confirmação de acesso (detalhe da sala VIP):** cada cartão elegível aparece como `Nome Banco**1234` (ex.: `Elo Diners Bradesco**2926`). Nome e banco quebram linha quando longos; os quatro últimos dígitos nunca quebram nem são cortados.
+- **Teclado em "Cadastrar nova pessoa" (Selecionar pessoas):** a correção da v3.3.69 deixava o conteúdo rolável, mas o campo focado só garantia a linha do cursor — parte do campo e os botões ficavam atrás do teclado. Agora a folha tem cabeçalho e rodapé fixos e só a lista de pessoas cede altura quando o teclado abre, então o campo de nome e Cancelar/Salvar ficam inteiros acima do teclado. Em telas muito baixas o rodapé rola e o formulário é trazido à vista automaticamente.
+- **Rolagem da lista de pessoas:** a rolagem externa adicionada na v3.3.69 em volta da `LazyColumn` disputava o gesto com ela e fazia a lista parar em blocos. Foi removida — a lista volta a ser a única área rolável daquele trecho.
+- **Retorno de "Gerenciar pessoas":** a folha (uma janela por cima da navegação) ficava montada durante a transição de ida e era remontada durante a de volta. Agora ela sai no toque e reaparece quando a tela da viagem volta ao primeiro plano, com as marcações preservadas e a lista atualizada.
+- **Verificação:** `testDebugUnitTest` com 54 classes / 315 testes / 0 falhas, incluindo dois testes novos (`CardDeletePreservesHistoryRobolectricTest`: exclusão de cartão com FKs reais e a migração 41→42). O comportamento do teclado, da rolagem e da navegação depende de validação em dispositivo (TEST_CHECKLIST seção 55).
+- Arquivos: `UtilizacaoEntity.kt`, `AppDatabase.kt`, `AppMigrations.kt`, `CardDao.kt`, `UtilizacaoDao.kt`, `CardRepository.kt`, `UtilizacaoRepository.kt`, `BackupManager.kt`, `CardsViewModel.kt`, `CardEditViewModel.kt`, `CardDeleteDialog.kt`, `RegistrarUtilizacaoViewModel.kt`, `HistoryViewModel.kt`, `LoungeDetailViewModel.kt`, `LoungeDetailScreen.kt`, `PeoplePickerSheet.kt`, `TravelEditScreen.kt`, `strings.xml` (pt/en/es), `app/schemas/.../42.json`.
+
 ## [3.3.69] — 2026-11-14
 
 ### Correção: teclado cobria o formulário "Cadastrar nova pessoa" em Selecionar pessoas

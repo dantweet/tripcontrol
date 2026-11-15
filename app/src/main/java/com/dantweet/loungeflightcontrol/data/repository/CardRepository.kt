@@ -18,5 +18,6 @@ class CardRepository @Inject constructor(
 
     suspend fun update(card: CardEntity) = cardDao.update(card)
 
-    suspend fun delete(card: CardEntity) = cardDao.delete(card)
+    /** Remove o cartão e seus benefícios; o histórico de utilizações é preservado. */
+    suspend fun delete(card: CardEntity) = cardDao.deletePreservingHistory(card)
 }

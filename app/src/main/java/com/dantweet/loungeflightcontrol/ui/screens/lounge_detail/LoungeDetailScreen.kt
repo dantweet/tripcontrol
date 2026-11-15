@@ -660,12 +660,26 @@ private fun AccessSheetContent(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = option.cardName,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.weight(1f)
-                        )
+                        // "Nome Banco**1234": nome e banco quebram linha quando longos; os quatro
+                        // últimos dígitos nunca quebram nem encolhem, ficando sempre visíveis ao fim.
+                        Row(
+                            modifier = Modifier.weight(1f).padding(end = Space8),
+                            verticalAlignment = Alignment.Bottom
+                        ) {
+                            Text(
+                                text = option.cardName,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.weight(1f, fill = false)
+                            )
+                            Text(
+                                text = "**${option.cardLast4}",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
                         ProgramChip(program = option.program, showFullName = true)
                     }
                     AccessDots(saldo = option.saldo)

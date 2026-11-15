@@ -529,7 +529,7 @@
     <string name="cards_delete_detailed_utilizacoes">%1$d recorded usage(s)</string>
     <string name="cards_delete_detailed_consequence_title">Deleting it will permanently remove:</string>
     <string name="cards_delete_detailed_consequence_benefits">all benefits</string>
-    <string name="cards_delete_detailed_consequence_utilizacoes">all associated usage history</string>
+    <string name="cards_delete_detailed_consequence_utilizacoes">The usage history will be kept and remains available in History.</string>
     <string name="cards_accessible_lounges">Accessible Lounges</string>
     <string name="cards_no_lounges">No lounges registered for this card</string>
     <string name="cards_see_all_lounges">See all lounges</string>

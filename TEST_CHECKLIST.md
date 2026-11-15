@@ -2423,6 +2423,32 @@ Revertido junto com 12.7. O comportamento **atual** (seção única expansível,
 
 ---
 
+## 55. Cartões (histórico, ordem, identificação) e Selecionar pessoas (v3.3.70)
+
+> Coberto por teste automatizado: exclusão de cartão preservando o histórico e migração 41→42. Os itens de interface abaixo dependem de validação manual em dispositivo.
+
+**Cartões**
+- [ ] Atualizar o app sobre uma instalação com histórico: todas as utilizações continuam no Histórico, com cartão e programa corretos
+- [ ] Excluir um cartão com utilizações: o diálogo informa que os benefícios serão removidos e que o histórico será preservado
+- [ ] Após excluir, o Histórico continua mostrando as utilizações com o nome do cartão e os quatro últimos dígitos (não "Cartão removido") e o nome do programa
+- [ ] Os benefícios do cartão excluído somem; os saldos dos demais cartões não mudam
+- [ ] Editar e excluir uma utilização de cartão já excluído funciona normalmente
+- [ ] Remover um programa na edição do cartão continua pedindo confirmação e apagando o histórico daquele programa
+- [ ] Backup → restaurar com histórico de cartão excluído: as utilizações voltam com a mesma identificação
+- [ ] Meus Cartões: mais recente no topo; cadastrar um novo o coloca em primeiro; editar um cartão não muda a posição
+- [ ] Detalhe da sala → verificar acesso: cada cartão aparece como "Nome Banco**1234"
+- [ ] Cartão com nome/banco muito longos: o texto quebra linha, os quatro dígitos ficam visíveis e nada se sobrepõe ao selo do programa
+
+**Selecionar pessoas**
+- [ ] "Cadastrar nova pessoa" com o teclado aberto: campo de nome inteiro acima do teclado, Cancelar/Salvar acessíveis, dá para digitar e salvar sem fechar o teclado
+- [ ] Repetir em tela pequena e com fonte grande: o formulário continua alcançável (rola se necessário)
+- [ ] Rolar a lista de pessoas do início ao fim num gesto contínuo, sem paradas em blocos; busca e marcações continuam funcionando
+- [ ] "Gerenciar pessoas" → voltar (seta e botão do sistema): retorna direto ao painel de seleção, num único Voltar, com as marcações preservadas
+- [ ] Renomear, inativar ou reativar uma pessoa em "Gerenciar pessoas" e voltar: a lista do painel reflete a alteração
+- [ ] Fechar o painel (Voltar, arrastar ou Confirmar) continua funcionando como antes
+
+---
+
 ## Resultado Final
 
 ```
