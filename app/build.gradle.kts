@@ -40,8 +40,8 @@ android {
         applicationId = "com.dantweet.loungeflightcontrol"
         minSdk = 26
         targetSdk = 36
-        versionCode = 174
-        versionName = "3.3.70"
+        versionCode = 175
+        versionName = "3.3.71"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true

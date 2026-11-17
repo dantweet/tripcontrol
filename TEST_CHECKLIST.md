@@ -2449,6 +2449,17 @@ Revertido junto com 12.7. O comportamento **atual** (seção única expansível,
 
 ---
 
+## 56. Ícone das notificações (v3.3.71)
+
+> Coberto por teste automatizado (`FlightNotificationIconRobolectricTest`): ícone usado, propriedades da notificação e orientação do vetor renderizado. Os itens abaixo dependem de validação manual em dispositivo.
+
+- [ ] Receber uma notificação de voo: o avião na barra de status aponta para a direita e não se confunde com o ícone de modo avião
+- [ ] O mesmo ícone aparece, apontando para a direita, na gaveta de notificações e na tela de bloqueio
+- [ ] Repetir em tema claro e escuro e, se possível, em Android 8–9 e 13+: o ícone continua monocromático e nítido
+- [ ] Títulos, textos, som/vibração e o toque para abrir o voo continuam como antes
+
+---
+
 ## Resultado Final
 
 ```
