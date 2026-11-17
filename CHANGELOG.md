@@ -23,6 +23,14 @@ O versionamento segue o padrão [Semantic Versioning](https://semver.org/):
 
 > **Nota de lacuna documental (adicionada nesta rodada):** entre a v3.3.23 (`versionCode` 127) e o início desta rodada, o ícone do Lock de backup foi renomeado de ❄️/"Freeze" para 🔒/"Lock" em código e documentação (sem build/versão própria, a pedido explícito) — a entrada abaixo já reflete a nomenclatura "Lock" desde o início.
 
+## [3.3.71] — 2026-11-17
+
+### Notificações: avião do ícone da barra de status aponta para a direita
+
+- O pequeno ícone das notificações (`ic_flight_notif`, vetor usado como `smallIcon` em `FlightAlarmReceiver`) apontava para cima e podia ser confundido com o símbolo de modo avião do sistema. O mesmo desenho agora é girado 90° no sentido horário em torno do centro (`<group android:rotation="90">`), e o avião aponta para a direita. Silhueta, tamanho, cor (branco sobre transparente) e todas as notificações que usam o ícone continuam iguais, exceto a orientação.
+- Nenhuma mudança em textos, canais, prioridades, agendamentos ou regras de disparo das notificações. Ícone do app, imagens de aviões e logos de companhias não foram alterados.
+- Teste novo `FlightNotificationIconRobolectricTest`: notificação continua montada igual (ícone, canal, título, texto, prioridade, auto-cancelamento, intent), alarme vencido continua descartado e o vetor renderizado tem o nariz à direita e só pixels brancos.
+
 ## [3.3.70] — 2026-11-14
 
 ### Cartões: histórico preservado na exclusão, ordem por cadastro e identificação completa; Pessoas: teclado, retorno e rolagem
