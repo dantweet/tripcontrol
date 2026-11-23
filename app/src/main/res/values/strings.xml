@@ -206,6 +206,7 @@
     <string name="expense_split_equal">Igual</string>
     <string name="expense_split_custom">Personalizada</string>
     <string name="expense_save">Salvar despesa</string>
+    <string name="expense_save_error">Não foi possível salvar a despesa. Tente novamente.</string>
     <string name="expense_currency_selector_title">Moeda</string>
     <string name="expense_error_description_required">Informe uma descrição.</string>
     <string name="expense_error_amount_required">Informe um valor maior que zero.</string>

@@ -196,6 +196,7 @@
     <string name="expense_split_equal">Igual</string>
     <string name="expense_split_custom">Personalizada</string>
     <string name="expense_save">Guardar gasto</string>
+    <string name="expense_save_error">No se pudo guardar el gasto. Inténtalo de nuevo.</string>
     <string name="expense_currency_selector_title">Moneda</string>
     <string name="expense_error_description_required">Ingrese una descripción.</string>
     <string name="expense_error_amount_required">Ingrese un valor mayor que cero.</string>

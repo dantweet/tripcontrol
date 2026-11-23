@@ -196,6 +196,7 @@
     <string name="expense_split_equal">Equal</string>
     <string name="expense_split_custom">Custom</string>
     <string name="expense_save">Save expense</string>
+    <string name="expense_save_error">Could not save the expense. Please try again.</string>
     <string name="expense_currency_selector_title">Currency</string>
     <string name="expense_error_description_required">Enter a description.</string>
     <string name="expense_error_amount_required">Enter an amount greater than zero.</string>
