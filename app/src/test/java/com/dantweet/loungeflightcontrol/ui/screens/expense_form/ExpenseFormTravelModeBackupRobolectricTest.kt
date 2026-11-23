@@ -191,13 +191,16 @@ class ExpenseFormTravelModeBackupRobolectricTest {
         fillAndSave(vm, "Despesa 1")
         val firstId = awaitWorkInfos { it.isNotEmpty() }.single().id
 
-        fillAndSave(vm, "Despesa 2")
+        // v3.3.72: cada despesa é um formulário novo (como no app) — o mesmo formulário só grava uma vez.
+        val vm2 = viewModel(travelId).also { it.uiState.first { s -> s.loaded } }
+        fillAndSave(vm2, "Despesa 2")
         val afterSecond = awaitWorkInfos { infos -> infos.isNotEmpty() && infos.none { it.id == firstId } }
         assertEquals("ExistingWorkPolicy.REPLACE deve manter só 1 entrada para o trabalho único", 1, afterSecond.size)
         assertNotEquals("o reagendamento deve gerar um novo WorkRequest (janela de 30s reiniciada)", firstId, afterSecond.single().id)
 
         val secondId = afterSecond.single().id
-        fillAndSave(vm, "Despesa 3")
+        val vm3 = viewModel(travelId).also { it.uiState.first { s -> s.loaded } }
+        fillAndSave(vm3, "Despesa 3")
         val afterThird = awaitWorkInfos { infos -> infos.isNotEmpty() && infos.none { it.id == secondId } }
         assertEquals(1, afterThird.size)
         assertEquals(3, expenseRepository.getByTripList(travelId).size)

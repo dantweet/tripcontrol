@@ -18,11 +18,13 @@ import com.dantweet.loungeflightcontrol.data.repository.TravelRepository
 import com.dantweet.loungeflightcontrol.data.repository.TripParticipantRepository
 import com.dantweet.loungeflightcontrol.domain.model.ExpenseCurrency
 import com.dantweet.loungeflightcontrol.domain.usecase.ExpenseSplitCalculator
+import com.dantweet.loungeflightcontrol.domain.usecase.RecurringParticipantGroup
 import com.dantweet.loungeflightcontrol.domain.util.ExpenseCategoryKeywordMatcher
 import com.dantweet.loungeflightcontrol.domain.util.MoneyInput
 import com.dantweet.loungeflightcontrol.ui.navigation.Screen
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,6 +33,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
@@ -63,7 +66,13 @@ data class ExpenseFormUiState(
     // de origem (Hospedagem/Aluguel/Outro Transporte) já saiba, antes mesmo
     // do usuário salvar aqui, qual será o id da despesa vinculada. Nulo em
     // toda despesa nova criada normalmente (não afetado).
-    val forcedId: String? = null
+    val forcedId: String? = null,
+    // AJUSTE (salvamento duplicado, v3.3.72): true do primeiro toque em "Salvar despesa" até a
+    // gravação terminar — o botão fica desabilitado. A trava de verdade está no ViewModel
+    // (saveInProgress); isto é só o reflexo visual.
+    val isSaving: Boolean = false,
+    /** A última tentativa de salvar falhou: mostra o aviso; o formulário continua preenchido. */
+    val saveFailed: Boolean = false
 ) {
     val amountMinor: Long? get() = MoneyInput.parseToMinor(amountRawText)
     val descriptionValid: Boolean get() = description.isNotBlank()
@@ -164,6 +173,15 @@ class ExpenseFormViewModel @Inject constructor(
     val travelId: String = requireNotNull(savedStateHandle.get<String>(Screen.ExpenseForm.ARG_TRAVEL_ID))
     private val expenseId: String? = savedStateHandle.get<String>(Screen.ExpenseForm.ARG_EXPENSE_ID)
 
+    // AJUSTE (salvamento duplicado, v3.3.72): execução única de save(). Antes, cada toque abria uma
+    // corrotina nova com um UUID novo — toques rápidos gravavam a mesma despesa várias vezes.
+    // compareAndSet garante que só um salvamento roda por vez; depois de um sucesso a trava não é
+    // liberada (o formulário está saindo), e numa falha é liberada para permitir nova tentativa.
+    private val saveInProgress = AtomicBoolean(false)
+    // Id da despesa NOVA, sorteado uma vez por formulário: mesmo que duas gravações escapassem da
+    // trava, a segunda atualizaria o mesmo registro em vez de criar outro.
+    private val newExpenseId: String = UUID.randomUUID().toString()
+
     private val _uiState = MutableStateFlow(ExpenseFormUiState(isEditing = expenseId != null))
     val uiState: StateFlow<ExpenseFormUiState> = _uiState.asStateFlow()
 
@@ -228,6 +246,9 @@ class ExpenseFormViewModel @Inject constructor(
                     )
                 }
             } else {
+                // AJUSTE (grupo recorrente, v3.3.72): se as últimas despesas desta viagem foram
+                // divididas sempre entre as mesmas pessoas, a nova já começa com esse grupo.
+                val recurringGroup = recurringParticipantGroup(participants.map { p -> p.id }.toSet())
                 _uiState.update {
                     it.copy(
                         forcedId = prefill?.expenseId,
@@ -251,12 +272,23 @@ class ExpenseFormViewModel @Inject constructor(
                         // pré-selecionado. É apenas o preenchimento inicial: o usuário
                         // continua livre para marcar/desmarcar qualquer viajante ou "Todos",
                         // como em qualquer despesa.
-                        selectedParticipantIds = setOfNotNull(owner?.id),
+                        // AJUSTE (grupo recorrente, v3.3.72): quando há um grupo recorrente
+                        // na viagem (ver RecurringParticipantGroup), ele substitui esse padrão.
+                        selectedParticipantIds = recurringGroup ?: setOfNotNull(owner?.id),
                         loaded = true
                     )
                 }
             }
         }
+    }
+
+    /** Grupo recorrente das despesas DESTA viagem, da registrada mais recentemente para a mais antiga. */
+    private suspend fun recurringParticipantGroup(currentParticipantIds: Set<String>): Set<String>? {
+        val recent = expenseRepository.getByTripList(travelId)
+            .sortedByDescending { e -> e.createdAt }
+            .take(RecurringParticipantGroup.REQUIRED_CONSECUTIVE)
+        val groups = recent.map { e -> expenseRepository.getSharesByExpenseList(e.id).map { sh -> sh.participantId }.toSet() }
+        return RecurringParticipantGroup.find(groups, currentParticipantIds)
     }
 
     fun setDescription(value: String) = _uiState.update { state ->
@@ -294,8 +326,12 @@ class ExpenseFormViewModel @Inject constructor(
     // automática a partir daqui, nesta sessão de formulário.
     fun setCategory(value: String?) = _uiState.update { it.copy(category = value, categoryManuallySet = true) }
 
-    fun setPayer(participant: TripParticipantEntity) = _uiState.update {
-        it.copy(payerId = participant.id, payerName = participant.name)
+    // AJUSTE ("Pago por" -> "Dividir entre", v3.3.72): quem pagou entra no rateio se ainda não
+    // estiver; ninguém é removido e o usuário pode desmarcá-lo depois em "Dividir entre".
+    fun setPayer(participant: TripParticipantEntity) = _uiState.update { state ->
+        val withPayer = state.copy(payerId = participant.id, payerName = participant.name)
+        if (participant.id in state.selectedParticipantIds) withPayer
+        else withPayer.resetToEqualOnParticipantChange(state.selectedParticipantIds + participant.id)
     }
 
     fun toggleParticipant(participantId: String) = _uiState.update { state ->
@@ -350,11 +386,20 @@ class ExpenseFormViewModel @Inject constructor(
             return
         }
         val total = state.amountMinor ?: return
+        if (!saveInProgress.compareAndSet(false, true)) return
+        _uiState.update { it.copy(isSaving = true, saveFailed = false) }
         viewModelScope.launch {
-            val id = expenseId ?: state.forcedId ?: UUID.randomUUID().toString()
+            val id = expenseId ?: state.forcedId ?: newExpenseId
+            // LIM-019 (v3.3.73): numa edição, mantém a data de registro original. Antes o
+            // ExpenseEntity era montado sem createdAt e a edição gravava a hora atual — a
+            // despesa editada mudava de posição na ordem "por registro" e passava a contar
+            // como a mais recente para o grupo recorrente.
+            val createdAt = runCatching { expenseRepository.getById(id)?.createdAt }.getOrNull()
+                ?: System.currentTimeMillis()
             val expense = ExpenseEntity(
                 id = id,
                 tripId = travelId,
+                createdAt = createdAt,
                 description = state.description.trim(),
                 amountMinor = total,
                 currency = state.currency.code,
@@ -372,7 +417,8 @@ class ExpenseFormViewModel @Inject constructor(
             // ele pagou a despesa inteira, então não faz sentido "dever a si
             // mesmo". Só se aplica quando ele já está no rateio (nunca o
             // adiciona automaticamente — resolvedShares() já reflete só
-            // selectedParticipantIds, sem alteração aqui).
+            // selectedParticipantIds, sem alteração aqui; desde a v3.3.72 é o
+            // setPayer que o inclui em "Dividir entre" ao trocar o pagador).
             val shares = resolvedShares.map { (participantId, amount) ->
                 ExpenseShareEntity(
                     id = UUID.randomUUID().toString(),
@@ -383,7 +429,16 @@ class ExpenseFormViewModel @Inject constructor(
                     isPaid = participantId == state.payerId
                 )
             }
-            expenseRepository.save(expense, shares)
+            try {
+                expenseRepository.save(expense, shares)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Falha: nada foi gravado (transação); libera a trava e mantém o formulário como está.
+                saveInProgress.set(false)
+                _uiState.update { it.copy(isSaving = false, saveFailed = true) }
+                return@launch
+            }
             // AJUSTE 3 (Backup no Modo Viagem — debounce de 30s): a despesa já
             // está salva no Room na linha acima — onSaved() dispara AGORA, sem
             // esperar nada relacionado a backup/upload (antes, `runCatching {

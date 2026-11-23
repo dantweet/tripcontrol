@@ -336,6 +336,12 @@ Até a v3.3.69, excluir um cartão apagava em cascata o histórico de utilizaç�
 
 As correções da v3.3.70 no painel "Selecionar pessoas" (campo de nome acima do teclado, rolagem contínua da lista e retorno de "Gerenciar pessoas") foram feitas por análise do código — a gravação de tela que motivou o pedido não estava acessível e o Robolectric não reproduz teclado, gestos nem transições. Validar com a seção 55 do `TEST_CHECKLIST.md`; se o retorno de "Gerenciar pessoas" ainda exigir dois toques em Voltar, investigar o tratamento de Voltar da própria tela Pessoas.
 
+### LIM-019 — Editar uma despesa muda sua data de registro (`createdAt`) (identificado na v3.3.72) — ✅ RESOLVIDO na v3.3.73
+
+`ExpenseFormViewModel.save()` monta um `ExpenseEntity` novo sem repassar o `createdAt` original, então toda edição grava a hora da edição como `createdAt`. Efeitos: a ordem de despesas com a mesma data na lista muda após uma edição, e o grupo recorrente da v3.3.72 (que olha as 3 despesas registradas mais recentemente) passa a contar a despesa editada como a mais recente. Não corrigido nesta rodada por estar fora do escopo pedido; a correção seria preservar o `createdAt` da despesa carregada na edição.
+
+**Resolução (v3.3.73):** o `save()` agora repassa o `createdAt` já gravado para o mesmo id. Despesas editadas antes da v3.3.73 continuam com a data da última edição, porque a original não foi guardada.
+
 ---
 
 ## 3. Technical Debt

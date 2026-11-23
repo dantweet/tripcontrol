@@ -23,6 +23,26 @@ O versionamento segue o padrão [Semantic Versioning](https://semver.org/):
 
 > **Nota de lacuna documental (adicionada nesta rodada):** entre a v3.3.23 (`versionCode` 127) e o início desta rodada, o ícone do Lock de backup foi renomeado de ❄️/"Freeze" para 🔒/"Lock" em código e documentação (sem build/versão própria, a pedido explícito) — a entrada abaixo já reflete a nomenclatura "Lock" desde o início.
 
+## [3.3.73] — 2026-11-23
+
+### Despesas: editar não muda mais a data de registro (LIM-019)
+
+- Ao editar uma despesa, o `ExpenseFormViewModel.save()` montava o registro sem o `createdAt` original, e a edição gravava a hora atual. Agora a data de registro original é mantida; despesas novas continuam recebendo a hora do cadastro.
+- Efeitos corrigidos: a ordem "por registro" da lista de Despesas não muda mais depois de uma edição, e uma despesa antiga editada não passa a contar como a mais recente para o grupo recorrente da v3.3.72.
+- Despesas já editadas em versões anteriores continuam com a data da última edição (a data original não foi guardada em lugar nenhum e não pode ser recuperada).
+- Testes novos em `ExpenseFormSaveAndParticipantsRobolectricTest` (edição mantém `createdAt` e não quebra o padrão; despesa nova recebe a hora atual).
+
+## [3.3.72] — 2026-11-23
+
+### Despesas: sem salvamento duplicado; "Pago por" entra em "Dividir entre"; grupo recorrente por viagem
+
+Sem mudança de banco (continua na versão 42) nem de formato de backup.
+
+- **Salvamento duplicado corrigido.** Causa raiz: cada toque em "Salvar despesa" abria uma gravação nova no `ExpenseFormViewModel.save()`, cada uma com um id novo — toques rápidos criavam a mesma despesa várias vezes. Agora o salvamento tem execução única (`AtomicBoolean` no ViewModel): só o primeiro toque grava, os demais são ignorados enquanto ele roda, e depois de um sucesso o formulário não grava de novo (a tela já está saindo). A despesa nova também usa um id sorteado uma vez por formulário, então mesmo uma segunda gravação apenas atualizaria o mesmo registro. O botão fica desabilitado durante a gravação. Se a gravação falhar, aparece "Não foi possível salvar a despesa. Tente novamente.", o formulário continua preenchido e o botão volta a funcionar.
+- **"Pago por" → "Dividir entre".** Escolher alguém em "Pago por" acrescenta essa pessoa a "Dividir entre" se ela ainda não estiver lá; ninguém é removido e ela pode ser desmarcada depois. Como qualquer mudança de participantes, uma divisão personalizada volta para igual.
+- **Grupo recorrente por viagem.** Se as 3 despesas registradas mais recentemente na viagem foram divididas exatamente entre as mesmas pessoas (2 ou mais, todas ainda viajantes da viagem), a próxima despesa nova dessa viagem já abre com esse grupo em "Dividir entre". Uma despesa com outro grupo quebra o padrão até ele se repetir 3 vezes de novo. Sem padrão, continua só o proprietário. Nada é gravado além das próprias despesas — o padrão é recalculado a cada formulário novo, a partir delas, e nunca altera despesas existentes nem usa outras viagens.
+- Testes: `ExpenseFormSaveAndParticipantsRobolectricTest` (11) e `RecurringParticipantGroupTest` (6). `ExpenseFormTravelModeBackupRobolectricTest` passou a abrir um formulário novo para cada despesa, como no app (antes gravava três despesas com o mesmo formulário, o que agora é bloqueado).
+
 ## [3.3.71] — 2026-11-17
 
 ### Notificações: avião do ícone da barra de status aponta para a direita

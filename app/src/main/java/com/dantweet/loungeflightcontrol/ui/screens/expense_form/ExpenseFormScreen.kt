@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -236,12 +238,17 @@ fun ExpenseFormScreen(
                     .padding(horizontal = Space16, vertical = Space12)
                     .navigationBarsPadding()
             ) {
+                if (state.saveFailed) {
+                    ErrorText(stringResource(R.string.expense_save_error))
+                    Spacer(Modifier.height(Space8))
+                }
                 PrimaryButton(
                     text = stringResource(R.string.expense_save),
                     onClick = {
                         if (state.canSave) viewModel.save(onSaved) else viewModel.markSaveAttempted()
                     },
-                    enabled = state.canSave
+                    // isSaving: só reflexo visual — a trava contra toques repetidos está no ViewModel.
+                    enabled = state.canSave && !state.isSaving
                 )
             }
         }

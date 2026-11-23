@@ -2460,6 +2460,33 @@ Revertido junto com 12.7. O comportamento **atual** (seção única expansível,
 
 ---
 
+## 57. Despesas: salvamento único, "Pago por" e grupo recorrente (v3.3.72)
+
+> Coberto por teste automatizado (`ExpenseFormSaveAndParticipantsRobolectricTest`, `RecurringParticipantGroupTest`): toques repetidos, falha e nova tentativa, pagador na divisão, padrão de 3 despesas, quebra do padrão, isolamento por viagem e despesas antigas intactas. Os itens abaixo dependem de validação manual em dispositivo.
+
+**Salvar despesa**
+- [ ] Tocar várias vezes rápido em "Salvar despesa": uma única despesa aparece na lista
+- [ ] Durante a gravação o botão fica indisponível; depois do sucesso a tela volta para Despesas como antes
+- [ ] Editar uma despesa e salvar com vários toques: a despesa é atualizada, sem cópia
+
+**Pago por / Dividir entre**
+- [ ] Trocar "Pago por" para outra pessoa: ela é marcada em "Dividir entre" e o proprietário continua marcado
+- [ ] Escolher como pagador alguém já marcado: nada muda
+- [ ] Desmarcar o pagador em "Dividir entre": continua desmarcado e a despesa salva sem ele
+
+**Grupo recorrente**
+- [ ] Registrar 3 despesas seguidas com o mesmo grupo (ex.: 5 pessoas): a 4ª abre com essas 5 marcadas
+- [ ] Desmarcar/marcar pessoas na 4ª despesa funciona normalmente
+- [ ] Registrar uma despesa com outro grupo: a próxima volta a abrir só com o proprietário
+- [ ] Em outra viagem, a despesa nova abre só com o proprietário (padrão não vaza entre viagens)
+- [ ] As despesas já registradas mantêm seus participantes
+
+**Data de registro na edição (v3.3.73)**
+- [ ] Lista de Despesas ordenada por registro: editar uma despesa antiga não a move para o topo
+- [ ] Com um grupo recorrente ativo, editar uma despesa antiga de outro grupo não faz a sugestão sumir
+
+---
+
 ## Resultado Final
 
 ```
