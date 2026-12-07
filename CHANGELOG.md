@@ -23,6 +23,47 @@ O versionamento segue o padrão [Semantic Versioning](https://semver.org/):
 
 > **Nota de lacuna documental (adicionada nesta rodada):** entre a v3.3.23 (`versionCode` 127) e o início desta rodada, o ícone do Lock de backup foi renomeado de ❄️/"Freeze" para 🔒/"Lock" em código e documentação (sem build/versão própria, a pedido explícito) — a entrada abaixo já reflete a nomenclatura "Lock" desde o início.
 
+## [3.3.76] — 2026-12-06
+
+### Voos: portão de embarque inativado
+
+A AeroDataBox (fonte da busca de voos) não informa o portão de voos que saem do Brasil — testado com o servidor publicado: UA 1 (SFO) e UA 2 (SIN) voltam com portão, G3 1744 (BSB, 48 min antes da partida), AA 930 (GRU) e LA 3305 voltam vazios. O app e o servidor estavam corretos; falta a fonte de dados. Até haver uma, a funcionalidade da v3.3.75 fica desligada por uma chave única, `GateFeature.ENABLED = false` (`notifications/GateFeature.kt`).
+
+- O campo Portão sai do cadastro/edição e de Detalhes do Voo: o layout volta a ser o de antes da v3.3.75 (Número do voo | Assento | Buscar voo; Número do voo | Assento).
+- As consultas de 1 minuto antes dos alertas de embarque deixam de ser agendadas. As que a v3.3.75 já tinha agendado são canceladas na próxima reconciliação de alarmes (abertura do app) e, se dispararem antes disso, não fazem nada.
+- Os alertas de embarque mantêm os textos novos, sempre sem número de portão: "LATAM 3456 (GRU→SDU) - Embarque aberto. Dirija-se ao portão." e "Última chamada! Voo LATAM 3456 para SDU. Embarque encerrando. Corra!". Horários sem mudança.
+- Ficam como estão, prontos para religar: coluna `flights.gate` (banco continua na versão 43), leitura de `originGate` na busca e gravação no cadastro (`N/A` quando não há portão), `GateRefresher`/`GateRefreshReceiver`.
+- Para religar: `GateFeature.ENABLED = true` e trocar a fonte do portão no servidor.
+- Testes: `FlightAlarmSchedulingRobolectricTest` volta a esperar 4 alarmes por voo; `GateRefreshRobolectricTest` testa a lógica com a chave ligada e ganhou um teste do estado desligado (9 testes).
+
+## [3.3.75] — 2026-12-06
+
+### Voos: campo Portão e atualização automática do portão nas notificações de embarque
+
+Banco de dados vai para a versão 43 (`MIGRATION_42_43`: coluna `gate` opcional em `flights`). Backups antigos continuam sendo restaurados (o campo fica vazio).
+
+- **Campo Portão** no cadastro/edição de voo, opcional e editável (letras, números, `-` e `/`, até 6 caracteres). No formulário, Assento e Portão ficam numa linha própria, 50% cada (a linha de cima ficou Número do voo + Buscar voo). Na tela Detalhes do Voo, a metade que era do Assento é dividida igualmente entre Assento e Portão.
+- **Busca na API preenche o Portão** com o `originGate` que o backend já devolvia (e o app ignorava); quando a API não informa, o campo recebe `N/A`. Salvar com o campo vazio também grava `N/A`. Voos antigos aparecem com `N/A`.
+- **Consulta de portão 1 minuto antes de "Embarque aberto" e de "Embarque encerrando".** Dois alarmes novos por voo (`GateRefreshReceiver` → `GateRefresher`) consultam a mesma API, atualizam o portão no cadastro e regravam o texto do alerta, que continua no mesmo horário de sempre (os horários das 4 notificações não mudaram).
+  - Embarque aberto: "LATAM 3456 (GRU→SDU) - Embarque aberto. Dirija-se ao portão 12." com portão (o da API, ou o que já estiver no cadastro); sem portão, termina em "Dirija-se ao portão."
+  - Embarque encerrando: "Última chamada! Voo LATAM 3456 para SDU. Embarque encerrando no portão 12. Corra!" só quando o portão mudou em relação ao cadastro; igual ou sem informação: "Última chamada! Voo LATAM 3456 para SDU. Embarque encerrando. Corra!"
+  - Falha da consulta (sem internet, limite de requisições, API sem dados) não impede o alerta: ele sai com o que já se sabe.
+- Textos em inglês e espanhol seguem o mesmo formato.
+- Testes: `GateRefreshRobolectricTest` (8, novo), `FlightLookupParsingRobolectricTest` (+1), `FlightSaveFlowRobolectricTest` (+1); `FlightAlarmSchedulingRobolectricTest` passou a esperar 6 alarmes por voo (4 alertas + 2 consultas).
+
+## [3.3.74] — 2026-12-06
+
+### Despesas: botão "Exportar despesas para o Split2U"
+
+- Novo botão na tela Despesas, abaixo de "Ver Resumo" (só aparece quando a viagem tem despesas). Gera um arquivo `.json` com a viagem aberta no **formato de intercâmbio v1** (`format` = `split2u-trip-import`, `version` = 1, `source` = `tripcontrol`): viagem, pessoas, despesas e partes, valores em centavos, datas `yyyy-MM-dd`, moeda ISO 4217. Os acertos **não** são enviados.
+- Nome do arquivo: `tripcontrol-split2u-<nome-da-viagem>-YYYYMMDD-HHmmss.json` (sem acentos nem espaços).
+- Entrega: o arquivo vai para `cache/split2u/` (apagado a cada nova exportação) e é passado por `FileProvider` (`content://`, nunca `file://`) num Intent explícito `ACTION_SEND` para o pacote `com.split2u.app`, com permissão de leitura. O manifesto declara `<queries>` para esse pacote.
+- Se o Split2U não estiver instalado, um diálogo oferece **Salvar arquivo** (seletor de documentos do Android), **Compartilhar** (seletor de apps) ou Cancelar. Toda falha mostra uma mensagem — nada falha em silêncio.
+- A exportação é bloqueada, com mensagem, quando: a viagem não tem despesas; há mais de uma moeda; a moeda é "Peso" (sem código ISO exato); uma despesa tem valor ≤ 0; ou as partes de uma despesa não somam o valor dela.
+- Pessoas: os viajantes da viagem (nome do cadastro de Pessoas quando vinculado; "Você" se o proprietário ainda não tem nome), mais qualquer participante removido que ainda apareça em despesas antigas. Só um proprietário. Categoria vai como o nome exibido no idioma do app, ou `null`.
+- O lado do Split2U (receber o Intent) ainda não existe: por enquanto a reserva Salvar/Compartilhar é o caminho usado. Não testado em aparelho.
+- Testes: `Split2UExportBuilderTest` (10) e `Split2UExporterRobolectricTest` (4; o teste da URI `content://` é pulado em Windows por limitação do FileProvider no Robolectric).
+
 ## [3.3.73] — 2026-11-23
 
 ### Despesas: editar não muda mais a data de registro (LIM-019)

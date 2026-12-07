@@ -1,5 +1,9 @@
 package com.dantweet.loungeflightcontrol.ui.screens.expenses
 
+import android.content.ActivityNotFoundException
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,23 +22,31 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dantweet.loungeflightcontrol.R
+import com.dantweet.loungeflightcontrol.data.export.Split2UExportFile
+import com.dantweet.loungeflightcontrol.data.export.Split2UExporter
 import com.dantweet.loungeflightcontrol.domain.model.ExpenseCurrency
 import com.dantweet.loungeflightcontrol.domain.usecase.PaymentStatus
 import com.dantweet.loungeflightcontrol.domain.util.MoneyFormatter
@@ -70,9 +82,80 @@ fun ExpensesScreen(
     onExpenseClick: (String, String) -> Unit,
     onOpenSettlements: () -> Unit,
     onOpenBatchSettle: () -> Unit,
-    viewModel: ExpensesViewModel = hiltViewModel()
+    viewModel: ExpensesViewModel = hiltViewModel(),
+    split2UViewModel: Split2UExportViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val split2UBusy by split2UViewModel.busy.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    // AJUSTE (Exportar despesas para o Split2U): arquivo aguardando a escolha
+    // "Salvar arquivo" / "Compartilhar" quando o Split2U não está instalado.
+    var pendingFallback by remember { mutableStateOf<Split2UExportFile?>(null) }
+    var pendingSave by remember { mutableStateOf<Split2UExportFile?>(null) }
+
+    val saveLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument(Split2UExporter.MIME_TYPE)
+    ) { uri ->
+        val file = pendingSave
+        pendingSave = null
+        if (uri == null || file == null) return@rememberLauncherForActivityResult // usuário cancelou o seletor
+        val ok = runCatching {
+            context.contentResolver.openOutputStream(uri)?.use { it.write(file.json.toByteArray(Charsets.UTF_8)) }
+                ?: error("stream nulo")
+        }.isSuccess
+        Toast.makeText(
+            context,
+            if (ok) R.string.split2u_saved else R.string.split2u_save_error,
+            Toast.LENGTH_LONG
+        ).show()
+    }
+
+    LaunchedEffect(split2UViewModel) {
+        split2UViewModel.events.collect { event ->
+            when (event) {
+                is Split2UExportEvent.Deliver -> {
+                    // Intent explícito: só o Split2U recebe. Se não estiver instalado
+                    // (ou não aceitar o arquivo), cai na reserva — nunca em silêncio.
+                    try {
+                        context.startActivity(Split2UExporter.buildSplit2UIntent(event.file.uri))
+                    } catch (_: ActivityNotFoundException) {
+                        pendingFallback = event.file
+                    }
+                }
+                is Split2UExportEvent.Message ->
+                    Toast.makeText(context, event.resId, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    pendingFallback?.let { file ->
+        AlertDialog(
+            onDismissRequest = { pendingFallback = null },
+            title = { Text(stringResource(R.string.split2u_not_installed_title)) },
+            text = { Text(stringResource(R.string.split2u_not_installed_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    pendingFallback = null
+                    pendingSave = file
+                    saveLauncher.launch(file.fileName)
+                }) { Text(stringResource(R.string.split2u_save_file)) }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = { pendingFallback = null }) { Text(stringResource(R.string.action_cancel)) }
+                    val chooserTitle = stringResource(R.string.split2u_share_chooser)
+                    TextButton(onClick = {
+                        pendingFallback = null
+                        runCatching {
+                            context.startActivity(Split2UExporter.buildShareIntent(file.uri, chooserTitle))
+                        }.onFailure {
+                            Toast.makeText(context, R.string.split2u_error_generic, Toast.LENGTH_LONG).show()
+                        }
+                    }) { Text(stringResource(R.string.split2u_share)) }
+                }
+            }
+        )
+    }
 
     Column(
         modifier = Modifier
@@ -207,6 +290,13 @@ fun ExpensesScreen(
                                 SecondaryButton(
                                     text = stringResource(R.string.expenses_view_settlements),
                                     onClick = onOpenSettlements
+                                )
+                                // AJUSTE (Exportar despesas para o Split2U): gera o arquivo de
+                                // intercâmbio v1 desta viagem e tenta abrir o Split2U direto.
+                                SecondaryButton(
+                                    text = stringResource(R.string.expenses_export_split2u),
+                                    onClick = split2UViewModel::export,
+                                    enabled = !split2UBusy
                                 )
                             }
                         }

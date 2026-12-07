@@ -32,6 +32,11 @@ interface FlightDao {
     @Update
     suspend fun update(entity: FlightEntity)
 
+    // AJUSTE (Portão de embarque): UPDATE direto da coluna — nunca INSERT OR
+    // REPLACE, que apagaria em cascata o vínculo do voo com a viagem.
+    @Query("UPDATE flights SET gate = :gate WHERE id = :id")
+    suspend fun updateGate(id: String, gate: String?)
+
     @Query("DELETE FROM flights WHERE id = :id")
     suspend fun deleteById(id: String)
 

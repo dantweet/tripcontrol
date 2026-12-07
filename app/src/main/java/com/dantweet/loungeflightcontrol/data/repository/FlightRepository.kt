@@ -22,4 +22,6 @@ class FlightRepository @Inject constructor(private val dao: FlightDao) {
     suspend fun update(entity: FlightEntity) = dao.update(entity)
 
     suspend fun delete(id: String) = dao.deleteById(id)
+
+    suspend fun updateGate(id: String, gate: String?) = dao.updateGate(id, gate)
 }

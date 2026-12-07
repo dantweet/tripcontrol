@@ -813,6 +813,7 @@
     <string name="flight_form_cash_amount">Valor Pago em Dinheiro</string>
     <string name="flight_form_miles_amount">Valor Pago em Milhas</string>
     <string name="flight_form_seat">Assento</string>
+    <string name="flight_form_gate">Portão</string>
     <string name="flight_form_search_button">Buscar voo</string>
     <string name="flight_form_searching">Consultando voo…</string>
     <string name="flight_form_found">Voo encontrado! Campos preenchidos automaticamente.</string>
@@ -922,9 +923,11 @@
     <string name="notif_airport_title">Hora de ir para o aeroporto</string>
     <string name="notif_airport_body">Seu voo %1$s %2$s para %3$s decola às %4$s. Está na hora de ir pro aeroporto!</string>
     <string name="notif_boarding_open_title">Embarque aberto • %1$s</string>
-    <string name="notif_boarding_open_body">%1$s %2$s (%3$s→%4$s) - embarque aberto. Dirija-se ao portão.</string>
+    <string name="notif_boarding_open_body">%1$s %2$s (%3$s→%4$s) - Embarque aberto. Dirija-se ao portão.</string>
+    <string name="notif_boarding_open_body_gate">%1$s %2$s (%3$s→%4$s) - Embarque aberto. Dirija-se ao portão %5$s.</string>
     <string name="notif_boarding_closing_title">Embarque encerrando • %1$s</string>
-    <string name="notif_boarding_closing_body">Última chamada! Embarque do voo %1$s %2$s para %3$s encerrando. Apresse-se!</string>
+    <string name="notif_boarding_closing_body">Última chamada! Voo %1$s %2$s para %3$s. Embarque encerrando. Corra!</string>
+    <string name="notif_boarding_closing_body_gate">Última chamada! Voo %1$s %2$s para %3$s. Embarque encerrando no portão %4$s. Corra!</string>
     <string name="notif_bags_title">Prepare as malas</string>
     <string name="notif_bags_body">Você viaja daqui uma semana para %1$s.</string>
 
@@ -1064,5 +1067,21 @@
         <item quantity="one">%d companheiro</item>
         <item quantity="other">%d companheiros</item>
     </plurals>
+
+    <!-- AJUSTE (Exportar despesas para o Split2U) -->
+    <string name="expenses_export_split2u">Exportar despesas para o Split2U</string>
+    <string name="split2u_not_installed_title">Split2U não encontrado</string>
+    <string name="split2u_not_installed_message">O Split2U não está instalado neste aparelho. Você pode salvar o arquivo das despesas ou compartilhá-lo para importar depois no Split2U.</string>
+    <string name="split2u_save_file">Salvar arquivo</string>
+    <string name="split2u_share">Compartilhar</string>
+    <string name="split2u_share_chooser">Compartilhar despesas para o Split2U</string>
+    <string name="split2u_saved">Arquivo salvo.</string>
+    <string name="split2u_save_error">Não foi possível salvar o arquivo.</string>
+    <string name="split2u_error_no_expenses">Esta viagem não tem despesas para exportar.</string>
+    <string name="split2u_error_mixed_currencies">Não é possível exportar: as despesas desta viagem estão em mais de uma moeda. O Split2U aceita uma única moeda por viagem.</string>
+    <string name="split2u_error_currency_iso">Não é possível exportar despesas em \"Peso\": o Split2U precisa do código exato da moeda (ex.: ARS, CLP, MXN).</string>
+    <string name="split2u_error_invalid_amount">Não é possível exportar: há uma despesa com valor zero ou negativo.</string>
+    <string name="split2u_error_shares">Não é possível exportar: há uma despesa cuja divisão não fecha com o valor total.</string>
+    <string name="split2u_error_generic">Não foi possível exportar as despesas.</string>
 
 </resources>

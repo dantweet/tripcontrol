@@ -47,8 +47,23 @@ data class FlightEntity(
     // voo, se houver — mesma convenção de linkedExpenseId em
     // TravelLodgingEntity/TravelCarRentalEntity/TravelOtherTransportEntity.
     // Sem FK: se a despesa for excluída depois, o vínculo fica só órfão.
-    val linkedExpenseId: String? = null
+    val linkedExpenseId: String? = null,
+    // AJUSTE (Portão de embarque): opcional, editável. Preenchido pela busca na
+    // API (originGate) ou "N/A" quando a API não informa; atualizado sozinho
+    // 1 minuto antes de "Embarque aberto" e de "Embarque encerrando" (ver
+    // notifications/GateRefresher). Null = voo salvo antes deste campo existir.
+    val gate: String? = null
 )
+
+/** Texto que o app grava quando o portão não é conhecido. */
+const val GATE_NOT_AVAILABLE = "N/A"
+
+/**
+ * Portão "de verdade" ou null — vazio e [GATE_NOT_AVAILABLE] contam como
+ * "sem informação" (nunca entram no texto de uma notificação).
+ */
+fun normalizeGate(raw: String?): String? =
+    raw?.trim()?.uppercase()?.takeUnless { it.isEmpty() || it == GATE_NOT_AVAILABLE }
 
 /**
  * Single source of truth for "active" — reused by `FlightsViewModel` ("Meus Voos

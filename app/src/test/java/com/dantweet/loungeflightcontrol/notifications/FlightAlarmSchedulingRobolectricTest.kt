@@ -66,6 +66,11 @@ class FlightAlarmSchedulingRobolectricTest {
         hiddenFromActive = hidden
     )
 
+    private companion object {
+        /** 4 alertas; as 2 consultas de portão estão inativas (GateFeature.ENABLED = false). */
+        const val ALERTS_PER_FLIGHT = 4
+    }
+
     private fun scheduledAlarms() =
         shadowOf(context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).scheduledAlarms
 
@@ -75,7 +80,7 @@ class FlightAlarmSchedulingRobolectricTest {
         notificationManager.scheduleAlertsForFlight(futureFlight("f1"), airline)
 
         val alarms = scheduledAlarms()
-        assertEquals(4, alarms.size)
+        assertEquals(ALERTS_PER_FLIGHT, alarms.size)
         assertTrue("every alert must be exact (window 0)", alarms.all { it.windowLengthMs == 0L })
     }
 
@@ -86,7 +91,7 @@ class FlightAlarmSchedulingRobolectricTest {
         notificationManager.scheduleAlertsForFlight(futureFlight("f1"), airline)
 
         val alarms = scheduledAlarms()
-        assertEquals(4, alarms.size)
+        assertEquals(ALERTS_PER_FLIGHT, alarms.size)
         assertTrue(alarms.all { it.windowLengthMs == 0L })
     }
 
@@ -97,7 +102,7 @@ class FlightAlarmSchedulingRobolectricTest {
         notificationManager.scheduleAlertsForFlight(futureFlight("f1"), airline)
 
         val alarms = scheduledAlarms()
-        assertEquals(4, alarms.size)
+        assertEquals(ALERTS_PER_FLIGHT, alarms.size)
         assertTrue(alarms.none { it.windowLengthMs == 0L })
     }
 
@@ -111,7 +116,7 @@ class FlightAlarmSchedulingRobolectricTest {
         db.flightDao().insert(hidden)
         // Left over from a version that still rescheduled hidden flights.
         notificationManager.scheduleAlertsForFlight(hidden, airline)
-        assertEquals(4, scheduledAlarms().size)
+        assertEquals(ALERTS_PER_FLIGHT, scheduledAlarms().size)
 
         AlarmReconciler(
             flightRepository = FlightRepository(db.flightDao()),
@@ -120,7 +125,7 @@ class FlightAlarmSchedulingRobolectricTest {
             notificationManager = notificationManager
         ).rescheduleAll()
 
-        assertEquals("only the visible flight's 4 alerts remain", 4, scheduledAlarms().size)
+        assertEquals("only the visible flight's alerts remain", ALERTS_PER_FLIGHT, scheduledAlarms().size)
         notificationManager.cancelAlertsForFlight(visible.id)
         assertEquals("the remaining alerts belonged to the visible flight", 0, scheduledAlarms().size)
     }
