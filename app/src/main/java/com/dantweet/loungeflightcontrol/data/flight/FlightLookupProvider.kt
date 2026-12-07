@@ -19,7 +19,9 @@ data class FlightLookupResult(
     /** UTC offset of the origin airport at departure, in minutes. Null when unknown. */
     val departureUtcOffsetMinutes: Int? = null,
     /** "HH:mm" local to the destination airport. Null when the API doesn't return it. */
-    val arrivalTimeLocal: String? = null
+    val arrivalTimeLocal: String? = null,
+    /** AJUSTE (Portão de embarque): `originGate` da API; null quando ela não informa. */
+    val gate: String? = null
 )
 
 enum class FlightProvider(val displayName: String) {

@@ -41,4 +41,12 @@ class FlightLookupParsingRobolectricTest {
         assertNull(minimal.arrivalTimeLocal)
         assertEquals("", minimal.destinationIata)
     }
+
+    @Test
+    fun `originGate is read as the gate and blank or absent becomes null`() {
+        assertEquals("B12", parseFlightLookupResult("""{"originIata":"GRU","originGate":" B12 "}""").gate)
+        assertNull(parseFlightLookupResult("""{"originIata":"GRU","originGate":""}""").gate)
+        assertNull(parseFlightLookupResult("""{"originIata":"GRU","originGate":null}""").gate)
+        assertNull(parseFlightLookupResult("""{"originIata":"GRU"}""").gate)
+    }
 }

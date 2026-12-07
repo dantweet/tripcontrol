@@ -64,6 +64,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dantweet.loungeflightcontrol.notifications.GateFeature
 import com.dantweet.loungeflightcontrol.R
 import com.dantweet.loungeflightcontrol.domain.util.searchAirports
 import com.dantweet.loungeflightcontrol.ui.components.AppIcons
@@ -276,7 +277,7 @@ fun FlightFormScreen(
             }
             Spacer(Modifier.height(Space10))
 
-            // ── 3. Flight number + Assento + Buscar voo ───────────────
+            // ── 3. Flight number + Buscar voo (Assento/Portão na linha de baixo) ──
             // AJUSTE (layout Número do voo/Assento/Buscar voo — referência de
             // print do usuário): as três colunas dividem a mesma linha, agora
             // com largura EXATAMENTE igual (weight 1f cada, antes 1.1f/0.9f/1f).
@@ -313,6 +314,38 @@ fun FlightFormScreen(
                         }
                     } else null
                 )
+                // Portão inativado (GateFeature): Assento volta para esta linha,
+                // entre Número do voo e Buscar voo, como antes da v3.3.75.
+                if (!GateFeature.ENABLED) {
+                    AppTextField(
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        fillHeight = true,
+                        value = form.seat,
+                        onValueChange = { viewModel.setSeat(it) },
+                        label = stringResource(R.string.flight_form_seat),
+                        placeholder = "6C",
+                        capitalization = KeyboardCapitalization.Characters
+                    )
+                }
+                FlightSearchButtonColumn(
+                    enabled = form.canLookup,
+                    onClick = { viewModel.triggerManualLookup() },
+                    modifier = Modifier.weight(1f).fillMaxHeight()
+                )
+            }
+            Spacer(Modifier.height(Space10))
+
+            // AJUSTE (Portão de embarque): Assento e Portão lado a lado, 50% cada,
+            // numa linha própria — dividir a coluna do Assento entre Número/Buscar
+            // deixaria cada campo estreito demais para digitar. Ambos opcionais.
+            // Só com o portão ativo (GateFeature).
+            if (GateFeature.ENABLED) Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Max),
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(Space8)
+            ) {
                 AppTextField(
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                     fillHeight = true,
@@ -322,13 +355,17 @@ fun FlightFormScreen(
                     placeholder = "6C",
                     capitalization = KeyboardCapitalization.Characters
                 )
-                FlightSearchButtonColumn(
-                    enabled = form.canLookup,
-                    onClick = { viewModel.triggerManualLookup() },
-                    modifier = Modifier.weight(1f).fillMaxHeight()
+                AppTextField(
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    fillHeight = true,
+                    value = form.gate,
+                    onValueChange = { viewModel.setGate(it) },
+                    label = stringResource(R.string.flight_form_gate),
+                    placeholder = "N/A",
+                    capitalization = KeyboardCapitalization.Characters
                 )
             }
-            Spacer(Modifier.height(Space10))
+            if (GateFeature.ENABLED) Spacer(Modifier.height(Space10))
 
             // ── Lookup status (Loading / Found / Error) ──────────────
             LookupStatusRow(state = form.lookupState)

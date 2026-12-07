@@ -74,6 +74,8 @@ internal fun parseFlightLookupResult(body: String): FlightLookupResult {
         },
         // Not returned by the backend today — parsed defensively so arrival
         // time auto-fills automatically if the API ever starts sending it.
-        arrivalTimeLocal = stringOrEmpty("arrivalTimeLocal").ifBlank { null }
+        arrivalTimeLocal = stringOrEmpty("arrivalTimeLocal").ifBlank { null },
+        // AJUSTE (Portão de embarque): o backend manda "" quando não sabe o portão.
+        gate = stringOrEmpty("originGate").trim().ifBlank { null }
     )
 }

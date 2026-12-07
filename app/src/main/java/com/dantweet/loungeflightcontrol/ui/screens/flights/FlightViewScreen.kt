@@ -30,7 +30,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import com.dantweet.loungeflightcontrol.notifications.GateFeature
 import com.dantweet.loungeflightcontrol.R
+import com.dantweet.loungeflightcontrol.data.local.entity.GATE_NOT_AVAILABLE
 import com.dantweet.loungeflightcontrol.domain.model.ExpenseCurrency
 import com.dantweet.loungeflightcontrol.domain.util.MoneyFormatter
 import com.dantweet.loungeflightcontrol.domain.util.searchAirports
@@ -132,7 +134,7 @@ fun FlightViewScreen(
                 }
                 Spacer(Modifier.height(Space10))
 
-                // ── 3. Número do voo + Assento ──────────────────────────
+                // ── 3. Número do voo + Assento + Portão ─────────────────
                 Row(
                     modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
                     verticalAlignment = Alignment.Bottom,
@@ -153,14 +155,39 @@ fun FlightViewScreen(
                             )
                         }
                     )
-                    AppTextField(
+                    // AJUSTE (Portão de embarque): a metade que era só do Assento
+                    // agora é dividida igualmente entre Assento e Portão.
+                    // Portão inativado (GateFeature): só o Assento, como antes.
+                    if (!GateFeature.ENABLED) {
+                        AppTextField(
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                            fillHeight = true,
+                            value = flight.seat.orEmpty(),
+                            onValueChange = {},
+                            enabled = false,
+                            label = stringResource(R.string.flight_form_seat)
+                        )
+                    } else Row(
                         modifier = Modifier.weight(1f).fillMaxHeight(),
-                        fillHeight = true,
-                        value = flight.seat.orEmpty(),
-                        onValueChange = {},
-                        enabled = false,
-                        label = stringResource(R.string.flight_form_seat)
-                    )
+                        horizontalArrangement = Arrangement.spacedBy(Space8)
+                    ) {
+                        AppTextField(
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                            fillHeight = true,
+                            value = flight.seat.orEmpty(),
+                            onValueChange = {},
+                            enabled = false,
+                            label = stringResource(R.string.flight_form_seat)
+                        )
+                        AppTextField(
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                            fillHeight = true,
+                            value = flight.gate ?: GATE_NOT_AVAILABLE,
+                            onValueChange = {},
+                            enabled = false,
+                            label = stringResource(R.string.flight_form_gate)
+                        )
+                    }
                 }
                 Spacer(Modifier.height(Space10))
 

@@ -350,4 +350,20 @@ class FlightSaveFlowRobolectricTest {
         // TravelDetailViewModel.resolveFlightExpenseAction reads the link from this event.
         assertEquals("expense-1", emitted.linkedExpenseId)
     }
+
+    @Test
+    fun `gate left blank is saved as N A, a typed gate is saved and reloaded for editing`() = runBlocking {
+        fillOutboundForm()
+        viewModel.saveFlight(SaveFlightAction.EXIT)
+        viewModel.uiState.first { it.form.selectedAirlineIata.isBlank() }
+        val blank = flightRepository.getAllList().single()
+        assertEquals("N/A", blank.gate)
+
+        viewModel.openEditForm(blank)
+        assertEquals("N/A", viewModel.uiState.first { it.form.editingFlightId == blank.id }.form.gate)
+        viewModel.setGate("b-12x!")
+        viewModel.saveFlight(SaveFlightAction.EXIT)
+        viewModel.uiState.first { it.form.editingFlightId == null }
+        assertEquals("B-12X", flightRepository.getById(blank.id)!!.gate)
+    }
 }

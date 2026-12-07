@@ -2487,6 +2487,52 @@ Revertido junto com 12.7. O comportamento **atual** (seção única expansível,
 
 ---
 
+## 58. Exportar despesas para o Split2U (v3.3.74)
+
+> Coberto por teste automatizado (`Split2UExportBuilderTest`, `Split2UExporterRobolectricTest`): campos do arquivo, soma das partes, pessoas, bloqueios e Intent. Os itens abaixo dependem de aparelho.
+
+- [ ] Viagem sem despesas: o botão não aparece
+- [ ] Viagem com despesas em Real: tocar no botão sem o Split2U instalado abre o diálogo "Split2U não encontrado"
+- [ ] "Salvar arquivo": o seletor sugere `tripcontrol-split2u-<viagem>-<data>-<hora>.json`; salvar mostra "Arquivo salvo." e o arquivo abre como JSON válido
+- [ ] "Compartilhar": abre o seletor de apps com o arquivo anexado (ex.: enviar por e-mail)
+- [ ] "Cancelar" fecha sem nada acontecer
+- [ ] Viagem com despesas em Real e Dólar: mensagem de moedas misturadas, nada é gerado
+- [ ] Viagem com despesas em Peso: mensagem pedindo o código exato da moeda
+- [ ] Toques rápidos repetidos no botão geram uma única exportação
+- [ ] Com o Split2U instalado (quando ele aceitar o Intent): o botão abre o Split2U direto na importação
+
+---
+
+## 59. Portão de embarque (v3.3.75)
+
+> Coberto por teste automatizado (`GateRefreshRobolectricTest`, `FlightLookupParsingRobolectricTest`, `FlightSaveFlowRobolectricTest`): regras de portão, textos, horários dos alarmes, gravação de "N/A". Os itens abaixo dependem de aparelho.
+
+- [ ] Atualizar do 3.3.74 com voos cadastrados: o app abre normalmente e os voos antigos mostram Portão "N/A" em Detalhes do Voo
+- [ ] Novo voo: Assento e Portão lado a lado, mesma largura; Número do voo e Buscar voo na linha de cima
+- [ ] Detalhes do Voo: Número do voo na metade esquerda; Assento e Portão dividindo a metade direita
+- [ ] Buscar voo com portão já divulgado: o campo Portão é preenchido; sem portão: "N/A"
+- [ ] Digitar/alterar o Portão à mão e salvar: o valor aparece em Detalhes do Voo e ao editar de novo
+- [ ] Salvar com o Portão vazio: grava "N/A"
+- [ ] Voo nacional cadastrado para daqui ~1h10: "Embarque aberto" chega 50 min antes, no horário de sempre, com o portão da API (ou sem número se a API não tiver)
+- [ ] Após o "Embarque aberto", o cadastro do voo mostra o portão atualizado
+- [ ] "Embarque encerrando" chega 30 min antes; mostra o portão só se ele mudou desde o "Embarque aberto"
+- [ ] Modo avião antes do horário: os alertas chegam normalmente, sem o portão novo
+- [ ] Excluir o voo antes do embarque: nenhuma das notificações nem consultas acontece
+
+---
+
+## 60. Portão de embarque inativado (v3.3.76)
+
+> Substitui os itens da seção 59 enquanto o portão estiver desligado (`GateFeature.ENABLED = false`). Coberto por `GateRefreshRobolectricTest` (estado desligado) e `FlightAlarmSchedulingRobolectricTest` (4 alarmes por voo).
+
+- [ ] Atualizar da 3.3.75: o app abre normalmente e os voos continuam lá
+- [ ] Novo voo / Editar voo: Número do voo | Assento | Buscar voo na mesma linha, sem campo Portão
+- [ ] Detalhes do Voo: Número do voo | Assento, sem Portão
+- [ ] "Embarque aberto" chega no horário de sempre com "Dirija-se ao portão." (sem número)
+- [ ] "Embarque encerrando" chega no horário de sempre com "Embarque encerrando. Corra!"
+
+---
+
 ## Resultado Final
 
 ```

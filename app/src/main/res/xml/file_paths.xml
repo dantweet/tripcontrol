@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AJUSTE (Exportar despesas para o Split2U): só a pasta cache/split2u/ é
+     exposta pelo FileProvider — nenhum outro arquivo do app fica acessível. -->
+<paths>
+    <cache-path name="split2u" path="split2u/" />
+</paths>

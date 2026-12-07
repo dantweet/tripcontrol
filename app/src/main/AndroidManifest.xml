@@ -16,6 +16,12 @@
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
+    <!-- AJUSTE (Exportar despesas para o Split2U): no Android 11+ o app só
+         "enxerga" o Split2U instalado se ele for declarado aqui. -->
+    <queries>
+        <package android:name="com.split2u.app" />
+    </queries>
+
     <application
         android:name=".LoungeFlightControlApp"
         android:allowBackup="false"
@@ -56,6 +62,11 @@
             android:name=".notifications.FlightAlarmReceiver"
             android:exported="false" />
 
+        <!-- AJUSTE (Portão de embarque): consulta do portão 1 min antes dos alertas de embarque. -->
+        <receiver
+            android:name=".notifications.GateRefreshReceiver"
+            android:exported="false" />
+
         <receiver
             android:name=".notifications.BootReceiver"
             android:enabled="true"
@@ -78,6 +89,19 @@
                 android:name="androidx.work.WorkManagerInitializer"
                 android:value="androidx.startup"
                 tools:node="remove" />
+        </provider>
+
+        <!-- AJUSTE (Exportar despesas para o Split2U): entrega o JSON da viagem
+             como content:// (nunca file://). Só cache/split2u/ é exposto — ver
+             res/xml/file_paths.xml. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
         </provider>
 
     </application>

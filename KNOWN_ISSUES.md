@@ -342,6 +342,23 @@ As correções da v3.3.70 no painel "Selecionar pessoas" (campo de nome acima do
 
 **Resolução (v3.3.73):** o `save()` agora repassa o `createdAt` já gravado para o mesmo id. Despesas editadas antes da v3.3.73 continuam com a data da última edição, porque a original não foi guardada.
 
+### LIM-020 — Exportação para o Split2U: "Peso" bloqueado e entrega direta não testada (v3.3.74)
+
+- A moeda "Peso" do app é genérica (não diz se é argentino, chileno, mexicano etc.), então não tem código ISO 4217 e viagens com despesas em Peso não podem ser exportadas. Resolver exigiria escolher o país do Peso na despesa.
+- O Split2U ainda não recebe o Intent `ACTION_SEND` com `application/json`. Até isso existir, o botão sempre cai no diálogo Salvar arquivo / Compartilhar. A abertura direta não foi testada em aparelho.
+- Viagens com despesas em mais de uma moeda também são bloqueadas (o formato v1 aceita uma moeda por viagem).
+
+### LIM-021 — Portão de embarque depende da API e de alarmes próximos (v3.3.75) — ⏸️ INATIVADO na v3.3.76
+
+> A AeroDataBox não informa o portão de voos que saem do Brasil (G3 1744/BSB, AA 930/GRU e LA 3305 vieram vazios; UA 1/SFO e UA 2/SIN vieram com portão). A funcionalidade foi desligada (`GateFeature.ENABLED = false`) até haver outra fonte de dados no servidor. Os pontos abaixo valem quando ela for religada.
+
+
+- A AeroDataBox só informa o portão quando o aeroporto/companhia publica, em geral perto do embarque, e a cobertura varia por aeroporto (parcial em aeroportos brasileiros). Sem dado, o alerta sai sem número.
+- A consulta tem até 9 segundos para terminar antes de o Android encerrar o alarme; se a API demorar mais, ela continua em segundo plano e só altera o alerta se terminar antes do horário dele.
+- Consulta e alerta ficam a 1 minuto de distância. Com o aparelho em Doze profundo (parado e com tela apagada por muito tempo), o Android limita alarmes próximos e o alerta pode atrasar alguns minutos. Na prática, perto do embarque o aparelho costuma estar em uso.
+- A reconciliação de alarmes (abertura do app / a cada 12h) regrava o "Embarque encerrando" sem número; se ela rodar entre a consulta e o alerta (janela de 1 minuto), a menção a um portão novo se perde (o cadastro continua atualizado).
+- Cada voo faz 2 consultas a mais à API (limite do backend: 10 por minuto).
+
 ---
 
 ## 3. Technical Debt
