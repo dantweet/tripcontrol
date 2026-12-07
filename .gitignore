@@ -1,80 +1,106 @@
-# IntelliJ / Android Studio
+# =====================================================================
+# Trip Control — .gitignore
+# Só código-fonte, recursos, schemas do Room, scripts e documentação vão
+# para o GitHub. Builds, caches, segredos e arquivos de trabalho ficam fora.
+# =====================================================================
 
-*.iml
-.idea/
-.vscode/
-
-# Gradle
-
-.gradle/
-gradle-app.setting
-
-# Local machine config
-
+# ---------------------------------------------------------------------
+# Segredos e assinatura (IMPORTANTE: nunca versionar)
+# ---------------------------------------------------------------------
 local.properties
-
-# macOS / Windows
-
-.DS_Store
-Thumbs.db
-
-# Android build outputs
-
-build/
-**/build/
-
-# Native builds
-
-.externalNativeBuild/
-.cxx/
-
-# Captures
-
-captures/
-
-# APK / Bundle
-
-*.apk
-*.aab
-*.ap_
-
-# Logs
-
-*.log
-
-# Compiled files
-
-*.class
-*.dex
-
-# Temp files
-
-*.tmp
-*.temp
-*.bak
-
-# Keystore / signing (IMPORTANT: nunca versionar)
-
 *.jks
 *.keystore
 *.pem
 *.key
-
-# Kotlin
-
-.kotlin/
-
-# Claude / AI temp artifacts
-
-*.handoff.tmp
-
-# Claude Code - worktrees internas (sessões de agente; arquivos de trabalho,
-# nunca fazem parte do histórico do projeto)
-.claude/worktrees/
-
-# Credenciais e certificados - nunca versionar
-**/client_secret_*.json
-**/Cliente OAuth*.txt
 *.p12
 *.pfx
+**/client_secret_*.json
+**/Cliente OAuth*.txt
+.env
+.env.*
+*.secrets
 
+# ---------------------------------------------------------------------
+# Builds e artefatos
+# build/ da raiz recebe os artefatos centralizados:
+#   build/debug/   -> APK Debug
+#   build/release/ -> APK Release
+#   build/aab/     -> AAB Release
+# ---------------------------------------------------------------------
+build/
+**/build/
+*.apk
+*.aab
+*.ap_
+*.apks
+output-metadata.json
+.externalNativeBuild/
+.cxx/
+captures/
+
+# Arquivos compilados
+*.class
+*.dex
+
+# ---------------------------------------------------------------------
+# Gradle / Kotlin
+# ---------------------------------------------------------------------
+.gradle/
+gradle-app.setting
+.kotlin/
+# O wrapper do Gradle é versionado (gradle/wrapper/gradle-wrapper.jar).
+!gradle/wrapper/gradle-wrapper.jar
+
+# ---------------------------------------------------------------------
+# IDEs e editores
+# ---------------------------------------------------------------------
+*.iml
+.idea/
+.vscode/
+.navigation/
+*.swp
+*.swo
+*~
+
+# ---------------------------------------------------------------------
+# Sistema operacional
+# ---------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+# Arquivos de bloqueio do Office (planilha/documento aberto)
+~$*
+
+# ---------------------------------------------------------------------
+# Logs, dumps e temporários
+# ---------------------------------------------------------------------
+*.log
+*.hprof
+hs_err_pid*
+replay_pid*
+*.tmp
+*.temp
+*.bak
+*.orig
+
+# Pasta de trabalho para arquivos temporários durante as tarefas
+temp/
+
+# ---------------------------------------------------------------------
+# Claude Code / IA
+# ---------------------------------------------------------------------
+*.handoff.tmp
+# Worktrees internas (sessões de agente) e configurações locais da máquina
+.claude/worktrees/
+.claude/settings.local.json
+
+# ---------------------------------------------------------------------
+# Resíduos locais
+# ---------------------------------------------------------------------
+# Cópia da pasta .git antiga, de antes da reinicialização do repositório
+.git_backup_antes_reinicializacao/
+# Análises e materiais de apoio mantidos só na máquina
+export_settings_ui/
+consultamilhas/
