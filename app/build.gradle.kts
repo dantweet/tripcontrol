@@ -190,3 +190,30 @@ dependencies {
     androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
 }
+
+// Artefatos centralizados: depois de cada build, uma cópia vai para
+// <raiz>/build/{debug,release,aab}/ com a versão no nome
+// (ex.: trip-control-v3.3.76-debug.apk). Cada pasta guarda só o build mais
+// recente daquele tipo (Sync apaga o anterior). Os originais continuam em
+// app/build/outputs/. A pasta build/ da raiz está no .gitignore.
+val artifactBaseName = "trip-control-v${android.defaultConfig.versionName}"
+val artifactsRoot = rootProject.layout.projectDirectory.dir("build")
+
+fun registerArtifactCopy(name: String, from: String, include: String, into: String, suffix: String) =
+    tasks.register<Sync>(name) {
+        from(layout.buildDirectory.dir(from)) {
+            this.include(include)
+            rename { "$artifactBaseName-$suffix" }
+        }
+        into(artifactsRoot.dir(into))
+    }
+
+val copyDebugApk = registerArtifactCopy("copyDebugApkToRoot", "outputs/apk/debug", "*.apk", "debug", "debug.apk")
+val copyReleaseApk = registerArtifactCopy("copyReleaseApkToRoot", "outputs/apk/release", "*.apk", "release", "release.apk")
+val copyReleaseAab = registerArtifactCopy("copyReleaseAabToRoot", "outputs/bundle/release", "*.aab", "aab", "release.aab")
+
+afterEvaluate {
+    tasks.named("assembleDebug") { finalizedBy(copyDebugApk) }
+    tasks.named("assembleRelease") { finalizedBy(copyReleaseApk) }
+    tasks.named("bundleRelease") { finalizedBy(copyReleaseAab) }
+}

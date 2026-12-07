@@ -1,5 +1,11 @@
 # ESTRUTURA DO PROJETO — Trip Control
 
+> **Atualização (2026-12-06, v3.3.76):** duas pastas novas na raiz, ambas fora do Git (`.gitignore`):
+> - `build/` — artefatos centralizados, copiados automaticamente ao fim de cada build (tasks `copyDebugApkToRoot`, `copyReleaseApkToRoot`, `copyReleaseAabToRoot` em `app/build.gradle.kts`): `build/debug/` (APK Debug), `build/release/` (APK Release) e `build/aab/` (AAB Release), com a versão no nome (ex.: `trip-control-v3.3.76-release.aab`). Cada pasta guarda só o build mais recente; os originais continuam em `app/build/outputs/`.
+> - `temp/` — arquivos temporários usados durante as tarefas (rascunhos, extrações, saídas intermediárias). Pode ser esvaziada a qualquer momento.
+>
+> `.git_backup_antes_reinicializacao/` (cópia do `.git` antigo) deixou de ser versionada.
+
 > Documento gerado em 2026-10-17, durante uma auditoria e reorganização puramente documental/visual da pasta do projeto. Nenhum código-fonte, configuração de build, assinatura ou recurso Android foi alterado, movido ou renomeado.
 
 ## 1. Visão geral dos diretórios
