@@ -23,6 +23,19 @@ O versionamento segue o padrão [Semantic Versioning](https://semver.org/):
 
 > **Nota de lacuna documental (adicionada nesta rodada):** entre a v3.3.23 (`versionCode` 127) e o início desta rodada, o ícone do Lock de backup foi renomeado de ❄️/"Freeze" para 🔒/"Lock" em código e documentação (sem build/versão própria, a pedido explícito) — a entrada abaixo já reflete a nomenclatura "Lock" desde o início.
 
+## [3.3.77] — 2026-12-08
+
+### Cartões: ordenar arrastando
+
+Banco de dados vai para a versão 44 (`MIGRATION_43_44`: coluna `sortOrder` em `cards`, `NOT NULL DEFAULT 0`).
+
+- Na tela **Cartões**, pressionar e segurar um cartão inicia o arraste (vibração leve); o cartão acompanha o dedo, os outros abrem espaço com animação e a lista rola sozinha perto das bordas. Ao soltar, a nova ordem é **gravada no banco**.
+- A ordem vale **só para a tela Cartões**. As listas de escolha de cartão das outras telas continuam pela data de cadastro.
+- Cartão novo entra no topo (como já acontecia); editar um cartão não muda a posição dele.
+- Ao atualizar, nada muda de lugar: a migração numera os cartões existentes na ordem que a tela já mostrava (mais recente primeiro).
+- Backup: a ordem vai junto no arquivo. Backups antigos, sem o campo, restauram com a ordem anterior (mais recente primeiro).
+- Testes: `CardReorderRobolectricTest` (8, novo) — ordem padrão, gravação, outras telas, cartão novo/edição, migração 43→44, backup antigo e desempate.
+
 ## [3.3.76] — 2026-12-06
 
 ### Voos: portão de embarque inativado

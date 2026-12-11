@@ -92,9 +92,8 @@ temp/
 # Claude Code / IA
 # ---------------------------------------------------------------------
 *.handoff.tmp
-# Worktrees internas (sessões de agente) e configurações locais da máquina
-.claude/worktrees/
-.claude/settings.local.json
+# Pasta inteira do Claude Code (worktrees de agentes, configurações locais)
+.claude/
 
 # ---------------------------------------------------------------------
 # Resíduos locais
@@ -104,3 +103,24 @@ temp/
 # Análises e materiais de apoio mantidos só na máquina
 export_settings_ui/
 consultamilhas/
+# Saída de exportações feitas durante os testes
+exports/
+
+# ---------------------------------------------------------------------
+# Material de trabalho mantido só na máquina (repositório público)
+# ---------------------------------------------------------------------
+# Referências de design, identidade visual, screenshots, planilhas e prompts
+dados/
+# Cópia antiga do minigame; o código usado no build está em app/src/main/java/com/dantweet/minigameflight
+flightrunner/
+# Pacotes de ícones anteriores, guardados só para reverter
+app/icon_backups/
+# Script pessoal de publicação (git add/commit/push)
+subir_release.bat
+# Documentação interna de trabalho (caminhos locais, notas de sessão, auditoria)
+SECURITY_AUDIT_*.md
+HANDOFF.md
+HANDOFF_AI.md
+KNOWN_ISSUES.md
+TEST_CHECKLIST.md
+ESTRUTURA_DO_PROJETO.md

@@ -4,6 +4,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -23,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,7 +34,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.zIndex
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.res.stringResource
@@ -73,6 +81,35 @@ fun CardsScreen(
     var expandedId by rememberSaveable { mutableStateOf<String?>(null) }
     var deleteTarget by remember { mutableStateOf<CardUiItem?>(null) }
 
+    // AJUSTE (ordenar cartões arrastando): enquanto o usuário arrasta (e até o banco
+    // devolver a ordem gravada) a tela mostra [dragOrder]; fora disso, a ordem do banco.
+    var dragOrder by remember { mutableStateOf<List<CardUiItem>?>(null) }
+    val displayedCards = dragOrder ?: state.cards
+    val listState = rememberLazyListState()
+    val haptic = LocalHapticFeedback.current
+    val reorder = rememberCardReorderState(listState) { from, to ->
+        dragOrder = (dragOrder ?: state.cards).toMutableList().apply { add(to, removeAt(from)) }
+    }
+    val finishDrag: () -> Unit = {
+        if (reorder.draggingKey != null) {
+            reorder.onDragEnd()
+            val moved = dragOrder
+            if (moved == null || moved.map { it.card.id } == state.cards.map { it.card.id }) {
+                dragOrder = null
+            } else {
+                viewModel.reorderCards(moved.map { it.card.id })
+            }
+        }
+    }
+    // Banco já devolveu a ordem gravada (ou a lista mudou por outro motivo): volta a seguir o banco.
+    LaunchedEffect(state.cards) {
+        val pending = dragOrder ?: return@LaunchedEffect
+        if (reorder.draggingKey != null) return@LaunchedEffect
+        val pendingIds = pending.map { it.card.id }
+        val dbIds = state.cards.map { it.card.id }
+        if (pendingIds == dbIds || pendingIds.toSet() != dbIds.toSet()) dragOrder = null
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -102,15 +139,45 @@ fun CardsScreen(
         }
 
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
             contentPadding = PaddingValues(start = Space16, end = Space16, top = Space16, bottom = Space20),
             verticalArrangement = Arrangement.spacedBy(Space20)
         ) {
-            items(state.cards, key = { it.card.id }) { item ->
+            items(displayedCards, key = { it.card.id }) { item ->
+                val dragging = reorder.draggingKey == item.card.id
                 CardBlock(
                     item = item,
+                    modifier = if (dragging) {
+                        Modifier
+                            .zIndex(1f)
+                            .graphicsLayer {
+                                translationY = reorder.draggingOffset
+                                scaleX = DRAGGING_SCALE
+                                scaleY = DRAGGING_SCALE
+                            }
+                    } else {
+                        // Só a troca de posição é animada; incluir/excluir cartão fica como antes.
+                        Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)
+                    },
+                    // Pressionar e segurar o cartão inicia o arraste; soltar grava a ordem.
+                    cardModifier = Modifier.pointerInput(item.card.id) {
+                        detectDragGesturesAfterLongPress(
+                            onDragStart = {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                expandedId = null
+                                reorder.onDragStart(item.card.id)
+                            },
+                            onDrag = { change, amount ->
+                                change.consume()
+                                reorder.onDrag(amount.y)
+                            },
+                            onDragEnd = { finishDrag() },
+                            onDragCancel = { finishDrag() }
+                        )
+                    },
                     expanded = expandedId == item.card.id,
                     onToggle = { expandedId = if (expandedId == item.card.id) null else item.card.id },
                     onEdit = { onEditCard(item.card.id) },
@@ -135,9 +202,14 @@ fun CardsScreen(
     }
 }
 
+/** Leve ampliação do cartão enquanto é arrastado. */
+private const val DRAGGING_SCALE = 1.03f
+
 @Composable
 private fun CardBlock(
     item: CardUiItem,
+    modifier: Modifier = Modifier,
+    cardModifier: Modifier = Modifier,
     expanded: Boolean,
     onToggle: () -> Unit,
     onEdit: () -> Unit,
@@ -146,14 +218,14 @@ private fun CardBlock(
 ) {
     var showAllLounges by rememberSaveable(item.card.id) { mutableStateOf(false) }
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .animateContentSize(),
         verticalArrangement = Arrangement.spacedBy(Space8)
     ) {
         CreditCardVisual(
             card = item.card,
-            modifier = Modifier.clickable(
+            modifier = cardModifier.clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = onToggle
