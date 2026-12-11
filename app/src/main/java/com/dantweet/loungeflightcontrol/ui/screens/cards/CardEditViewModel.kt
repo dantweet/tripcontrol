@@ -287,7 +287,9 @@ class CardEditViewModel @Inject constructor(
             accentColor = preset.accent,
             observacoes = state.observacoes.trim(),
             isActive = true,
-            createdAt = existing?.createdAt ?: System.currentTimeMillis()
+            createdAt = existing?.createdAt ?: System.currentTimeMillis(),
+            // Edição mantém a posição escolhida; cartão novo entra no topo da tela de Cartões.
+            sortOrder = existing?.sortOrder ?: cardRepository.nextTopSortOrder()
         )
         // Card: update in place when editing. insert(REPLACE) on an existing row would
         // DELETE+INSERT under SQLite, firing FK CASCADE (card -> beneficios -> utilizacoes)

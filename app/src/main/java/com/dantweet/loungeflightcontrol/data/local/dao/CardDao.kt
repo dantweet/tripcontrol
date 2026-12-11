@@ -22,6 +22,19 @@ interface CardDao {
     @Query("SELECT * FROM cards ORDER BY createdAt ASC")
     suspend fun getAllList(): List<CardEntity>
 
+    /** Menor posição em uso na tela de Cartões (null = nenhum cartão). */
+    @Query("SELECT MIN(sortOrder) FROM cards")
+    suspend fun minSortOrder(): Int?
+
+    @Query("UPDATE cards SET sortOrder = :sortOrder WHERE id = :id")
+    suspend fun updateSortOrder(id: String, sortOrder: Int)
+
+    /** Grava a ordem da tela de Cartões: [orderedIds] de cima para baixo, numerados a partir de 0. */
+    @Transaction
+    suspend fun updateSortOrders(orderedIds: List<String>) {
+        orderedIds.forEachIndexed { index, id -> updateSortOrder(id, index) }
+    }
+
     @Query("SELECT * FROM cards WHERE id = :id")
     suspend fun getById(id: String): CardEntity?
 

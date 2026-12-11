@@ -18,6 +18,12 @@ class CardRepository @Inject constructor(
 
     suspend fun update(card: CardEntity) = cardDao.update(card)
 
+    /** Posição de um cartão novo: acima de todos, como a tela já mostrava (mais recente primeiro). */
+    suspend fun nextTopSortOrder(): Int = cardDao.minSortOrder()?.minus(1) ?: 0
+
+    /** Grava a ordem escolhida na tela de Cartões ([orderedIds] de cima para baixo). */
+    suspend fun updateOrder(orderedIds: List<String>) = cardDao.updateSortOrders(orderedIds)
+
     /** Remove o cartão e seus benefícios; o histórico de utilizações é preservado. */
     suspend fun delete(card: CardEntity) = cardDao.deletePreservingHistory(card)
 }

@@ -41,9 +41,11 @@ class CardsViewModel @Inject constructor(
         utilizacaoRepository.getAll()
     ) { cards, programs, beneficios, salas, utilizacoes ->
         val programById = programs.associateBy { it.id }
-        // Mais recente primeiro, pela data ORIGINAL de cadastro (createdAt nunca muda na edição).
-        // Ordenado aqui, e não no DAO, porque getActiveCards() também alimenta outras telas.
-        val items = cards.sortedByDescending { it.createdAt }.map { card ->
+        // AJUSTE (ordenar cartões arrastando): ordem escolhida pelo usuário (sortOrder);
+        // empate cai na regra anterior — mais recente primeiro, pela data ORIGINAL de
+        // cadastro (createdAt nunca muda na edição). Ordenado aqui, e não no DAO, porque
+        // getActiveCards() também alimenta outras telas, que seguem pela data de cadastro.
+        val items = cards.sortedWith(CARDS_SCREEN_ORDER).map { card ->
             val bens = beneficios.filter { it.cardId == card.id }
             val cardProgramIds = bens.map { it.programId }.toSet()
             val cardPrograms = cardProgramIds.mapNotNull { programById[it] }
@@ -75,9 +77,20 @@ class CardsViewModel @Inject constructor(
         initialValue = CardsUiState()
     )
 
+    /** Grava a nova ordem após o arraste ([orderedIds] de cima para baixo). */
+    fun reorderCards(orderedIds: List<String>) {
+        viewModelScope.launch {
+            cardRepository.updateOrder(orderedIds)
+        }
+    }
+
     fun deleteCard(card: CardEntity) {
         viewModelScope.launch {
             cardRepository.delete(card)
         }
     }
 }
+
+/** Ordem da tela de Cartões: posição escolhida pelo usuário; empate → mais recente primeiro. */
+internal val CARDS_SCREEN_ORDER: Comparator<CardEntity> =
+    compareBy<CardEntity> { it.sortOrder }.thenByDescending { it.createdAt }
