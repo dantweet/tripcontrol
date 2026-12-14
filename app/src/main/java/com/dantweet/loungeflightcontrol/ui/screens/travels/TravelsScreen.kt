@@ -158,7 +158,13 @@ fun TravelsScreen(
         // três elementos já usado no topo de TravelDetailScreen (TopBarIcon
         // reserva Space8 depois de cada ícone, além do Space4 já aplicado
         // pelo Row de AppTopBar) — tamanhos (Icon40/Icon20) já eram idênticos.
-        AppTopBar(title = stringResource(R.string.travels_title), icon = AppIcons.Luggage) {
+        AppTopBar(
+            title = stringResource(R.string.travels_title),
+            icon = AppIcons.Luggage,
+            // AJUSTE (contador de viagens): "xx viagens registradas"; sem viagens a
+            // linha não aparece (a tela já tem o estado vazio próprio).
+            subtitle = state.totalCount.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.travels_registered_count, it, it) }
+        ) {
             Box(
                 modifier = Modifier
                     .size(Icon40)

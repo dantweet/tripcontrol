@@ -61,7 +61,10 @@ data class TravelsUiState(
     val pastTravels: List<TravelListItem> = emptyList(),
     // True when the user has any trip at all, regardless of the current search —
     // distinguishes "nothing cadastrado yet" from "search matched nothing".
-    val hasAnyTravels: Boolean = false
+    val hasAnyTravels: Boolean = false,
+    // AJUSTE (contador de viagens): total cadastrado (passadas + em andamento +
+    // futuras), independente da busca — mostrado abaixo do título da tela.
+    val totalCount: Int = 0
 ) {
     val isEmpty: Boolean get() = upcomingTravels.isEmpty() && pastTravels.isEmpty()
 }
@@ -116,7 +119,8 @@ class TravelsViewModel @Inject constructor(
             upcomingTravels = upcoming.sortedBy { it.startDate },
             // Most recently finished trip first.
             pastTravels = past.sortedByDescending { it.endDate },
-            hasAnyTravels = travels.isNotEmpty()
+            hasAnyTravels = travels.isNotEmpty(),
+            totalCount = travels.size
         )
     }.stateIn(
         scope = viewModelScope,

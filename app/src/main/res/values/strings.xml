@@ -480,7 +480,7 @@
     <string name="home_next_flight">Próximo Voo</string>
     <string name="home_tab_cards">Cartões</string>
     <string name="home_tab_lounges">Salas</string>
-    <string name="home_tab_flights">Voos ativos</string>
+    <string name="home_tab_flights">Voos</string>
     <string name="home_tab_travels">Viagens</string>
     <string name="home_quick_access">Acesso Rápido</string>
     <string name="home_add_flight">Adicionar Voo</string>
@@ -1084,4 +1084,10 @@
     <string name="split2u_error_shares">Não é possível exportar: há uma despesa cuja divisão não fecha com o valor total.</string>
     <string name="split2u_error_generic">Não foi possível exportar as despesas.</string>
 
+    <!-- AJUSTE (contador de viagens): subtítulo da tela Viagens. -->
+    <plurals name="travels_registered_count">
+        <item quantity="one">%1$d viagem registrada</item>
+        <item quantity="many">%1$d viagens registradas</item>
+        <item quantity="other">%1$d viagens registradas</item>
+    </plurals>
 </resources>

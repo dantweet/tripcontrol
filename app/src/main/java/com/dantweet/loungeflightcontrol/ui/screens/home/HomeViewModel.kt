@@ -87,6 +87,7 @@ data class HomeUiState(
     val cardsCount: Int = 0,
     val salasCount: Int = 0,
     val flightsCount: Int = 0,
+    /** Viagens ativas: em andamento + futuras (endDate >= hoje). */
     val travelsCount: Int = 0,
     val nextFlight: NextFlightInfo? = null,
     val nextFlightTravel: TravelEntity? = null,
@@ -346,7 +347,9 @@ class HomeViewModel @Inject constructor(
             cardsCount = cards.size,
             salasCount = salas.size,
             flightsCount = activeFlights.size,
-            travelsCount = travels.size,
+            // AJUSTE (Viagens ativas na Home): só viagens ainda não concluídas (em
+            // andamento + futuras) — mesma divisão da aba Viagens (passada = endDate < hoje).
+            travelsCount = travels.count { it.endDate >= today.toString() },
             nextFlight = nextFlight,
             nextFlightTravel = nextFlightTravel,
             nextTripInfo = nextTripInfo,

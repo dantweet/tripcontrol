@@ -4,6 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -156,30 +159,32 @@ fun HomeScreen(
             }
 
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(Space10)) {
+                // AJUSTE (cards do mesmo tamanho): IntrinsicSize.Min + fillMaxHeight em cada
+                // card — o mais alto define a altura dos quatro (larguras já iguais por weight).
+                Row(modifier = Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Space10)) {
                     StatCard(
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                         icon = AppIcons.Luggage,
                         value = state.travelsCount.toString(),
                         label = stringResource(R.string.home_tab_travels),
                         onClick = onOpenTravels
                     )
                     StatCard(
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                         icon = AppIcons.Flight,
                         value = state.flightsCount.toString(),
                         label = stringResource(R.string.home_tab_flights),
                         onClick = onOpenFlights
                     )
                     StatCard(
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                         icon = AppIcons.Lounge,
                         value = state.salasCount.toString(),
                         label = stringResource(R.string.home_tab_lounges),
                         onClick = onOpenLounges
                     )
                     StatCard(
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                         icon = AppIcons.CreditCard,
                         value = state.cardsCount.toString(),
                         label = stringResource(R.string.home_tab_cards),

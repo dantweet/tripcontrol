@@ -461,7 +461,7 @@
     <string name="home_next_flight">Próximo Vuelo</string>
     <string name="home_tab_cards">Tarjetas</string>
     <string name="home_tab_lounges">Salas</string>
-    <string name="home_tab_flights">Vuelos activos</string>
+    <string name="home_tab_flights">Vuelos</string>
     <string name="home_tab_travels">Viajes</string>
     <string name="home_quick_access">Acceso Rápido</string>
     <string name="home_add_flight">Agregar Vuelo</string>
@@ -1060,4 +1060,10 @@
     <string name="split2u_error_shares">No se puede exportar: hay un gasto cuya división no coincide con el total.</string>
     <string name="split2u_error_generic">No se pudieron exportar los gastos.</string>
 
+    <!-- AJUSTE (contador de viagens): subtítulo da tela Viagens. -->
+    <plurals name="travels_registered_count">
+        <item quantity="one">%1$d viaje registrado</item>
+        <item quantity="many">%1$d viajes registrados</item>
+        <item quantity="other">%1$d viajes registrados</item>
+    </plurals>
 </resources>

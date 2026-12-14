@@ -164,4 +164,18 @@ class HomeNextTripMessageRobolectricTest {
         val state = vm.uiState.first { it.onboardingState == HomeOnboardingState.NO_CARD }
         assertNull(state.nextTripInfo)
     }
+
+    // AJUSTE (Viagens ativas na Home): o card conta só viagens em andamento e futuras
+    // (termina hoje ainda é ativa); concluídas ficam de fora.
+    @Test
+    fun `home travels card counts only active trips`() = runBlocking {
+        val today = LocalDate.now()
+        travelRepository.save(travel("past", today.minusDays(20), today.minusDays(10)))
+        travelRepository.save(travel("ended_yesterday", today.minusDays(5), today.minusDays(1)))
+        travelRepository.save(travel("ends_today", today.minusDays(3), today))
+        travelRepository.save(travel("future", today.plusDays(5), today.plusDays(10)))
+        val vm = viewModel()
+        val state = vm.uiState.first { it.nextTripInfo != null }
+        assertEquals(2, state.travelsCount)
+    }
 }
