@@ -461,7 +461,7 @@
     <string name="home_next_flight">Next Flight</string>
     <string name="home_tab_cards">Cards</string>
     <string name="home_tab_lounges">Lounges</string>
-    <string name="home_tab_flights">Active flights</string>
+    <string name="home_tab_flights">Flights</string>
     <string name="home_tab_travels">Trips</string>
     <string name="home_quick_access">Quick Access</string>
     <string name="home_add_flight">Add Flight</string>
@@ -1060,4 +1060,9 @@
     <string name="split2u_error_shares">Cannot export: an expense split does not add up to its total.</string>
     <string name="split2u_error_generic">Could not export the expenses.</string>
 
+    <!-- AJUSTE (contador de viagens): subtítulo da tela Viagens. -->
+    <plurals name="travels_registered_count">
+        <item quantity="one">%1$d trip registered</item>
+        <item quantity="other">%1$d trips registered</item>
+    </plurals>
 </resources>

@@ -23,6 +23,16 @@ O versionamento segue o padrão [Semantic Versioning](https://semver.org/):
 
 > **Nota de lacuna documental (adicionada nesta rodada):** entre a v3.3.23 (`versionCode` 127) e o início desta rodada, o ícone do Lock de backup foi renomeado de ❄️/"Freeze" para 🔒/"Lock" em código e documentação (sem build/versão própria, a pedido explícito) — a entrada abaixo já reflete a nomenclatura "Lock" desde o início.
 
+## [3.3.80] — 2026-12-13
+
+### Viagens e Home: contadores
+
+- **Viagens:** abaixo do título aparece "xx viagens registradas" (total cadastrado: passadas, em andamento e futuras; não muda com a busca). Sem viagens, a linha não aparece.
+- **Home — card Viagens:** passa a contar só as viagens **ativas** (em andamento + futuras; quem termina hoje ainda conta), a mesma divisão da aba Viagens. Antes mostrava o total cadastrado.
+- **Home — rótulos:** "Voos ativos" virou "Voos"; os quatro cards ficam Viagens, Voos, Salas e Cartões. Os números continuam sendo os de ativos para viagens e voos.
+- **Home — cards do mesmo tamanho:** os quatro têm sempre a mesma largura e a mesma altura (o mais alto define a altura de todos, inclusive com fonte grande do sistema).
+- Testes: `HomeNextTripMessageRobolectricTest` (card conta só ativas) e `TravelsExactDateSearchRobolectricTest` (total ignora a busca).
+
 ## [3.3.79] — 2026-12-13
 
 ### Retrospectiva do ano: empates mostram todos

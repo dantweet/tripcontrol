@@ -49,6 +49,9 @@ fun AppTopBar(
     // título (só TravelDetailScreen.kt o usa hoje). Sempre null em todo o
     // resto do app, então o comportamento de nenhuma outra tela muda.
     onTitleClick: (() -> Unit)? = null,
+    // AJUSTE (contador de viagens): linha opcional, menor e discreta, logo abaixo
+    // do título (só TravelsScreen usa). null = cabeçalho exatamente como antes.
+    subtitle: String? = null,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
     Column(
@@ -97,13 +100,7 @@ fun AppTopBar(
                     Spacer(Modifier.width(Space10))
                 }
             }
-            Text(
-                text = title,
-                style = AppTextStyles.appTitle,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
+            val titleModifier = Modifier
                     .weight(1f)
                     .then(
                         if (onTitleClick != null) {
@@ -116,7 +113,33 @@ fun AppTopBar(
                             Modifier
                         }
                     )
-            )
+            if (subtitle == null) {
+                Text(
+                    text = title,
+                    style = AppTextStyles.appTitle,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = titleModifier
+                )
+            } else {
+                Column(modifier = titleModifier) {
+                    Text(
+                        text = title,
+                        style = AppTextStyles.appTitle,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = subtitle,
+                        style = AppTextStyles.city,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
             actions()
         }
         HorizontalDivider(

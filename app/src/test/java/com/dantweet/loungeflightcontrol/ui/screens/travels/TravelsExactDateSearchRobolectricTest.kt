@@ -103,4 +103,14 @@ class TravelsExactDateSearchRobolectricTest {
     fun `empty query still returns every travel, unchanged`() {
         assertEquals(8, search("").size)
     }
+
+    // AJUSTE (contador de viagens): "xx viagens registradas" é o total cadastrado,
+    // não muda com a busca.
+    @Test
+    fun `total registered count ignores the search filter`() = runBlocking {
+        viewModel.setQuery("Paris")
+        val state = viewModel.uiState.first { it.query == "Paris" && it.hasAnyTravels }
+        assertEquals(1, state.upcomingTravels.size + state.pastTravels.size)
+        assertEquals(8, state.totalCount)
+    }
 }
