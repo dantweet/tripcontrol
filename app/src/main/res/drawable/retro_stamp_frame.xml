@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Viagem do ano: aros do carimbo (200×200). O texto circular, os dias e o mês são desenhados em código
+     (PassportStamp.kt), porque mudam a cada ano e idioma. Tinja com accent-ink. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp" android:height="200dp"
+    android:viewportWidth="200" android:viewportHeight="200">
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="3"
+        android:pathData="M8,100a92,92 0,1 0,184 0a92,92 0,1 0,-184 0z"/>
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.2"
+        android:pathData="M16,100a84,84 0,1 0,168 0a84,84 0,1 0,-168 0z M44,100a56,56 0,1 0,112 0a56,56 0,1 0,-112 0z M74,125H126"/>
+</vector>

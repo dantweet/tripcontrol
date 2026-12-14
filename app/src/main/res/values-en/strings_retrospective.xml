@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Retrospectiva do Ano. O ano é sempre parâmetro (%1$d): nada de "2026" fixo. -->
+<resources>
+    <string name="retro_route_start">JAN</string>
+    <string name="retro_route_end">DEC</string>
+    <string name="retro_a11y_progress">Screen %1$d of %2$d: %3$s</string>
+    <string name="retro_topbar">%1$d IN REVIEW</string>
+    <string name="retro_close">Close</string>
+    <string name="retro_next">Next</string>
+    <string name="retro_previous">Previous</string>
+    <string name="retro_title_opening">Opening</string>
+    <string name="retro_title_trips">Trips</string>
+    <string name="retro_title_world">The world</string>
+    <string name="retro_title_sky">The sky</string>
+    <string name="retro_title_lounges">Lounges</string>
+    <string name="retro_title_trip_of_year">Trip of the year</string>
+    <string name="retro_title_company">Company</string>
+    <string name="retro_title_final">Your year</string>
+    <string name="retro_opening_greeting">%1$s, this was your year</string>
+    <string name="retro_opening_headline">%1$d was quite a year. Shall we look back?</string>
+    <string name="retro_opening_headline_light">Your %1$d had stories to tell.</string>
+    <string name="retro_start">Start</string>
+    <string name="retro_trips_overline">TRIPS</string>
+    <string name="retro_trips_one">One trip, but what a trip!</string>
+    <string name="retro_trips_few">You packed your bags %1$d times this year.</string>
+    <string name="retro_trips_many">%1$d trips. Your suitcase never made it back to the closet.</string>
+    <string name="retro_top_month">%1$s was your month.</string>
+    <string name="retro_world_overline">THE WORLD</string>
+    <string name="retro_world_abroad">Your passport says thanks.</string>
+    <string name="retro_world_home">Your country felt small this year.</string>
+    <string name="retro_first_time">FIRST TIME</string>
+    <string name="retro_sky_overline">THE SKY</string>
+    <string name="retro_sky_many">%1$d takeoffs. The sky knows you by now.</string>
+    <string name="retro_sky_few">You spent more time in the clouds than you think.</string>
+    <string name="retro_sky_airport">%1$s was practically your second home</string>
+    <string name="retro_sky_airline">%1$s was your airline</string>
+    <string name="retro_sky_airline_count">%1$d of %2$d flights</string>
+    <string name="retro_lounges_overline">LOUNGES</string>
+    <string name="retro_lounges_many">Lounge? You\'re practically family.</string>
+    <string name="retro_lounges_few">A coffee before boarding hits the spot, right?</string>
+    <string name="retro_lounge_favorite">FAVORITE LOUNGE</string>
+    <string name="retro_lounge_program">Most used program</string>
+    <string name="retro_toy_overline">TRIP OF THE YEAR</string>
+    <string name="retro_toy_headline">But one trip stayed with you…</string>
+    <string name="retro_toy_place">%1$s, %2$s</string>
+    <string name="retro_toy_with">" · with %1$s"</string>
+    <string name="retro_company_overline">COMPANY</string>
+    <string name="retro_company_headline">And you had great company.</string>
+    <string name="retro_final_headline">That was your %1$d on Trip Control.</string>
+    <string name="retro_final_your_year">YOUR %1$d</string>
+    <string name="retro_share">Share year in review</string>
+    <string name="retro_farewell">Here\'s to even more destinations in %1$d ✈️</string>
+    <string name="retro_poster_overline">MY %1$d IN TRAVEL</string>
+    <string name="retro_poster_month">%1$s was the month</string>
+    <string name="retro_poster_footer">%1$d in review</string>
+    <string name="retro_share_chooser">Share your year in review</string>
+    <string name="retro_notif_channel">Year in review</string>
+    <string name="retro_notif_title">Your %1$d year in review is here! 🎉</string>
+    <string name="retro_notif_text">See how your year went, relive your moments and discover everything that marked your journey in %1$d.</string>
+    <string name="retro_home_card">%1$d year in review</string>
+    <string name="retro_past_years">Past years in review</string>
+    <plurals name="retro_trips_done">
+        <item quantity="one">trip completed</item>
+        <item quantity="other">trips completed</item>
+    </plurals>
+    <plurals name="retro_nights_away">
+        <item quantity="one">%1$d night away from home.</item>
+        <item quantity="other">%1$d nights away from home.</item>
+    </plurals>
+    <plurals name="retro_countries">
+        <item quantity="one">country</item>
+        <item quantity="other">countries</item>
+    </plurals>
+    <plurals name="retro_cities">
+        <item quantity="one">city</item>
+        <item quantity="other">cities</item>
+    </plurals>
+    <plurals name="retro_flights">
+        <item quantity="one">flight</item>
+        <item quantity="other">flights</item>
+    </plurals>
+    <plurals name="retro_sky_airport_times">
+        <item quantity="one">%2$s · %1$d visit</item>
+        <item quantity="other">%2$s · %1$d visits</item>
+    </plurals>
+    <plurals name="retro_visits">
+        <item quantity="one">visit</item>
+        <item quantity="other">visits</item>
+    </plurals>
+    <plurals name="retro_lounge_visits">
+        <item quantity="one">%2$s · %1$d visit</item>
+        <item quantity="other">%2$s · %1$d visits</item>
+    </plurals>
+    <plurals name="retro_toy_days">
+        <item quantity="one">%1$d day in %2$s</item>
+        <item quantity="other">%1$d days in %2$s</item>
+    </plurals>
+    <plurals name="retro_stamp_days">
+        <item quantity="one">DAY</item>
+        <item quantity="other">DAYS</item>
+    </plurals>
+    <plurals name="retro_company_trips">
+        <item quantity="one">%2$s joined %1$d of your trips.</item>
+        <item quantity="other">%2$s joined %1$d of your trips.</item>
+    </plurals>
+    <string name="retro_list_and">and</string>
+    <!-- Empate: todos os companheiros com o mesmo maior número de viagens. -->
+    <plurals name="retro_company_trips_tied">
+        <item quantity="one">%2$s joined %1$d of your trips.</item>
+        <item quantity="other">%2$s joined %1$d of your trips.</item>
+    </plurals>
+    <plurals name="retro_company_days">
+        <item quantity="one">day together on the road</item>
+        <item quantity="other">days together on the road</item>
+    </plurals>
+    <plurals name="retro_company_people">
+        <item quantity="one">person traveled with you</item>
+        <item quantity="other">people traveled with you</item>
+    </plurals>
+    <plurals name="retro_cell_trips">
+        <item quantity="one">trip</item>
+        <item quantity="other">trips</item>
+    </plurals>
+    <plurals name="retro_cell_nights">
+        <item quantity="one">night away</item>
+        <item quantity="other">nights away</item>
+    </plurals>
+    <plurals name="retro_cell_lounges">
+        <item quantity="one">lounge</item>
+        <item quantity="other">lounges</item>
+    </plurals>
+    <!-- Empates: todos os itens com a maior contagem aparecem juntos. -->
+    <string name="retro_top_months">%1$s were your months.</string>
+    <string name="retro_poster_months">%1$s were the months</string>
+    <string name="retro_sky_airports">%1$s were practically your second homes</string>
+    <string name="retro_sky_airlines">%1$s were your airlines</string>
+    <string name="retro_sky_airlines_count">%1$d of %2$d flights each</string>
+    <string name="retro_lounge_favorites">FAVORITE LOUNGES</string>
+    <string name="retro_lounge_programs">Most used programs</string>
+    <string name="retro_toy_headline_many">But some trips stayed with you…</string>
+    <string name="retro_toy_overline_many">TRIPS OF THE YEAR</string>
+    <plurals name="retro_sky_airports_times">
+        <item quantity="one">%2$s · %1$d visit each</item>
+        <item quantity="other">%2$s · %1$d visits each</item>
+    </plurals>
+    <plurals name="retro_toy_days_each">
+        <item quantity="one">%1$d day each</item>
+        <item quantity="other">%1$d days each</item>
+    </plurals>
+</resources>

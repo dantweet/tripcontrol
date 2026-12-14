@@ -3,4 +3,6 @@
      exposta pelo FileProvider — nenhum outro arquivo do app fica acessível. -->
 <paths>
     <cache-path name="split2u" path="split2u/" />
+    <!-- AJUSTE (Retrospectiva do ano): imagem compartilhada, gerada em cache/retrospective/. -->
+    <cache-path name="retrospective" path="retrospective/" />
 </paths>

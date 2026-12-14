@@ -56,7 +56,17 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="loungeflightcontrol" android:host="travel" />
             </intent-filter>
+            <!-- AJUSTE (Retrospectiva do ano): a notificação de 1º/jan abre a retrospectiva do ano. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="loungeflightcontrol" android:host="retrospective" />
+            </intent-filter>
         </activity>
+
+        <receiver
+            android:name=".notifications.RetrospectiveAlarmReceiver"
+            android:exported="false" />
 
         <receiver
             android:name=".notifications.FlightAlarmReceiver"

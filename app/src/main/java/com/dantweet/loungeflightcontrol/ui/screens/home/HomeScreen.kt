@@ -47,6 +47,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.res.stringResource
 import com.dantweet.loungeflightcontrol.R
+import com.dantweet.loungeflightcontrol.ui.retrospective.RetrospectiveHomeCardViewModel
 import com.dantweet.loungeflightcontrol.ui.components.AppIcons
 import com.dantweet.loungeflightcontrol.ui.components.NextFlightCard
 import com.dantweet.loungeflightcontrol.ui.components.OverlineLabel
@@ -93,10 +94,14 @@ fun HomeScreen(
     // existing screen/route the Travels tab already opens it from — never a
     // new screen/route.
     onOpenProfile: () -> Unit,
-    viewModel: HomeViewModel = hiltViewModel()
+    // AJUSTE (Retrospectiva do ano): abre a retrospectiva do ano do card.
+    onOpenRetrospective: (Int) -> Unit = {},
+    viewModel: HomeViewModel = hiltViewModel(),
+    retrospectiveCardViewModel: RetrospectiveHomeCardViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val travelerCuriosity by viewModel.travelerCuriosity.collectAsStateWithLifecycle()
+    val retrospectiveYear by retrospectiveCardViewModel.year.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     LaunchedEffect(Unit) {
@@ -242,6 +247,18 @@ fun HomeScreen(
                     },
                     onClick = trip?.let { { onOpenTravel(it.travelId) } }
                 )
+            }
+            // AJUSTE (Retrospectiva do ano): mesmo InfoRow do card de déjà vu, de 1º/jan
+            // às 15h até 31/jan às 23h59 (RetrospectiveHomeCardViewModel); não substitui
+            // nenhuma outra linha do bloco.
+            retrospectiveYear?.let { year ->
+                item {
+                    InfoRow(
+                        icon = AppIcons.Retrospective,
+                        text = stringResource(R.string.retro_home_card, year),
+                        onClick = { onOpenRetrospective(year) }
+                    )
+                }
             }
             val dejaVu = state.dejaVuInfo
             if (dejaVu != null) {

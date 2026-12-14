@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Abertura: pista em perspectiva saindo do rodapé (360×300dp, largura total).
+     Tinja com accent-ink. Aplique o esmaecimento do topo em código (Brush vertical com BlendMode.DstIn). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp" android:height="300dp"
+    android:viewportWidth="360" android:viewportHeight="300">
+    <path android:strokeColor="#FFFFFFFF" android:strokeAlpha="0.28" android:strokeWidth="1.2"
+        android:pathData="M150,0 L20,300 M210,0 L340,300"/>
+    <!-- linha central tracejada 10/14 -->
+    <path android:strokeColor="#FFFFFFFF" android:strokeAlpha="0.35" android:strokeWidth="2"
+        android:pathData="M180,0 L180,10 M180,24 L180,34 M180,48 L180,58 M180,72 L180,82 M180,96 L180,106 M180,120 L180,130 M180,144 L180,154 M180,168 L180,178 M180,192 L180,202 M180,216 L180,226 M180,240 L180,250 M180,264 L180,274 M180,288 L180,298"/>
+</vector>

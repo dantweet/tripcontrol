@@ -30,6 +30,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import com.dantweet.loungeflightcontrol.ui.retrospective.RetrospectiveRoute
 import com.dantweet.loungeflightcontrol.ui.screens.splash.SplashScreen
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -241,7 +242,8 @@ fun AppNavGraph() {
                         onOpenTravel = { navController.navigate(Screen.TravelDetail.createRoute(it)) { launchSingleTop = true } },
                         // AJUSTE (Card de curiosidades do Perfil do Viajante na Home):
                         // mesma rota já usada pela aba Viagens — nenhuma rota nova.
-                        onOpenProfile = { navController.navigate(Screen.TravelerProfile.route) { launchSingleTop = true } }
+                        onOpenProfile = { navController.navigate(Screen.TravelerProfile.route) { launchSingleTop = true } },
+                        onOpenRetrospective = { year -> navController.navigate(Screen.Retrospective.createRoute(year)) { launchSingleTop = true } }
                     )
                 }
                 composable(Screen.Lounges.route) {
@@ -363,6 +365,23 @@ fun AppNavGraph() {
                             navController.navigate(Screen.TravelGuide.createRoute(city, cityState, country)) { launchSingleTop = true }
                         }
                     )
+                }
+                // AJUSTE (Retrospectiva do ano): tela cheia (fora das abas, sem barra inferior),
+                // aberta pelo card da Home ou pelo deep link da notificação de 1º/jan.
+                composable(
+                    route = Screen.Retrospective.route,
+                    arguments = listOf(navArgument(Screen.Retrospective.ARG) { type = NavType.StringType }),
+                    deepLinks = listOf(navDeepLink { uriPattern = "loungeflightcontrol://retrospective/{${Screen.Retrospective.ARG}}" }),
+                    enterTransition = { fadeIn(tween(SLIDE_DURATION)) },
+                    exitTransition = { fadeOut(tween(SLIDE_DURATION)) },
+                    popEnterTransition = { fadeIn(tween(SLIDE_DURATION)) },
+                    popExitTransition = { fadeOut(tween(SLIDE_DURATION)) }
+                ) {
+                    RetrospectiveRoute(onClose = {
+                        if (!navController.popBackStack()) {
+                            navController.navigate(Screen.Home.route) { launchSingleTop = true }
+                        }
+                    })
                 }
                 composable(
                     route = Screen.TravelerProfile.route,

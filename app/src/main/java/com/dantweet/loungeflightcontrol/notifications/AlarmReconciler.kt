@@ -27,7 +27,9 @@ class AlarmReconciler @Inject constructor(
     private val flightRepository: FlightRepository,
     private val airlineRepository: AirlineRepository,
     private val travelRepository: TravelRepository,
-    private val notificationManager: FlightNotificationManager
+    private val notificationManager: FlightNotificationManager,
+    // AJUSTE (Retrospectiva do ano): o alarme anual é reafirmado junto com os demais.
+    private val retrospectiveAlarmScheduler: RetrospectiveAlarmScheduler
 ) {
     suspend fun rescheduleAll() {
         val today = LocalDate.now().toString()
@@ -57,6 +59,9 @@ class AlarmReconciler @Inject constructor(
             notificationManager.cancelBagsAlertForTravel(travel.id)
             notificationManager.scheduleBagsAlertForTravel(travel, mainDestination)
         }
+
+        runCatching { retrospectiveAlarmScheduler.reconcile() }
+            .onFailure { Log.w(TAG, "rescheduleAll: retrospective alarm failed", it) }
 
         if (BuildConfig.DEBUG) {
             Log.d(TAG, "rescheduleAll: reconciled ${flights.size} flight(s) and ${travels.size} trip(s)")
