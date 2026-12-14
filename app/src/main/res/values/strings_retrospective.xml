@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Retrospectiva do Ano. O ano é sempre parâmetro (%1$d): nada de "2026" fixo. -->
+<resources>
+    <string name="retro_route_start">JAN</string>
+    <string name="retro_route_end">DEZ</string>
+    <string name="retro_a11y_progress">Tela %1$d de %2$d: %3$s</string>
+    <string name="retro_topbar">RETROSPECTIVA %1$d</string>
+    <string name="retro_close">Fechar</string>
+    <string name="retro_next">Próxima</string>
+    <string name="retro_previous">Anterior</string>
+    <string name="retro_title_opening">Abertura</string>
+    <string name="retro_title_trips">Viagens</string>
+    <string name="retro_title_world">O mundo</string>
+    <string name="retro_title_sky">O céu</string>
+    <string name="retro_title_lounges">Salas VIP</string>
+    <string name="retro_title_trip_of_year">A viagem do ano</string>
+    <string name="retro_title_company">Companhia</string>
+    <string name="retro_title_final">Seu ano</string>
+    <string name="retro_opening_greeting">%1$s, este foi o seu ano</string>
+    <string name="retro_opening_headline">%1$d foi um ano e tanto. Bora relembrar?</string>
+    <string name="retro_opening_headline_light">Seu %1$d teve histórias pra contar.</string>
+    <string name="retro_start">Começar</string>
+    <string name="retro_trips_overline">VIAGENS</string>
+    <string name="retro_trips_one">Uma viagem, mas que viagem!</string>
+    <string name="retro_trips_few">Você fez as malas %1$d vezes este ano.</string>
+    <string name="retro_trips_many">%1$d viagens. Sua mala nem chegou a ser guardada.</string>
+    <string name="retro_top_month">%1$s foi o seu mês.</string>
+    <string name="retro_world_overline">O MUNDO</string>
+    <string name="retro_world_abroad">Seu passaporte agradece.</string>
+    <string name="retro_world_home">O Brasil ficou pequeno pra você.</string>
+    <string name="retro_first_time">PRIMEIRA VEZ</string>
+    <string name="retro_sky_overline">O CÉU</string>
+    <string name="retro_sky_many">%1$d decolagens. O céu já te conhece.</string>
+    <string name="retro_sky_few">Você passou mais tempo nas nuvens do que imagina.</string>
+    <string name="retro_sky_airport">%1$s foi praticamente sua segunda casa</string>
+    <string name="retro_sky_airline">%1$s foi a sua companhia</string>
+    <string name="retro_sky_airline_count">%1$d de %2$d voos</string>
+    <string name="retro_lounges_overline">SALAS VIP</string>
+    <string name="retro_lounges_many">Sala VIP? Você já é de casa.</string>
+    <string name="retro_lounges_few">Um café antes do embarque cai bem, né?</string>
+    <string name="retro_lounge_favorite">SALA FAVORITA</string>
+    <string name="retro_lounge_program">Programa mais usado</string>
+    <string name="retro_toy_overline">A VIAGEM DO ANO</string>
+    <string name="retro_toy_headline">Mas teve uma viagem que ficou na memória…</string>
+    <string name="retro_toy_place">%1$s, %2$s</string>
+    <string name="retro_toy_with">" · com %1$s"</string>
+    <string name="retro_company_overline">COMPANHIA</string>
+    <string name="retro_company_headline">E você teve boa companhia.</string>
+    <string name="retro_final_headline">Esse foi o seu %1$d no Trip Control.</string>
+    <string name="retro_final_your_year">SEU %1$d</string>
+    <string name="retro_share">Compartilhar retrospectiva</string>
+    <string name="retro_farewell">Que %1$d venha com ainda mais destinos ✈️</string>
+    <string name="retro_poster_overline">MEU %1$d EM VIAGENS</string>
+    <string name="retro_poster_month">%1$s foi o mês</string>
+    <string name="retro_poster_footer">Retrospectiva %1$d</string>
+    <string name="retro_share_chooser">Compartilhar retrospectiva</string>
+    <string name="retro_notif_channel">Retrospectiva do ano</string>
+    <string name="retro_notif_title">Sua retrospectiva %1$d chegou! 🎉</string>
+    <string name="retro_notif_text">Confira como foi seu ano, relembre seus momentos e descubra tudo o que marcou sua jornada em %1$d.</string>
+    <string name="retro_home_card">Retrospectiva %1$d</string>
+    <string name="retro_past_years">Retrospectivas anteriores</string>
+    <plurals name="retro_trips_done">
+        <item quantity="one">viagem concluída</item>
+        <item quantity="many">viagens concluídas</item>
+        <item quantity="other">viagens concluídas</item>
+    </plurals>
+    <plurals name="retro_nights_away">
+        <item quantity="one">Foi %1$d noite longe de casa.</item>
+        <item quantity="many">Foram %1$d noites longe de casa.</item>
+        <item quantity="other">Foram %1$d noites longe de casa.</item>
+    </plurals>
+    <plurals name="retro_countries">
+        <item quantity="one">país</item>
+        <item quantity="many">países</item>
+        <item quantity="other">países</item>
+    </plurals>
+    <plurals name="retro_cities">
+        <item quantity="one">cidade</item>
+        <item quantity="many">cidades</item>
+        <item quantity="other">cidades</item>
+    </plurals>
+    <plurals name="retro_flights">
+        <item quantity="one">voo</item>
+        <item quantity="many">voos</item>
+        <item quantity="other">voos</item>
+    </plurals>
+    <plurals name="retro_sky_airport_times">
+        <item quantity="one">%2$s · %1$d passagem</item>
+        <item quantity="many">%2$s · %1$d passagens</item>
+        <item quantity="other">%2$s · %1$d passagens</item>
+    </plurals>
+    <plurals name="retro_visits">
+        <item quantity="one">visita</item>
+        <item quantity="many">visitas</item>
+        <item quantity="other">visitas</item>
+    </plurals>
+    <plurals name="retro_lounge_visits">
+        <item quantity="one">%2$s · %1$d visita</item>
+        <item quantity="many">%2$s · %1$d visitas</item>
+        <item quantity="other">%2$s · %1$d visitas</item>
+    </plurals>
+    <plurals name="retro_toy_days">
+        <item quantity="one">%1$d dia em %2$s</item>
+        <item quantity="many">%1$d dias em %2$s</item>
+        <item quantity="other">%1$d dias em %2$s</item>
+    </plurals>
+    <plurals name="retro_stamp_days">
+        <item quantity="one">DIA</item>
+        <item quantity="many">DIAS</item>
+        <item quantity="other">DIAS</item>
+    </plurals>
+    <plurals name="retro_company_trips">
+        <item quantity="one">%2$s esteve em %1$d das suas viagens.</item>
+        <item quantity="many">%2$s esteve em %1$d das suas viagens.</item>
+        <item quantity="other">%2$s esteve em %1$d das suas viagens.</item>
+    </plurals>
+    <string name="retro_list_and">e</string>
+    <!-- Empate: todos os companheiros com o mesmo maior número de viagens. -->
+    <plurals name="retro_company_trips_tied">
+        <item quantity="one">%2$s estiveram em %1$d das suas viagens.</item>
+        <item quantity="many">%2$s estiveram em %1$d das suas viagens.</item>
+        <item quantity="other">%2$s estiveram em %1$d das suas viagens.</item>
+    </plurals>
+    <plurals name="retro_company_days">
+        <item quantity="one">dia juntos na estrada</item>
+        <item quantity="many">dias juntos na estrada</item>
+        <item quantity="other">dias juntos na estrada</item>
+    </plurals>
+    <plurals name="retro_company_people">
+        <item quantity="one">pessoa viajou com você</item>
+        <item quantity="many">pessoas viajaram com você</item>
+        <item quantity="other">pessoas viajaram com você</item>
+    </plurals>
+    <plurals name="retro_cell_trips">
+        <item quantity="one">viagem</item>
+        <item quantity="many">viagens</item>
+        <item quantity="other">viagens</item>
+    </plurals>
+    <plurals name="retro_cell_nights">
+        <item quantity="one">noite fora</item>
+        <item quantity="many">noites fora</item>
+        <item quantity="other">noites fora</item>
+    </plurals>
+    <plurals name="retro_cell_lounges">
+        <item quantity="one">sala VIP</item>
+        <item quantity="many">salas VIP</item>
+        <item quantity="other">salas VIP</item>
+    </plurals>
+    <!-- Empates: todos os itens com a maior contagem aparecem juntos. -->
+    <string name="retro_top_months">%1$s foram os seus meses.</string>
+    <string name="retro_poster_months">%1$s foram os meses</string>
+    <string name="retro_sky_airports">%1$s foram praticamente suas segundas casas</string>
+    <string name="retro_sky_airlines">%1$s foram as suas companhias</string>
+    <string name="retro_sky_airlines_count">%1$d de %2$d voos cada</string>
+    <string name="retro_lounge_favorites">SALAS FAVORITAS</string>
+    <string name="retro_lounge_programs">Programas mais usados</string>
+    <string name="retro_toy_headline_many">Mas teve viagens que ficaram na memória…</string>
+    <string name="retro_toy_overline_many">AS VIAGENS DO ANO</string>
+    <plurals name="retro_sky_airports_times">
+        <item quantity="one">%2$s · %1$d passagem cada</item>
+        <item quantity="many">%2$s · %1$d passagens cada</item>
+        <item quantity="other">%2$s · %1$d passagens cada</item>
+    </plurals>
+    <plurals name="retro_toy_days_each">
+        <item quantity="one">%1$d dia cada</item>
+        <item quantity="many">%1$d dias cada</item>
+        <item quantity="other">%1$d dias cada</item>
+    </plurals>
+</resources>

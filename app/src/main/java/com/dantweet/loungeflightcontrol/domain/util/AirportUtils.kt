@@ -70,6 +70,14 @@ private fun String.normalize(): String = this
 // embarcado (OpenFlights + exclusivos do Trip Control), nunca dado do usuário.
 fun airportsCatalogCount(context: Context): Int = loadAirports(context).size
 
+// AJUSTE (Retrospectiva do ano): busca exata por IATA no mesmo cache em memória
+// de [loadAirports] — usada para dar nome de cidade aos aeroportos dos voos.
+fun findAirportByIata(context: Context, iata: String): Airport? {
+    val code = iata.trim().uppercase()
+    if (code.isEmpty()) return null
+    return loadAirports(context).firstOrNull { it.iata.equals(code, ignoreCase = true) }
+}
+
 fun searchAirports(context: Context, query: String): List<Airport> {
     if (query.length < 2) return emptyList()
     val q = query.normalize()

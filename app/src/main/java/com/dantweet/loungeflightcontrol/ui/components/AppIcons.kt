@@ -7,6 +7,8 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Airlines
 import androidx.compose.material.icons.rounded.AttachMoney
 import androidx.compose.material.icons.rounded.Lock
@@ -164,6 +166,9 @@ object AppIcons {
     val Language = Icons.Rounded.Language
     val CloudUpload = Icons.Rounded.CloudUpload
     val Download = Icons.Rounded.Download
+    // AJUSTE (Retrospectiva do ano): card da Home e botão "Compartilhar retrospectiva".
+    val Retrospective = Icons.Rounded.AutoAwesome
+    val Share = Icons.Rounded.Share
     // AJUSTE (ícones de Backup Local/Backup em Nuvem): "Backup Local" é
     // armazenamento no próprio aparelho, nunca a nuvem — usado só nesse
     // contexto, para não confundir com AppIcons.CloudUpload.

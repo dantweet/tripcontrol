@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O mundo: globo abstrato de meridianos e paralelos (NÃO é mapa). 220dp, traço 1dp, ~22% do accent-ink. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="220dp" android:height="220dp"
+    android:viewportWidth="200" android:viewportHeight="200">
+    <path android:strokeColor="#FFFFFFFF" android:strokeAlpha="0.22" android:strokeWidth="1"
+        android:pathData="M4,100a96,96 0,1 0,192 0a96,96 0,1 0,-192 0z
+            M60,100a40,96 0,1 0,80 0a40,96 0,1 0,-80 0z
+            M24,100a76,96 0,1 0,152 0a76,96 0,1 0,-152 0z
+            M4,100H196 M16,52H184 M16,148H184"/>
+</vector>

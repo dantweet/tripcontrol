@@ -99,6 +99,12 @@ sealed class Screen(val route: String) {
 
     data object TravelerProfile : Screen("travelerProfile")
 
+    // AJUSTE (Retrospectiva do ano): tela imersiva do ano [ARG] (card da Home e notificação).
+    data object Retrospective : Screen("retrospective/{year}") {
+        const val ARG = "year"
+        fun createRoute(year: Int) = "retrospective/$year"
+    }
+
     data object Expenses : Screen("expenses/{travelId}") {
         const val ARG = "travelId"
         fun createRoute(travelId: String) = "expenses/$travelId"

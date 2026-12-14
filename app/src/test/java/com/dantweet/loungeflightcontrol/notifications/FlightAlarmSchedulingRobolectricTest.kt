@@ -11,6 +11,9 @@ import com.dantweet.loungeflightcontrol.data.preferences.UserPreferences
 import com.dantweet.loungeflightcontrol.data.repository.AirlineRepository
 import com.dantweet.loungeflightcontrol.data.repository.FlightRepository
 import com.dantweet.loungeflightcontrol.data.repository.TravelRepository
+import com.dantweet.loungeflightcontrol.domain.retrospective.RetroInput
+import com.dantweet.loungeflightcontrol.domain.retrospective.RetroInputSource
+import com.dantweet.loungeflightcontrol.domain.retrospective.RetrospectiveRepository
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -71,8 +74,11 @@ class FlightAlarmSchedulingRobolectricTest {
         const val ALERTS_PER_FLIGHT = 4
     }
 
+    // AJUSTE (Retrospectiva do ano): o alarme anual da retrospectiva, que a reconciliação
+    // também reafirma, fica fora da contagem dos alertas de voo.
     private fun scheduledAlarms() =
         shadowOf(context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).scheduledAlarms
+            .filter { shadowOf(it.operation).savedIntent.component?.className != RetrospectiveAlarmReceiver::class.java.name }
 
     @Test
     @Config(sdk = [30])
@@ -122,7 +128,13 @@ class FlightAlarmSchedulingRobolectricTest {
             flightRepository = FlightRepository(db.flightDao()),
             airlineRepository = AirlineRepository(db.airlineDao(), UserPreferences(context)),
             travelRepository = TravelRepository(db.travelDao()),
-            notificationManager = notificationManager
+            notificationManager = notificationManager,
+            retrospectiveAlarmScheduler = RetrospectiveAlarmScheduler(
+                context, UserPreferences(context),
+                RetrospectiveRepository(object : RetroInputSource {
+                    override suspend fun load() = RetroInput("", trips = emptyList(), flights = emptyList(), loungeVisits = emptyList(), companions = emptyList())
+                })
+            )
         ).rescheduleAll()
 
         assertEquals("only the visible flight's alerts remain", ALERTS_PER_FLIGHT, scheduledAlarms().size)

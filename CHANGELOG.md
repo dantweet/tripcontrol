@@ -23,6 +23,39 @@ O versionamento segue o padrão [Semantic Versioning](https://semver.org/):
 
 > **Nota de lacuna documental (adicionada nesta rodada):** entre a v3.3.23 (`versionCode` 127) e o início desta rodada, o ícone do Lock de backup foi renomeado de ❄️/"Freeze" para 🔒/"Lock" em código e documentação (sem build/versão própria, a pedido explícito) — a entrada abaixo já reflete a nomenclatura "Lock" desde o início.
 
+## [3.3.79] — 2026-12-13
+
+### Retrospectiva do ano: empates mostram todos
+
+Antes, quando dois ou mais itens empatavam, a retrospectiva mostrava só um, escolhido por um critério fixo (ordem alfabética, o mais recente…). Agora todos os empatados aparecem juntos, sem critério de desempate (mesma regra do Perfil do Viajante):
+
+- **Companhia:** "Ana e Bia estiveram em 3 das suas viagens", com um disco por pessoa. Os dias juntos contam cada viagem uma vez.
+- **O céu:** aeroportos ("GRU e SSA foram praticamente suas segundas casas"), companhias aéreas ("GOL e LATAM foram as suas companhias · 3 de 6 voos cada") e um cartão para cada rota repetida.
+- **Viagens:** os meses empatados ficam todos em destaque ("Julho e outubro foram os seus meses").
+- **Salas VIP:** todas as salas favoritas e todos os programas mais usados.
+- **A viagem do ano:** um carimbo por viagem empatada em dias, na tela, no cartão final e na imagem compartilhada (até 3 carimbos sobrepostos na imagem, com todos os destinos no texto).
+- Telas com muito conteúdo passam a rolar na vertical em vez de cortar.
+- Correção: faltava o espaço antes de "· com …" na tela da viagem do ano.
+- Testes: empates no `RetrospectiveCalculatorTest` (todas as categorias) e renderização de todas as telas com empate no `RetrospectiveRenderRobolectricTest`.
+
+## [3.3.78] — 2026-12-13
+
+### Retrospectiva do ano
+
+Implementada a partir do pacote de design `dados/Referencias/DesignRetrospectiva/`, mantendo telas, textos, métricas e identidade visual do pacote. O banco continua na versão 44.
+
+- **Notificação anual:** todo 1º de janeiro às 15h (hora local) chega "Sua retrospectiva AAAA chegou! 🎉", sobre o ano que terminou. Só é enviada se houve ao menos uma viagem concluída no ano.
+  - Usa o mesmo mecanismo de alarmes dos voos (AlarmManager), reafirmado ao abrir o app, a cada 12h e depois de reiniciar o aparelho ou atualizar o app.
+  - Nunca duplica.
+  - Quem instala depois das 15h do dia 1º não recebe notificação atrasada: a retrospectiva fica disponível pelo card da Home.
+- **Card na Home**, bloco Informações: "Retrospectiva AAAA", no mesmo formato do card "Ano passado, nessa época…". Aparece de 1º/jan às 15h até 31/jan às 23h59 e some sozinho.
+- **Experiência em tela cheia** com as 8 telas do design: Abertura, Viagens, O mundo, O céu, Salas VIP, A viagem do ano, Companhia e Seu ano.
+  - O avião percorre a rota conforme o avanço.
+  - Telas sem dado não aparecem.
+- **Som de abertura:** é o mesmo som de início do minigame (`R.raw.airplane`), sem arquivo novo. Para ao sair da tela.
+- **Compartilhar retrospectiva:** botão na última tela que gera uma imagem 1080×1920 com o resumo do ano (sem nomes de acompanhantes) e abre o seletor de compartilhamento do Android (WhatsApp, Instagram…) via FileProvider. Imagens anteriores são apagadas.
+- **Testes:** 4 classes novas (`RetrospectiveScheduleTest`, `RetroInputMapperTest`, `RetrospectiveAlarmRobolectricTest`, `RetrospectiveRenderRobolectricTest`), mais `RetrospectiveCalculatorTest` do pacote. `FlightAlarmSchedulingRobolectricTest` foi ajustado.
+
 ## [3.3.77] — 2026-12-08
 
 ### Cartões: ordenar arrastando

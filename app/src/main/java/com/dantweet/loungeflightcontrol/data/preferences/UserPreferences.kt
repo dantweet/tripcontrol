@@ -31,6 +31,9 @@ class UserPreferences @Inject constructor(
         val TIME_FORMAT = stringPreferencesKey("time_format")
         val SALAS_SEED_VERSION = intPreferencesKey("salas_seed_version")
         val BATTERY_OPT_REQUESTED = booleanPreferencesKey("battery_opt_requested")
+        // AJUSTE (Retrospectiva do ano): último ano agendado / já notificado (evita duplicatas).
+        val RETRO_SCHEDULED_YEAR = intPreferencesKey("retro_scheduled_year")
+        val RETRO_NOTIFIED_YEAR = intPreferencesKey("retro_notified_year")
         val LOUNGES_FILTER = stringPreferencesKey("lounges_filter")
         val LOUNGES_CLASSIFICATION_FILTER = stringPreferencesKey("lounges_classification_filter")
         val LOUNGES_ORIGIN_FILTER = stringPreferencesKey("lounges_origin_filter")
@@ -311,6 +314,18 @@ class UserPreferences @Inject constructor(
 
     suspend fun setSalasSeedVersion(version: Int) {
         context.dataStore.edit { it[Keys.SALAS_SEED_VERSION] = version }
+    }
+
+    // AJUSTE (Retrospectiva do ano): estado do agendamento anual — ver RetrospectiveAlarmScheduler.
+    val retroScheduledYear: Flow<Int?> = context.dataStore.data.map { it[Keys.RETRO_SCHEDULED_YEAR] }
+    val retroNotifiedYear: Flow<Int?> = context.dataStore.data.map { it[Keys.RETRO_NOTIFIED_YEAR] }
+
+    suspend fun setRetroScheduledYear(year: Int) {
+        context.dataStore.edit { it[Keys.RETRO_SCHEDULED_YEAR] = year }
+    }
+
+    suspend fun setRetroNotifiedYear(year: Int) {
+        context.dataStore.edit { it[Keys.RETRO_NOTIFIED_YEAR] = year }
     }
 
     suspend fun setBatteryOptRequested(value: Boolean) {

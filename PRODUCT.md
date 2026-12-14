@@ -599,6 +599,12 @@ A janela de check-in é sempre a janela específica da companhia, independente d
 
 ---
 
+### Retrospectiva do ano (v3.3.78)
+
+No dia 1º de janeiro, às 15h, o app avisa que a retrospectiva do ano que terminou está pronta. Ela também fica num card da Home durante todo o mês de janeiro. São até 8 telas em sequência: viagens, países e cidades, voos, salas VIP, a viagem do ano, companhia e o resumo final. A última tela tem um botão para compartilhar uma imagem com o resumo do ano. Tudo é calculado no aparelho, com os dados cadastrados; sem viagem concluída no ano, não há retrospectiva.
+
+---
+
 ## 7. Main User Flows
 
 ### Fluxo 1: Primeiro acesso ao app
