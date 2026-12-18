@@ -1065,4 +1065,8 @@
         <item quantity="one">%1$d trip registered</item>
         <item quantity="other">%1$d trips registered</item>
     </plurals>
+    <!-- AJUSTE (Outros Aplicativos) -->
+    <string name="settings_other_apps_label">Other apps</string>
+    <string name="other_apps_title">Other apps</string>
+    <string name="other_apps_split2u_sub">Split group expenses and see who owes whom.</string>
 </resources>

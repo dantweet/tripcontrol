@@ -194,6 +194,7 @@ sealed class Screen(val route: String) {
     }
     data object Licenses : Screen("licenses")
     data object NerdStats : Screen("nerdStats")
+    data object OtherApps : Screen("otherApps")
     data object ManageCloudBackups : Screen("manageCloudBackups")
     data object LanguageRegion : Screen("languageRegion")
     data object BackupLocal : Screen("backupLocal")

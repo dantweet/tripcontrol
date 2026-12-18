@@ -599,6 +599,10 @@ A janela de check-in é sempre a janela específica da companhia, independente d
 
 ---
 
+### Outros Aplicativos (v3.3.81)
+
+Em Configurações, "Outros Aplicativos" abre uma lista dos outros apps do desenvolvedor (hoje, o Split2U). Tocar num app abre a página dele na Play Store.
+
 ### Contadores (v3.3.80)
 
 A aba Viagens mostra quantas viagens estão registradas no aparelho. Na Home, os quatro cards (Viagens, Voos, Salas, Cartões) têm o mesmo tamanho, e o de Viagens conta só as viagens ativas — em andamento ou ainda por vir —, como já acontecia com os voos.

@@ -70,6 +70,7 @@ import com.dantweet.loungeflightcontrol.ui.screens.registrar.RegistrarUtilizacao
 import com.dantweet.loungeflightcontrol.ui.screens.sala_edit.SalaEditScreen
 import com.dantweet.loungeflightcontrol.ui.screens.licenses.LicensesScreen
 import com.dantweet.loungeflightcontrol.ui.screens.nerd_stats.NerdStatsScreen
+import com.dantweet.loungeflightcontrol.ui.screens.other_apps.OtherAppsScreen
 import com.dantweet.loungeflightcontrol.ui.screens.expenses.ExpensesScreen
 import com.dantweet.loungeflightcontrol.ui.screens.expense_form.ExpenseFormScreen
 import com.dantweet.loungeflightcontrol.ui.screens.expense_detail.ExpenseDetailScreen
@@ -273,6 +274,7 @@ fun AppNavGraph() {
                         onOpenPeople = { navController.navigate(Screen.People.route) { launchSingleTop = true } },
                         onOpenLicenses = { navController.navigate(Screen.Licenses.route) },
                         onOpenNerdStats = { navController.navigate(Screen.NerdStats.route) },
+                        onOpenOtherApps = { navController.navigate(Screen.OtherApps.route) },
                         onOpenLanguageRegion = { navController.navigate(Screen.LanguageRegion.route) },
                         onOpenBackupLocal = { navController.navigate(Screen.BackupLocal.route) },
                         onOpenBackupCloud = { navController.navigate(Screen.BackupCloud.route) }
@@ -325,6 +327,15 @@ fun AppNavGraph() {
                     popExitTransition = { slideOutHorizontally(tween(SLIDE_DURATION)) { it } + fadeOut(tween(SLIDE_DURATION)) }
                 ) {
                     NerdStatsScreen(onBack = { navController.popBackStack() })
+                }
+                composable(
+                    route = Screen.OtherApps.route,
+                    enterTransition = { slideInHorizontally(tween(SLIDE_DURATION)) { it } + fadeIn(tween(SLIDE_DURATION)) },
+                    exitTransition = { fadeOut(tween(SLIDE_DURATION)) },
+                    popEnterTransition = { fadeIn(tween(SLIDE_DURATION)) },
+                    popExitTransition = { slideOutHorizontally(tween(SLIDE_DURATION)) { it } + fadeOut(tween(SLIDE_DURATION)) }
+                ) {
+                    OtherAppsScreen(onBack = { navController.popBackStack() })
                 }
                 composable(
                     route = Screen.ManageCloudBackups.route,

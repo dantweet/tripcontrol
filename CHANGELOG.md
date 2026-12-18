@@ -23,6 +23,15 @@ O versionamento segue o padrão [Semantic Versioning](https://semver.org/):
 
 > **Nota de lacuna documental (adicionada nesta rodada):** entre a v3.3.23 (`versionCode` 127) e o início desta rodada, o ícone do Lock de backup foi renomeado de ❄️/"Freeze" para 🔒/"Lock" em código e documentação (sem build/versão própria, a pedido explícito) — a entrada abaixo já reflete a nomenclatura "Lock" desde o início.
 
+## [3.3.81] — 2026-12-18
+
+### Configurações: Outros Aplicativos
+
+- **Adicionado:** caixinha "Outros Aplicativos" em Configurações, entre o grupo Licenças/Estatísticas e o cartão da versão (que continua por último).
+- **Adicionado:** tela "Outros Aplicativos" (mesmo padrão de Licenças), com uma caixinha por app. Primeiro app: **Split2U** — "Divida despesas em grupo e saiba quem deve a quem." —, com o logo redesenhado em uma cor no padrão dos ícones das Configurações (segue tema e cor de destaque).
+- O toque abre `market://details?id=com.split2u.app` (app da Play Store); sem Play Store, abre a página web da loja. Sem permissão nova.
+- Textos em PT/EN/ES. Testes: `OtherAppsRobolectricTest` (lista, links, fallback para o navegador, render claro/escuro).
+
 ## [3.3.80] — 2026-12-13
 
 ### Viagens e Home: contadores
