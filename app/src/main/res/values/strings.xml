@@ -1090,4 +1090,8 @@
         <item quantity="many">%1$d viagens registradas</item>
         <item quantity="other">%1$d viagens registradas</item>
     </plurals>
+    <!-- AJUSTE (Outros Aplicativos) -->
+    <string name="settings_other_apps_label">Outros Aplicativos</string>
+    <string name="other_apps_title">Outros Aplicativos</string>
+    <string name="other_apps_split2u_sub">Divida despesas em grupo e saiba quem deve a quem.</string>
 </resources>

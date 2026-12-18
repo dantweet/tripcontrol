@@ -73,6 +73,7 @@ fun SettingsScreen(
     onOpenPeople: () -> Unit,
     onOpenLicenses: () -> Unit,
     onOpenNerdStats: () -> Unit,
+    onOpenOtherApps: () -> Unit,
     onOpenLanguageRegion: () -> Unit,
     onOpenBackupLocal: () -> Unit,
     onOpenBackupCloud: () -> Unit,
@@ -246,6 +247,16 @@ fun SettingsScreen(
                         icon = AppIcons.Storage,
                         label = stringResource(R.string.settings_nerd_stats_label),
                         onClick = onOpenNerdStats,
+                        trailing = { Chevron() }
+                    )
+                }
+                // AJUSTE (Outros Aplicativos): caixinha própria entre o grupo
+                // Licenças/Estatísticas e o cartão da versão (que segue por último).
+                GroupedCard {
+                    RowItem(
+                        icon = AppIcons.OtherApps,
+                        label = stringResource(R.string.settings_other_apps_label),
+                        onClick = onOpenOtherApps,
                         trailing = { Chevron() }
                     )
                 }

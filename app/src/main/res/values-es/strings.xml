@@ -1066,4 +1066,8 @@
         <item quantity="many">%1$d viajes registrados</item>
         <item quantity="other">%1$d viajes registrados</item>
     </plurals>
+    <!-- AJUSTE (Outros Aplicativos) -->
+    <string name="settings_other_apps_label">Otras aplicaciones</string>
+    <string name="other_apps_title">Otras aplicaciones</string>
+    <string name="other_apps_split2u_sub">Divide gastos en grupo y descubre quién le debe a quién.</string>
 </resources>
