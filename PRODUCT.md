@@ -100,7 +100,7 @@ O app é organizado em 7 módulos funcionais com entrada própria na navegação
 - Avaliar a sala de 0 a 5 estrelas
 - Marcar como favorita (tela de detalhe: tocar na estrela dispara uma animação de "pop" + partículas — v3.1.2)
 - Cadastrar quais programas de acesso a sala aceita (ex: só Priority Pass e Dragon Pass)
-- Registrar amenidades disponíveis: Wi-Fi, alimentação, bar, chuveiro, área silenciosa, café, business center
+- Registrar amenidades disponíveis: Wi-Fi, alimentação, bar, chuveiro, área silenciosa, café, business center, área infantil (v3.3.83)
 
 **O que o app calcula automaticamente:**
 - Se o usuário tem cobertura para a sala, com base nos cartões e benefícios cadastrados
@@ -111,7 +111,7 @@ O app é organizado em 7 módulos funcionais com entrada própria na navegação
 - Busca por nome em tempo real
 - A HomeScreen exibe as salas favoritas com badge "Acesso" quando há cobertura ativa
 
-**Dados pré-cadastrados (seed):** conjunto de salas brasileiras pré-instaladas via assets JSON, cobrindo aeroportos como BSB, GRU, CGH, VCP, GIG, SDU, CNF e outros — prontas para uso imediato sem cadastro manual. O catálogo cresce a cada versão do seed.
+**Dados pré-cadastrados (seed):** conjunto de salas brasileiras pré-instaladas via assets JSON, cobrindo aeroportos como BSB, GRU, CGH, VCP, GIG, SDU, CNF e outros — prontas para uso imediato sem cadastro manual. O catálogo cresce a cada versão do seed (127 salas na v3.3.83, que incluiu Nubank Ultravioleta, Casa BB e Pedra Preta no T3 de GRU, Inter Lounge em FOR, W Premium Congonhas, Harmony no SDU, Zenith em São José do Rio Preto e Amaní em Salvador).
 
 ---
 
@@ -167,6 +167,10 @@ O app é organizado em 7 módulos funcionais com entrada própria na navegação
 | Lounge Key | LK | Cinza escuro `#3A3A3A` |
 | Dragon Pass | DP | Azul marinho `#1A1A2E` |
 | BRB Lounge | BRB | Preto `#000000` |
+| Nubank Lounge (v3.3.83) | NU | Roxo `#820AD1` |
+| Inter (v3.3.83) | IN | Laranja `#FF7A00` |
+| Banco do Brasil (v3.3.83) | BB | Amarelo `#F9DD16` |
+| Itaú (v3.3.83) | IT | Laranja `#EC7000` |
 
 **Regra de exclusão:** um programa pré-cadastrado (seed) nunca pode ser excluído, independentemente de ter benefícios vinculados — a lista não exibe nem o ícone de excluir para esses. Para programas criados pelo próprio usuário, a exclusão é bloqueada apenas se houver benefícios de cartão vinculados a ele.
 
@@ -599,9 +603,9 @@ A janela de check-in é sempre a janela específica da companhia, independente d
 
 ---
 
-### Outros Aplicativos (v3.3.81)
+### Outros Aplicativos (v3.3.81; ampliada na v3.3.82)
 
-Em Configurações, "Outros Aplicativos" abre uma lista dos outros apps do desenvolvedor (hoje, o Split2U). Tocar num app abre a página dele na Play Store.
+Em Configurações, "Outros Aplicativos" abre uma lista dos outros apps do desenvolvedor, em ordem alfabética: desconecta, Katuco, Sossego e Split2U. Cada app aparece numa caixinha do mesmo tamanho, com ícone, nome e uma descrição curta. Tocar num app abre a página dele na Play Store.
 
 ### Contadores (v3.3.80)
 

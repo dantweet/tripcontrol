@@ -23,6 +23,34 @@ O versionamento segue o padrão [Semantic Versioning](https://semver.org/):
 
 > **Nota de lacuna documental (adicionada nesta rodada):** entre a v3.3.23 (`versionCode` 127) e o início desta rodada, o ícone do Lock de backup foi renomeado de ❄️/"Freeze" para 🔒/"Lock" em código e documentação (sem build/versão própria, a pedido explícito) — a entrada abaixo já reflete a nomenclatura "Lock" desde o início.
 
+## [3.3.83] — 2026-12-22
+
+### Salas VIP: 8 salas padrão novas, 4 programas e a comodidade Área infantil
+
+- **Adicionado:** 8 salas padrão (o catálogo vai de 119 para 127):
+  - **GRU T3 (Internacional):** Nubank Ultravioleta Lounge (Nubank Lounge), Casa BB (Banco do Brasil), Sala Pedra Preta (Itaú);
+  - **FOR:** Inter Lounge (Inter);
+  - **CGH:** W Premium Lounge Congonhas (Dragon Pass);
+  - **SDU:** Harmony Lounge Santos Dumont (Dragon Pass);
+  - **SJP:** Zenith VIP Lounge (Dragon Pass), primeira sala de São José do Rio Preto;
+  - **SSA:** Amaní Lounge (Dragon Pass).
+- **Adicionado:** 4 programas padrão: Nubank Lounge (NU), Inter (IN), Banco do Brasil (BB) e Itaú (IT). Como os outros programas padrão, não podem ser excluídos.
+- **Adicionado:** comodidade "Área infantil" (Kids area / Área infantil), disponível também na edição de salas.
+- **Corrigido:** programas padrão criados depois da instalação do app não chegavam a quem já usava o app; agora a atualização inclui os que faltam, sem mexer nos existentes nem nos criados pelo usuário.
+- Dados incertos ficaram de fora (programas e comodidades sem confirmação); o usuário pode completá-los editando a sala. Testes: `Round04LoungesSeedRobolectricTest`.
+
+## [3.3.82] — 2026-12-19
+
+### Outros Aplicativos: mais três apps, ordem alfabética e visual uniforme
+
+- **Adicionado:** três apps na tela Outros Aplicativos, cada um com a página na Play Store (`market://`, com fallback web) e o logo redesenhado em uma cor no padrão das Configurações:
+  - **desconecta** (`dantweet.desconecta`): "Bloqueie a internet só dos apps que você escolher, sem root.";
+  - **Katuco** (`app.katuco`): "Aprenda de forma divertida com inteligência artificial, jogos interativos e desafios educativos.";
+  - **Sossego** (`app.sossego.filtro`): "Bloqueie chamadas indesejadas com regras personalizadas e mantenha sua privacidade.".
+- **Alterado:** a lista aparece em ordem alfabética pelo nome, sem diferenciar maiúsculas e minúsculas: desconecta, Katuco, Sossego, Split2U.
+- **Alterado:** todas as caixinhas têm a mesma altura (a da legenda mais longa), com ícone, textos e chevron centralizados. As legendas aparecem inteiras. O ícone do Split2U foi reduzido para ocupar a mesma área dos outros.
+- Textos em PT/EN/ES. Testes: `OtherAppsRobolectricTest` (4 apps, legendas, ordem, links e alturas iguais em duas larguras de tela).
+
 ## [3.3.81] — 2026-12-18
 
 ### Configurações: Outros Aplicativos

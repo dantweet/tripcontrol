@@ -940,6 +940,7 @@
     <string name="amenity_shower">Shower</string>
     <string name="amenity_quiet">Quiet zone</string>
     <string name="amenity_coffee">Café</string>
+    <string name="amenity_kids">Kids area</string>
     <string name="amenity_business">Business</string>
 
     <!-- ── Flight type ──────────────────────────────────────── -->
@@ -1069,4 +1070,7 @@
     <string name="settings_other_apps_label">Other apps</string>
     <string name="other_apps_title">Other apps</string>
     <string name="other_apps_split2u_sub">Split group expenses and see who owes whom.</string>
+    <string name="other_apps_katuco_sub">Learn the fun way with artificial intelligence, interactive games and educational challenges.</string>
+    <string name="other_apps_desconecta_sub">Block internet access only for the apps you choose, no root needed.</string>
+    <string name="other_apps_sossego_sub">Block unwanted calls with custom rules and keep your privacy.</string>
 </resources>

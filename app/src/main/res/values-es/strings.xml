@@ -940,6 +940,7 @@
     <string name="amenity_shower">Ducha</string>
     <string name="amenity_quiet">Silencioso</string>
     <string name="amenity_coffee">Café</string>
+    <string name="amenity_kids">Área infantil</string>
     <string name="amenity_business">Trabajo</string>
 
     <!-- ── Tipo de Vuelo ──────────────────────────────────── -->
@@ -1070,4 +1071,7 @@
     <string name="settings_other_apps_label">Otras aplicaciones</string>
     <string name="other_apps_title">Otras aplicaciones</string>
     <string name="other_apps_split2u_sub">Divide gastos en grupo y descubre quién le debe a quién.</string>
+    <string name="other_apps_katuco_sub">Aprende de forma divertida con inteligencia artificial, juegos interactivos y desafíos educativos.</string>
+    <string name="other_apps_desconecta_sub">Bloquea internet solo en las apps que elijas, sin root.</string>
+    <string name="other_apps_sossego_sub">Bloquea llamadas no deseadas con reglas personalizadas y mantén tu privacidad.</string>
 </resources>

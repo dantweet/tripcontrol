@@ -23,6 +23,7 @@ import androidx.compose.material.icons.rounded.AllInclusive
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.BusinessCenter
+import androidx.compose.material.icons.rounded.ChildCare
 import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -210,6 +211,7 @@ object AppIcons {
         "quiet" -> Icons.Rounded.Headphones
         "coffee" -> Icons.Rounded.LocalCafe
         "business" -> Icons.Rounded.BusinessCenter
+        "kids" -> Icons.Rounded.ChildCare
         else -> Icons.Rounded.CheckCircle
     }
 
@@ -221,6 +223,7 @@ object AppIcons {
         "quiet" -> context.getString(R.string.amenity_quiet)
         "coffee" -> context.getString(R.string.amenity_coffee)
         "business" -> context.getString(R.string.amenity_business)
+        "kids" -> context.getString(R.string.amenity_kids)
         else -> tipo.replaceFirstChar { it.uppercase() }
     }
 

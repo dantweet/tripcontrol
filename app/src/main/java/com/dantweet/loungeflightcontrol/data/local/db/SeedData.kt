@@ -23,8 +23,10 @@ object SeedData {
     // new standard lounge "BRT Lounge Porto Seguro" (BPS, Priority Pass/Lounge
     // Key/Dragon Pass); 8 = W Premium Lounge Recife - Frevo (terminal/localização
     // atualizados, ganhou Bar/Café) and W Premium Lounge Recife - São João
-    // (ganhou Bar/Café, perdeu Trabalho).
-    const val CURRENT_LOUNGE_SEED_VERSION = 10
+    // (ganhou Bar/Café, perdeu Trabalho); 11 = Rodada 04: 8 new lounges
+    // (Nubank Ultravioleta GRU T3, Inter FOR, Casa BB GRU T3, W Premium Congonhas,
+    // Pedra Preta Itaú GRU T3, Harmony SDU, Zenith SJP, Amaní SSA).
+    const val CURRENT_LOUNGE_SEED_VERSION = 11
 
     // Bump when a new cities.json is shipped so DatabaseSeeder re-runs the
     // (append-only) import. 1 = initial catalog (IBGE + GeoNames, ~26,829 cities).
@@ -44,8 +46,10 @@ object SeedData {
     // Bump when a default program's name/shortName changes in `programs` below, so
     // DatabaseSeeder syncs already-onboarded installs — see
     // DatabaseSeeder.seedProgramsIfNeeded(). 1 = AGL renamed "American Express
-    // Global Lounge Collection" -> "Amex Lounge" / AMX (id unchanged).
-    const val CURRENT_PROGRAM_SEED_VERSION = 1
+    // Global Lounge Collection" -> "Amex Lounge" / AMX (id unchanged). 2 = Rodada 04:
+    // four new default programs (Nubank Lounge, Inter, Banco do Brasil, Itaú) —
+    // the sync now also inserts default programs missing from an existing install.
+    const val CURRENT_PROGRAM_SEED_VERSION = 2
 
     const val PP = "priority_pass"
     const val LK = "loungekey"
@@ -54,6 +58,10 @@ object SeedData {
     const val BRB = "brb_lounge"
     const val AGL = "amex_global_lounge_collection"
     const val NP = "nomad_pass"
+    const val NU = "nubank_lounge"
+    const val INTER = "inter"
+    const val BB = "banco_do_brasil"
+    const val ITAU = "itau"
 
     val DEFAULT_PROGRAM_IDS: Set<String> get() = programs.map { it.id }.toSet()
 
@@ -64,7 +72,11 @@ object SeedData {
         ProgramEntity(DP, "Dragon Pass", "DP", "#1A1A2E"),
         ProgramEntity(BRB, "BRB Lounge", "BRB", "#000000"),
         ProgramEntity(AGL, "Amex Lounge", "AMX", "#006FC9"),
-        ProgramEntity(NP, "Nomad Pass", "NP", "#FFD400")
+        ProgramEntity(NP, "Nomad Pass", "NP", "#FFD400"),
+        ProgramEntity(NU, "Nubank Lounge", "NU", "#820AD1"),
+        ProgramEntity(INTER, "Inter", "IN", "#FF7A00"),
+        ProgramEntity(BB, "Banco do Brasil", "BB", "#F9DD16"),
+        ProgramEntity(ITAU, "Itaú", "IT", "#EC7000")
     )
 
     // Ordem/dados exatos de "Cias Aereas.xlsx" — ordem física das linhas da

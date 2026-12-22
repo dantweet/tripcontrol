@@ -136,7 +136,8 @@ class DatabaseSeeder @Inject constructor(
      * name/shortName of a program whose id is in SeedData.DEFAULT_PROGRAM_IDS
      * is brought in line with the seed's current definition — id and colorHex
      * are never touched, and a program not (or no longer) part of the default
-     * set is left completely alone.
+     * set is left completely alone. Rodada 04: a default program whose id is
+     * missing from the install is inserted (append-only).
      */
     private suspend fun syncDefaultProgramNamesIfNeeded() {
         val current = userPreferences.programsSeedVersion.first()
@@ -144,7 +145,13 @@ class DatabaseSeeder @Inject constructor(
 
         SeedData.programs.forEach { seed ->
             val existing = programDao.getById(seed.id)
-            if (existing != null && (existing.name != seed.name || existing.shortName != seed.shortName)) {
+            if (existing == null) {
+                // Rodada 04: a default program added after this install was onboarded
+                // (Nubank Lounge, Inter, Banco do Brasil, Itaú) is inserted here — the
+                // lounge sync below cross-refs standard lounges to it (FK), so it must
+                // exist first. Only missing ids are inserted; existing rows untouched.
+                programDao.insert(seed)
+            } else if (existing.name != seed.name || existing.shortName != seed.shortName) {
                 // update(), never insert()/REPLACE: REPLACE is DELETE+INSERT under
                 // SQLite, which would cascade-delete this program's sala_programa
                 // (and reject via FK if any benefício references it) — see
