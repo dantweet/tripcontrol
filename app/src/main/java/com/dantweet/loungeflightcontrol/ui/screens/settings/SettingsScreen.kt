@@ -379,9 +379,9 @@ private fun ProfileCard(initial: String, nome: String, onClick: () -> Unit) {
 }
 
 @Composable
-fun GroupedCard(content: @Composable () -> Unit) {
+fun GroupedCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(start = Space16, end = Space16, bottom = Space12)
             .clip(ShapeL)
@@ -398,10 +398,11 @@ fun RowItem(
     label: String,
     sub: String? = null,
     onClick: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
     trailing: @Composable (() -> Unit)? = null
 ) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .heightIn(min = TopBarHeight)
             .then(

@@ -1,18 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- AJUSTE (Outros Aplicativos): logo do Split2U redesenhado em uma cor só, no
      padrão dos ícones das Configurações (o tint vem do tema). Metade esquerda
-     cheia; metade direita a 60% e com o furo, como no logo original. -->
+     cheia; metade direita a 60% e com o furo, como no logo original.
+     Rodada 03: reduzido a 88% (grupo) para ocupar a mesma área útil (~83%)
+     dos outros ícones da tela Outros Aplicativos. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="280"
     android:viewportHeight="280">
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M124,7 A115,115 0 0,0 124,237 Z" />
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:fillAlpha="0.6"
-        android:fillType="evenOdd"
-        android:pathData="M156,42 A115,115 0 0,1 156,272 Z M187,157 a16,16 0 1,0 32,0 a16,16 0 1,0 -32,0 Z" />
+    <group
+        android:pivotX="140"
+        android:pivotY="140"
+        android:scaleX="0.88"
+        android:scaleY="0.88">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M124,7 A115,115 0 0,0 124,237 Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillAlpha="0.6"
+            android:fillType="evenOdd"
+            android:pathData="M156,42 A115,115 0 0,1 156,272 Z M187,157 a16,16 0 1,0 32,0 a16,16 0 1,0 -32,0 Z" />
+    </group>
 </vector>

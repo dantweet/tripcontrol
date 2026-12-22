@@ -1307,5 +1307,93 @@
     "horarios": "24h",
     "localizacaoFisica": "Pós-embarque, em frente aos portões 2 e 3",
     "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_gru_nubank_ultravioleta_t3",
+    "name": "Nubank Ultravioleta Lounge",
+    "airportCode": "GRU",
+    "city": "São Paulo",
+    "country": "Brasil",
+    "terminal": "T3",
+    "horarios": "06:00–23:00",
+    "localizacaoFisica": "Próximo ao portão 329",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_for_inter_lounge",
+    "name": "Inter Lounge",
+    "airportCode": "FOR",
+    "city": "Fortaleza",
+    "country": "Brasil",
+    "terminal": "Terminal 1 Doméstico",
+    "horarios": "06:00–22:00",
+    "localizacaoFisica": "Sala de embarque doméstico, em frente ao portão 12",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_gru_casa_bb_t3",
+    "name": "Casa BB",
+    "airportCode": "GRU",
+    "city": "São Paulo",
+    "country": "Brasil",
+    "terminal": "T3",
+    "horarios": "24h",
+    "localizacaoFisica": "Área de embarque internacional, mezanino, acesso em frente ao Duty Free",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_cgh_w_premium_lounge_congonhas",
+    "name": "W Premium Lounge Congonhas",
+    "airportCode": "CGH",
+    "city": "São Paulo",
+    "country": "Brasil",
+    "terminal": "Doméstico",
+    "horarios": "04:00–23:00",
+    "localizacaoFisica": "Mezanino, antes da segurança, à esquerda das escadas rolantes que levam ao raio-x",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_gru_pedra_preta_itau_t3",
+    "name": "Sala Pedra Preta (Itaú)",
+    "airportCode": "GRU",
+    "city": "São Paulo",
+    "country": "Brasil",
+    "terminal": "T3",
+    "horarios": "24h",
+    "localizacaoFisica": "Área internacional, após a segurança e o controle de passaportes",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_sdu_harmony_lounge",
+    "name": "Harmony Lounge Santos Dumont",
+    "airportCode": "SDU",
+    "city": "Rio de Janeiro",
+    "country": "Brasil",
+    "terminal": "Doméstico",
+    "horarios": "05:30–21:00",
+    "localizacaoFisica": "1º pavimento, lado direito, antes da inspeção de segurança",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_sjp_zenith_vip_lounge",
+    "name": "Zenith VIP Lounge",
+    "airportCode": "SJP",
+    "city": "São José do Rio Preto",
+    "country": "Brasil",
+    "terminal": "Terminal principal",
+    "horarios": "06:00–22:00",
+    "localizacaoFisica": "Térreo, área pública, antes da segurança, em frente aos balcões de check-in, à esquerda",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_ssa_amani_lounge",
+    "name": "Amaní Lounge",
+    "airportCode": "SSA",
+    "city": "Salvador",
+    "country": "Brasil",
+    "terminal": "Pós-embarque",
+    "horarios": "08:00–00:00",
+    "localizacaoFisica": "1º piso, após a inspeção de segurança, sentido portões 18 a 26",
+    "classification": "NACIONAL"
   }
 ]

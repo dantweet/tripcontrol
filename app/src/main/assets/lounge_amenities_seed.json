@@ -2318,5 +2318,189 @@
   {
     "loungeId": "seed_aju_ambaar",
     "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_gru_nubank_ultravioleta_t3",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_gru_nubank_ultravioleta_t3",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_gru_nubank_ultravioleta_t3",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_gru_nubank_ultravioleta_t3",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_gru_nubank_ultravioleta_t3",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_gru_nubank_ultravioleta_t3",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_gru_nubank_ultravioleta_t3",
+    "amenityType": "kids"
+  },
+  {
+    "loungeId": "seed_for_inter_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_for_inter_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_for_inter_lounge",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_for_inter_lounge",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_for_inter_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_for_inter_lounge",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_for_inter_lounge",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_for_inter_lounge",
+    "amenityType": "kids"
+  },
+  {
+    "loungeId": "seed_gru_casa_bb_t3",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_gru_casa_bb_t3",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_gru_casa_bb_t3",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_gru_casa_bb_t3",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_gru_casa_bb_t3",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_cgh_w_premium_lounge_congonhas",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_cgh_w_premium_lounge_congonhas",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_cgh_w_premium_lounge_congonhas",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_cgh_w_premium_lounge_congonhas",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_gru_pedra_preta_itau_t3",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_gru_pedra_preta_itau_t3",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_gru_pedra_preta_itau_t3",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_gru_pedra_preta_itau_t3",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_gru_pedra_preta_itau_t3",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_gru_pedra_preta_itau_t3",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_gru_pedra_preta_itau_t3",
+    "amenityType": "kids"
+  },
+  {
+    "loungeId": "seed_sdu_harmony_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_sdu_harmony_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_sdu_harmony_lounge",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_sdu_harmony_lounge",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_sdu_harmony_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_sdu_harmony_lounge",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_sjp_zenith_vip_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_sjp_zenith_vip_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_sjp_zenith_vip_lounge",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_ssa_amani_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_ssa_amani_lounge",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_ssa_amani_lounge",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_ssa_amani_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_ssa_amani_lounge",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_ssa_amani_lounge",
+    "amenityType": "shower"
   }
 ]

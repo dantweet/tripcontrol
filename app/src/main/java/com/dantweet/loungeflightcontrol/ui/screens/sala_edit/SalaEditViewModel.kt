@@ -61,7 +61,7 @@ data class SalaEditUiState(
         get() = loaded && dirty
 
     companion object {
-        val AMENITY_CATALOG = listOf("wifi", "food", "bar", "shower", "quiet", "coffee", "business")
+        val AMENITY_CATALOG = listOf("wifi", "food", "bar", "shower", "quiet", "coffee", "business", "kids")
     }
 }
 
