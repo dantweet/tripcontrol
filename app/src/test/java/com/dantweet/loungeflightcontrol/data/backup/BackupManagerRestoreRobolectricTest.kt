@@ -126,8 +126,8 @@ class BackupManagerRestoreRobolectricTest {
         // Simulates a backup file from before the LoungeOverride split existed:
         // the standard lounge's full (and, on purpose, WRONG/stale) structural
         // data sits directly in "salas" and "amenities". None of it may have
-        // any effect — only loungeOverrides' 4 personalization fields plus (as
-        // of AJUSTE 2) an explicit programaIds selection are ever applied.
+        // any effect — only loungeOverrides' personalization fields are ever
+        // applied (programaIds of a standard lounge is ignored since Rodada 06).
         val oldBackupJson = """
             {
               "version": 6,
@@ -292,34 +292,24 @@ class BackupManagerRestoreRobolectricTest {
         )
     }
 
-    // ── AJUSTE 2: personalização de Programas de Acesso em Sala VIP padrão ──
+    // ── Rodada 06: programas de uma Sala VIP padrão vêm sempre do catálogo, nunca do backup ──
+
+    private fun standardProgramIds() = runBlocking {
+        db.salaVipDao().getAllCrossRefs().filter { it.salaVipId == standardLoungeId }.map { it.programaId }.toSet()
+    }
 
     @Test
-    fun `a backup with an explicit programaIds selection restores exactly that selection for a standard lounge`() = runBlocking {
-        db.programDao().insertAll(SeedData.programs)
-        // Local pre-existing state: full base padrão (BL, PP, LK, DP).
-        db.salaVipDao().insertCrossRefs(
-            listOf("bradesco_lounge", "priority_pass", "loungekey", "dragon_pass")
-                .map { SalaVipProgramaCrossRef(standardLoungeId, it) }
-        )
-
+    fun `a backup with an explicit programaIds selection does not change a standard lounge's programs`() = runBlocking {
         val backupJson = """
             {
               "version": 7,
-              "programs": [
-                { "id": "bradesco_lounge", "name": "Bradesco Lounge", "shortName": "BL", "colorHex": "#CC0000" },
-                { "id": "priority_pass", "name": "Priority Pass", "shortName": "PP", "colorHex": "#1B4F8A" },
-                { "id": "loungekey", "name": "Lounge Key", "shortName": "LK", "colorHex": "#3A3A3A" },
-                { "id": "dragon_pass", "name": "Dragon Pass", "shortName": "DP", "colorHex": "#1A1A2E" },
-                { "id": "amex_global_lounge_collection", "name": "American Express Global Lounge Collection", "shortName": "AGL", "colorHex": "#006FC9" }
-              ],
               "loungeOverrides": [
                 {
                   "salaId": "$standardLoungeId",
                   "localizacao": "",
                   "regrasAcesso": "",
-                  "isFavorita": false,
-                  "avaliacao": 0.0,
+                  "isFavorita": true,
+                  "avaliacao": 4.0,
                   "programaIds": ["priority_pass", "amex_global_lounge_collection"]
                 }
               ]
@@ -329,71 +319,75 @@ class BackupManagerRestoreRobolectricTest {
         val result = backupManager.importFromJson(backupJson)
         assertTrue("restore should succeed: ${result.exceptionOrNull()}", result.isSuccess)
 
-        val restoredProgramIds = db.salaVipDao().getAllCrossRefs()
-            .filter { it.salaVipId == standardLoungeId }.map { it.programaId }.toSet()
-        // Exactly the personalized selection — not the full base padrão (LK,
-        // DP dropped by the user) and not empty either.
-        assertEquals(setOf("priority_pass", "amex_global_lounge_collection"), restoredProgramIds)
+        assertEquals("programas da sala padrão continuam os do catálogo", originalProgramIds, standardProgramIds())
+        // A personalização do usuário continua sendo restaurada.
+        val sala = db.salaVipDao().getSalaById(standardLoungeId)!!
+        assertTrue(sala.isFavorita)
+        assertEquals(4.0f, sala.avaliacao)
     }
 
     @Test
-    fun `a backup with an explicit empty programaIds selection restores zero programs, not the base padrão`() = runBlocking {
+    fun `a backup with an explicit empty programaIds selection does not wipe a standard lounge's programs`() = runBlocking {
+        val backupJson = """
+            {
+              "version": 7,
+              "loungeOverrides": [
+                { "salaId": "$standardLoungeId", "localizacao": "", "regrasAcesso": "", "isFavorita": false, "avaliacao": 0.0, "programaIds": [] }
+              ]
+            }
+        """.trimIndent()
+
+        assertTrue(backupManager.importFromJson(backupJson).isSuccess)
+        assertEquals(originalProgramIds, standardProgramIds())
+    }
+
+    @Test
+    fun `an old backup of a W Premium lounge with Priority Pass and LoungeKey restores only Dragon Pass`() = runBlocking {
         db.programDao().insertAll(SeedData.programs)
+        val loader = LoungeSeedLoader(ApplicationProvider.getApplicationContext(), Json { ignoreUnknownKeys = true })
+        val wPremium = loader.loadLounges().first { it.id == "seed_gru_w_premium_t1" }
+        db.salaVipDao().insertSala(wPremium.toEntity())
         db.salaVipDao().insertCrossRefs(
-            listOf("bradesco_lounge", "priority_pass")
-                .map { SalaVipProgramaCrossRef(standardLoungeId, it) }
+            loader.loadLoungePrograms().filter { it.loungeId == wPremium.id }.map { SalaVipProgramaCrossRef(it.loungeId, it.programId) }
         )
 
+        // Backup feito antes da 3.3.84: a W Premium ainda tinha PP e LK; programas no backup também.
         val backupJson = """
             {
               "version": 7,
               "programs": [
-                { "id": "bradesco_lounge", "name": "Bradesco Lounge", "shortName": "BL", "colorHex": "#CC0000" },
-                { "id": "priority_pass", "name": "Priority Pass", "shortName": "PP", "colorHex": "#1B4F8A" }
+                { "id": "priority_pass", "name": "Priority Pass", "shortName": "PP", "colorHex": "#1B4F8A" },
+                { "id": "loungekey", "name": "Lounge Key", "shortName": "LK", "colorHex": "#3A3A3A" },
+                { "id": "dragon_pass", "name": "Dragon Pass", "shortName": "DP", "colorHex": "#1A1A2E" }
+              ],
+              "salaProgramas": [
+                { "salaVipId": "${wPremium.id}", "programaId": "priority_pass" },
+                { "salaVipId": "${wPremium.id}", "programaId": "loungekey" },
+                { "salaVipId": "${wPremium.id}", "programaId": "dragon_pass" }
               ],
               "loungeOverrides": [
                 {
-                  "salaId": "$standardLoungeId",
-                  "localizacao": "",
-                  "regrasAcesso": "",
-                  "isFavorita": false,
-                  "avaliacao": 0.0,
-                  "programaIds": []
+                  "salaId": "${wPremium.id}", "localizacao": "", "regrasAcesso": "", "isFavorita": true, "avaliacao": 5.0,
+                  "programaIds": ["priority_pass", "loungekey", "dragon_pass"]
                 }
               ]
             }
         """.trimIndent()
 
         val result = backupManager.importFromJson(backupJson)
-        assertTrue(result.isSuccess)
+        assertTrue("restore should succeed: ${result.exceptionOrNull()}", result.isSuccess)
 
-        val restoredProgramIds = db.salaVipDao().getAllCrossRefs()
-            .filter { it.salaVipId == standardLoungeId }.map { it.programaId }.toSet()
-        assertTrue(
-            "an explicit empty selection ([]) must be applied as zero programs, not fall back to the base padrão",
-            restoredProgramIds.isEmpty()
-        )
+        val programs = db.salaVipDao().getAllCrossRefs().filter { it.salaVipId == wPremium.id }.map { it.programaId }.toSet()
+        assertEquals(setOf("dragon_pass"), programs)
+        assertTrue(db.salaVipDao().getSalaById(wPremium.id)!!.isFavorita)
     }
 
     @Test
-    fun `exporting then reimporting a standard lounge's personalized programs round-trips exactly`() = runBlocking {
-        db.programDao().insertAll(SeedData.programs)
-        db.salaVipDao().deleteCrossRefsBySala(standardLoungeId)
-        db.salaVipDao().insertCrossRefs(
-            listOf("priority_pass", "dragon_pass").map { SalaVipProgramaCrossRef(standardLoungeId, it) }
-        )
-
+    fun `exporting then reimporting keeps a standard lounge's catalog programs`() = runBlocking {
         val exported = backupManager.exportToJson()
-
-        // Simulate a fresh install: local association reset back to nothing.
-        db.salaVipDao().deleteCrossRefsBySala(standardLoungeId)
-
         val result = backupManager.importFromJson(exported)
         assertTrue(result.isSuccess)
-
-        val restoredProgramIds = db.salaVipDao().getAllCrossRefs()
-            .filter { it.salaVipId == standardLoungeId }.map { it.programaId }.toSet()
-        assertEquals(setOf("priority_pass", "dragon_pass"), restoredProgramIds)
+        assertEquals(originalProgramIds, standardProgramIds())
     }
 
     // ── AJUSTE 3: unificação Cidade/Estado/País, compatibilidade com backups antigos ──

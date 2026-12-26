@@ -454,24 +454,13 @@ class BackupManager @Inject constructor(
                             politicaAcompanhantes = override.politicaAcompanhantes,
                             proximoPortao = override.proximoPortao
                         )
-                        // AJUSTE 2: a seleção de Programas de Acesso de uma Sala VIP
-                        // padrão passa a ser uma personalização do usuário, como
-                        // localizacao/regrasAcesso/isFavorita/avaliacao acima —
-                        // aplicada aqui em vez de deixada para o snapshot pré-clear
-                        // (que só reflete o estado LOCAL anterior a este restore, não
-                        // o que o backup efetivamente carrega). null distingue "backup
-                        // antigo sem essa informação" (não mexe, mantém a definição
-                        // padrão/local) de uma seleção explícita — inclusive vazia.
-                        // Salas customizadas já recebem seus próprios programas via
-                        // data.salaProgramas mais acima; este bloco é só para padrão.
-                        if (override.programaIds != null && override.salaId in seedLoungeIds) {
-                            val validProgramIds = programDao.getAllList().map { it.id }.toSet()
-                            salaVipDao.deleteCrossRefsBySala(override.salaId)
-                            val toInsert = override.programaIds.filter { it in validProgramIds }
-                            if (toInsert.isNotEmpty()) {
-                                salaVipDao.insertCrossRefs(toInsert.map { SalaVipProgramaCrossRef(override.salaId, it) })
-                            }
-                        }
+                        // AJUSTE (Rodada 06): `override.programaIds` de uma sala PADRÃO não é
+                        // mais aplicado. Os programas de uma sala padrão pertencem ao catálogo
+                        // (não são editáveis no app — ver SalaEditUiState.structuralDataEditable),
+                        // então a lista no backup é só uma foto do catálogo da época: aplicá-la
+                        // devolvia, por exemplo, Priority Pass/LoungeKey às W Premium a partir
+                        // de um backup anterior à 3.3.84. Salas criadas pelo usuário continuam
+                        // recebendo seus programas via data.salaProgramas, mais acima.
                     }
                 }
                 if (active(BackupSection.HISTORY)) {

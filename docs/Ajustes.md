@@ -2,6 +2,30 @@
 
 Registro central das rodadas de ajustes. A rodada mais nova fica no topo; as anteriores ficam abaixo como histórico.
 
+## Rodada 06 (implementada na 3.3.85; base: 3.3.84)
+
+### 1. Restaurar backup não pode devolver programas removidos das salas padrão
+
+**Pedido:** "Quando restaura um backup, as salas vip q removemos pp e lk, voltam com esses programas. Isso não pode acontecer."
+
+**Funcionamento atual (lido no código):**
+- Todo backup grava, para cada sala (padrão inclusive), a lista de programas que ela tinha no momento (`LoungeOverride.programaIds`, em `BackupManager.exportToJson`).
+- Na restauração, `BackupManager.importFromJson` trata essa lista como **personalização do usuário** também nas salas padrão ("AJUSTE 2", de quando o usuário podia editar os programas de uma sala padrão): apaga os programas da sala e grava os do backup. Um backup feito antes da 3.3.84 traz Priority Pass e LoungeKey nas W Premium — e eles voltam.
+- Logo depois, a restauração marca o catálogo como atualizado (`setSalasSeedVersion(12)`), então a sincronização do catálogo na abertura do app não corrige mais.
+- Hoje os programas e as comodidades de uma sala padrão **não são editáveis** no app (só as salas criadas pelo usuário — `structuralDataEditable`). Ou seja, essa lista no backup de uma sala padrão nunca é escolha do usuário, é só uma foto do catálogo antigo.
+
+**Proposta:**
+1. Na restauração, ignorar `programaIds` das **salas padrão**: os programas delas vêm sempre do catálogo atual do app. Comodidades das salas padrão já não são restauradas do backup (continua assim).
+2. Continua sendo restaurado das salas padrão o que é do usuário: favorita, avaliação, observações, localização, regras de acesso, política de acompanhantes e próximo portão.
+3. Salas criadas pelo usuário: sem mudança — programas e comodidades vêm do backup, como hoje.
+4. Corrigir quem já restaurou e ficou com PP/LK de volta: subir `CURRENT_LOUNGE_SEED_VERSION` 12 → 13, para a sincronização do catálogo rodar uma vez na próxima abertura e repor os programas certos em todas as salas padrão (sem mexer em favoritas, avaliações e notas).
+5. Teste: restaurar um backup "antigo" (W Premium com PP/LK) numa instalação atual mantém só Dragon Pass (+ Amex nas 4); favorita/avaliação da sala continuam vindo do backup; sala criada pelo usuário continua recebendo os programas do backup. Os dois testes atuais que esperam o comportamento antigo (`BackupManagerRestoreRobolectricTest`: seleção explícita e seleção vazia em sala padrão) passam a esperar o catálogo.
+
+**O que não muda:** formato do backup (backups antigos e novos continuam sendo aceitos), demais seções da restauração, telas.
+
+**Decisão do usuário:** aprovado (2026-12-26).
+
+
 ## Rodada 05 (implementada na 3.3.84; base: 3.3.83)
 
 ### 1. "Salas VIP para o próximo voo": só o próximo voo
