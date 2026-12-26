@@ -2,6 +2,78 @@
 
 Registro central das rodadas de ajustes. A rodada mais nova fica no topo; as anteriores ficam abaixo como histórico.
 
+## Rodada 05 (implementada na 3.3.84; base: 3.3.83)
+
+### 1. "Salas VIP para o próximo voo": só o próximo voo
+
+**Pedido:** "Salas vip para o seu próximo voo, mostrar só do próximo voo e não da viagem toda. Passou do horário do voo já mostra a do próximo."
+
+**Funcionamento atual (lido no código):**
+- Home, seção "Salas VIP para o próximo voo" (`HomeViewModel`, ~linha 311): já parte de **um** voo — o primeiro voo ativo (`FlightEntity.isActive()`: data de hoje em diante, não oculto e **ainda não decolado** pelo horário de partida no fuso da origem). A Home reavalia a cada 30 s (`nextFlightTicker`), então, passada a hora da decolagem, ela já troca para o voo seguinte.
+- Porém o conjunto de aeroportos é **origem + destino** do voo (`NextTripResolver.airportCategoryPairsForFlight`). Ex.: próximo voo GRU→LIS mostra salas de GRU **e** de LIS — o que, numa viagem com conexões, parece "a viagem toda".
+- Filtro "Próximo voo" da aba Salas VIP (`LoungesViewModel`, ~linha 208): mesma regra (origem + destino), mas **sem o relógio de 30 s** — só recalcula quando algum voo é alterado no banco. Depois da decolagem, o filtro pode continuar mostrando as salas do voo que já partiu até o app ser reaberto ou algo mudar.
+
+**Proposta:**
+- Seção da Home e filtro da aba Salas VIP passam a usar **só o aeroporto de origem** do próximo voo (a sala que se usa antes de embarcar), mantendo a regra Nacional/Internacional do voo e a exigência de ter acesso.
+- O filtro da aba Salas VIP passa a reavaliar com o mesmo relógio da Home, trocando para o voo seguinte assim que passa o horário de partida.
+- Exemplo: viagem GRU→LIS (10h) e LIS→MAD (dia seguinte). Antes das 10h: salas de GRU (internacionais). Após as 10h: salas de LIS do voo LIS→MAD.
+- Casos-limite: sem voo ativo, a seção some e o filtro fica vazio (como hoje); voo oculto dos ativos não conta (como hoje); voo sem horário válido continua ativo até a virada do dia (regra atual de `isActive`, não muda).
+- O que não muda: título da seção, limite de 5 salas na Home com "Ver todas", card "Próximo Voo", regra de acesso.
+
+**Decisão do usuário:** aprovado — só o aeroporto de partida do próximo voo; filtro da aba Salas VIP troca de voo sozinho após a decolagem.
+
+### 2. Salas W Premium Lounge: sem Priority Pass e Lounge Key
+
+**Pedido:** "As Salas W Premium Lounge pararam de aceitar Priority Pass e Lounge Key e só aceitam Dragon Pass."
+
+**Funcionamento atual:** 26 salas padrão com "W Premium Lounge" no nome. 21 aceitam Priority Pass + Lounge Key + Dragon Pass; 4 aceitam também Amex Lounge (Fortaleza internacional, Porto Alegre, Recife - Frevo, Guarulhos T3 - The Pier); a W Premium Lounge Congonhas (incluída na 3.3.83) já é só Dragon Pass.
+
+**Proposta:**
+- As 25 salas restantes perdem **Priority Pass e Lounge Key** em `lounge_programs_seed.json`: 21 ficam só com Dragon Pass; as 4 que também aceitam Amex Lounge (Fortaleza internacional, Porto Alegre, Recife - Frevo, Guarulhos T3 - The Pier) ficam com **Dragon Pass + Amex Lounge**.
+- Salas: GRU T1, GRU T2, GRU T3 - The Pier, VCP, REC - São João, REC - Frevo, RAO, FTE (El Calafate), REL (Trelew), USH (Ushuaia), BEL (Belém, nacional e internacional), CGB, CWB, FOR (Arrival, nacional e internacional), GYN, LDB, MGF, NVT, PMW, POA, UDI.
+- `CURRENT_LOUNGE_SEED_VERSION` 11 → 12, para a mudança chegar a quem já tem o app (a sincronização substitui os programas das salas padrão).
+- Efeito para o usuário: quem só tem Priority Pass/Lounge Key deixa de ver essas salas como "com acesso" (Home, filtro "Próximo voo", detalhe da sala). Utilizações já registradas nessas salas continuam no histórico.
+- Teste: nenhuma sala W Premium com Priority Pass ou Lounge Key; 22 com exatamente `{dragon_pass}` e as 4 citadas com `{dragon_pass, amex}`; outras salas sem mudança.
+- O que não muda: dados das salas (nome, horário, localização, comodidades), demais redes de salas.
+
+**Decisão do usuário:** aprovado — tirar Priority Pass e Lounge Key de todas as W Premium; **manter Amex Lounge** nas 4 que o aceitam.
+
+### 3. Notificação na véspera da viagem, com previsão do tempo (OpenWeather)
+
+**Decisão final do usuário (2026-12-26):** implementado e depois **removido por completo** antes da entrega ("Não acho necessário essa implementação… remover tudo que se refere ao clima"; "Sai junto completa"). Não há lembrete da véspera nem clima na 3.3.84. Mantido só o reagendamento por mudança de hora/fuso no `BootReceiver` (beneficia os alarmes já existentes). Serviço Cloud Run `trip-control-weather` e segredo `openweather-api-key` ficam para o usuário apagar no Google Cloud. Registro original abaixo, como histórico.
+
+**Pedido:** especificação colada pelo usuário (resumo): uma notificação por viagem às 18h da véspera (fuso do aparelho), sem relação com voos; texto "Sua viagem para {cidade} é amanhã. A previsão é de {condição}, com máxima de {temp} graus." ou, sem clima, "Sua viagem para {cidade} é amanhã."; toque abre a viagem; AlarmManager `setAndAllowWhileIdle` + trabalho expedito do WorkManager; previsão `data/2.5/forecast` e geocodificação `geo/1.0/direct` do OpenWeather; chave `OPENWEATHER_API_KEY` em `local.properties` via BuildConfig; canal "Lembretes de viagem"; textos em todos os idiomas; atribuição ao OpenWeather; testes unitários; gatilho de teste só no debug. "Implemente somente após minha aprovação do plano."
+
+**Funcionamento atual (lido no código):**
+- Viagem (`TravelEntity`): cidade principal = **`destinationCity`** (destino 1; os demais ficam em `travel_destination`). País em `destinationCountryCode` (ISO, só quando escolhido no seletor de cidades) e estado em `destinationState`. **Não há coordenadas** gravadas.
+- Já existe o alerta "Prepare as malas" 7 dias antes (`FlightNotificationManager.scheduleBagsAlertForTravel`) — não conflita (outro dia, outro canal).
+- Reagendamento central: `AlarmReconciler.rescheduleAll()` roda na abertura do app, a cada 12h (`AlarmReconciliationWorker`) e no `BootReceiver` (BOOT_COMPLETED e MY_PACKAGE_REPLACED). Não há tratamento de mudança de hora/fuso (TIME_SET / TIMEZONE_CHANGED).
+- Salvar/excluir viagem já agenda/cancela alarmes em `TravelEditViewModel`/`TravelDetailViewModel`.
+- POST_NOTIFICATIONS já é pedido na Home (Android 13+); deep link `loungeflightcontrol://travel/{id}` já abre a viagem.
+- HTTP do app é `HttpURLConnection` (sem Retrofit/OkHttp) e JSON com kotlinx.serialization — dá para usar sem dependência nova.
+
+**Plano (proposta):**
+1. **Agendamento** — `TripEveReminderScheduler`: para cada viagem com `startDate` futura, alarme `setAndAllowWhileIdle(RTC_WAKEUP)` às 18:00 locais de `startDate − 1 dia` (`ZoneId.systemDefault()`), request code determinístico por viagem. Se a viagem for salva depois desse instante, não agenda. Hooks: `AlarmReconciler.rescheduleAll()` (cobre abertura, 12h, boot, atualização e restauração de backup), salvar/editar viagem (`TravelEditViewModel`) e excluir (`TravelDetailViewModel`, cancela). `BootReceiver` passa a ouvir também `TIME_SET` e `TIMEZONE_CHANGED` (isso também reafirma os alarmes de voo — efeito colateral positivo).
+2. **Disparo** — `TripEveReminderReceiver` enfileira um `OneTimeWorkRequest` expedito (nome único por viagem, `KEEP`). O worker: relê a viagem (excluída → nada); só notifica se **agora ainda é a véspera** (entre 18:00 e 23:59 do dia anterior no fuso do aparelho); grava "notificada" por `travelId + startDate` no DataStore para nunca duplicar (se a data mudar, vale de novo).
+3. **Previsão (via backend Cloud Run — decisão do usuário: "da mesma forma" que os voos)** — o app **não** chama o OpenWeather direto nem guarda chave. Um serviço Cloud Run próprio, **`trip-control-weather`** (`https://trip-control-weather-655957581949.southamerica-east1.run.app`, código em `backend/weather-proxy/`, publicado pelo usuário em 2026-12-26), tem duas rotas finas, que só repassam a chamada acrescentando a chave (guardada no servidor) e os parâmetros fixos:
+   - `GET {WEATHER_BASE_URL}/weather/geo?q=<cidade[,estado][,país]>` → repassa para `https://api.openweathermap.org/geo/1.0/direct?q=…&limit=1&appid=<chave>` e devolve o JSON original;
+   - `GET {WEATHER_BASE_URL}/weather/forecast?lat=<lat>&lon=<lon>` → repassa para `https://api.openweathermap.org/data/2.5/forecast?lat=…&lon=…&units=metric&lang=pt_br&appid=<chave>` e devolve o JSON original;
+   - erros do OpenWeather repassados com o mesmo código HTTP (401/404/429/5xx).
+   Toda a lógica fica no app (testável aqui): `WeatherClient` (mesmo padrão `HttpURLConnection` de `CloudRunFlightProvider`, com a URL do serviço de clima como constante) faz a geocodificação com `q = cidade[,estado][,código do país]`, `limit=1`; resultado guardado no DataStore por chave normalizada cidade|estado|país (não repete a consulta). Previsão com `lat, lon, units=metric, lang=pt_br`; filtra os intervalos de 3h cujo horário local (`dt + city.timezone`) cai no dia da viagem; `{temp}` = máxima arredondada; `{condição}` = intervalo mais próximo das 12h locais, mapeado por `weather[0].id` conforme a tabela da especificação. Timeout 10s (conexão e leitura). Qualquer falha (rota ainda não publicada, sem internet, 401/429/5xx, cidade não encontrada, JSON inválido, nenhum intervalo do dia) → texto sem clima. A falha nunca impede a notificação.
+4. **Textos** (`strings.xml` pt/en/es): título "Lembrete de viagem"; corpo com e sem clima; `plurals` para grau ("1 grau"/"%d graus"; EN "degree/degrees"; ES "grado/grados"); condições traduzidas (EN: thunderstorms, drizzle, rain, snow, low visibility, clear sky, partly cloudy sky, cloudy sky; ES: tormentas, llovizna, lluvia, nieve, baja visibilidad, cielo despejado, cielo parcialmente nublado, cielo nublado). Viagem com cidade em branco → "Sua viagem é amanhã." (+ clima não consultado). Canal próprio "Lembretes de viagem" / "Trip reminders" / "Recordatorios de viaje".
+5. **Chave** — fica **só no backend** (variável de ambiente/segredo do Cloud Run, configurada pelo usuário). Nada de `OPENWEATHER_API_KEY` no app, em `local.properties` ou no `BuildConfig`. Chave guardada no Secret Manager (`openweather-api-key`), lida pelo serviço via `--set-secrets`. Se o serviço falhar, o app usa o texto sem clima.
+6. **Permissão** — reaproveita o pedido de POST_NOTIFICATIONS já feito na Home; recusada → o worker não notifica (sem crash) e nada mais é pedido.
+7. **Atribuição** — linha "Previsão do tempo: OpenWeather (openweathermap.org)" na tela Licenças de código aberto (seção Sobre), com a licença dos dados (CC BY-SA 4.0).
+8. **Debug** — receiver declarado só em `src/debug`: `adb shell am broadcast -a com.dantweet.loungeflightcontrol.DEBUG_TRIP_REMINDER -p com.dantweet.loungeflightcontrol` dispara na hora o lembrete da próxima viagem (`--es travelId <id>` escolhe outra), ignorando a janela da véspera; receiver protegido por `android.permission.DUMP`.
+9. **Testes unitários** — 18h da véspera (inclusive 1º do mês e 1º de janeiro), viagem sem voo, cadastro após as 18h, disparo atrasado (dentro/fora da véspera), filtro do dia no fuso da cidade (inclusive fuso negativo), máxima arredondada, mapeamento de todas as faixas de condição, texto sem clima (sem chave / erro / sem intervalos), sem duplicidade.
+
+**Pontos de atenção:**
+- **Serviço de clima publicado e testado (2026-12-26):** `/weather/geo?q=Lisboa,PT` e `/weather/forecast?lat=38.72&lon=-9.14` responderam 200 com o JSON do OpenWeather. Serviço aberto (`--allow-unauthenticated`, `--max-instances 2`): herda a falta de autenticação do SEC-001 (terceiros podem consumir a cota via a URL), mas a chave nunca sai do servidor e pode ser trocada sem nova versão do app.
+- **Privacidade:** a cidade (e as coordenadas) da viagem passam a ser enviadas ao OpenWeather. Precisa constar na política de privacidade e no formulário de Segurança dos dados da Play Store (ação do desenvolvedor, fora do código).
+- O texto de clima usa a previsão de 5 dias/3h; consultada às 18h da véspera, cobre o dia inteiro da viagem.
+
+**Decisão do usuário:** clima "da mesma forma" que os voos — via backend Cloud Run, sem chave no app. Serviço `trip-control-weather` criado e publicado pelo usuário. **Plano aprovado** (2026-12-26).
+
 ## Rodada 04 (implementada na 3.3.83; base: 3.3.82)
 
 ### 1. Nova sala VIP nas salas padrão
