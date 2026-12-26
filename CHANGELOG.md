@@ -23,6 +23,13 @@ O versionamento segue o padrão [Semantic Versioning](https://semver.org/):
 
 > **Nota de lacuna documental (adicionada nesta rodada):** entre a v3.3.23 (`versionCode` 127) e o início desta rodada, o ícone do Lock de backup foi renomeado de ❄️/"Freeze" para 🔒/"Lock" em código e documentação (sem build/versão própria, a pedido explícito) — a entrada abaixo já reflete a nomenclatura "Lock" desde o início.
 
+## [3.3.85] — 2026-12-26
+
+### Restaurar backup não devolve programas removidos das salas padrão
+
+- **Corrigido:** restaurar um backup antigo devolvia às salas padrão programas que o catálogo já tinha retirado (ex.: Priority Pass e LoungeKey nas W Premium). Os programas de uma sala padrão agora vêm sempre do catálogo do app; do backup continuam vindo só as personalizações (favorita, avaliação, observações, localização, regras de acesso, acompanhantes, próximo portão). Salas criadas pelo usuário não mudam. Backups antigos e novos continuam aceitos.
+- **Corrigido:** quem já tinha restaurado e ficou com os programas antigos é corrigido automaticamente na próxima abertura (`CURRENT_LOUNGE_SEED_VERSION` 12 → 13, sem mudança no catálogo).
+
 ## [3.3.84] — 2026-12-26
 
 ### Salas do próximo voo só no aeroporto de partida e W Premium só com Dragon Pass

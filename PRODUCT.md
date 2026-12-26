@@ -582,6 +582,8 @@ A janela de check-in é sempre a janela específica da companhia, independente d
 
 ### Regras de Backup
 
+- **Salas padrão na restauração (v3.3.85):** os programas aceitos de uma sala padrão vêm sempre do catálogo do app, nunca do backup; do backup vêm só as personalizações (favorita, avaliação, observações, localização, regras de acesso, acompanhantes, próximo portão).
+
 **R13 — Importação seletiva não apaga dados de seções não selecionadas.** Se o usuário importa apenas "Configurações", os voos, cartões e salas permanecem intocados.
 
 **R14 — Backups antigos (v1–v3)** sem campo `includedSections` são tratados como "todas as seções presentes" na importação, garantindo compatibilidade total com backups de versões anteriores.

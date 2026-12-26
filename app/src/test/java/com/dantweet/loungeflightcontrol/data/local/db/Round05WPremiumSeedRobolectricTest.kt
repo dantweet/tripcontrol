@@ -116,6 +116,36 @@ class Round05WPremiumSeedRobolectricTest {
         wPremiumIds().forEach { id ->
             assertEquals(id, expectedPrograms(id), crossRefs.filter { it.salaVipId == id }.map { it.programaId }.toSet())
         }
-        assertEquals(12, SeedData.CURRENT_LOUNGE_SEED_VERSION)
+    }
+
+    /** Rodada 06: quem restaurou um backup antigo na 3.3.84 ficou com PP/LK de volta e o
+     *  catálogo marcado como 12; a versão 13 força uma nova sincronização que corrige. */
+    @Test
+    fun `instalacao na versao 12 com PP e LK devolvidos por restauracao e corrigida`() = runBlocking {
+        assertEquals(13, SeedData.CURRENT_LOUNGE_SEED_VERSION)
+        userPreferences.setOnboarded(true)
+        userPreferences.setProgramsSeedVersion(SeedData.CURRENT_PROGRAM_SEED_VERSION)
+        userPreferences.setSalasSeedVersion(12)
+        userPreferences.setSalaCidadeEstadoLoungeSeedVersionProcessed(12)
+        userPreferences.setCitiesSeedVersion(0)
+        db.programDao().insertAll(SeedData.programs)
+        val sample = "seed_rec_w_premium_lounge_recife_frevo"
+        val lounge = loader.loadLounges().first { it.id == sample }
+        db.salaVipDao().insertSala(
+            com.dantweet.loungeflightcontrol.data.local.entity.SalaVipEntity(
+                id = sample, nome = lounge.name, codigoIATA = lounge.airportCode, cidade = lounge.city, isFavorita = true
+            )
+        )
+        listOf(SeedData.PP, "loungekey", SeedData.DP, "amex_global_lounge_collection").forEach {
+            db.salaVipDao().insertCrossRef(SalaVipProgramaCrossRef(salaVipId = sample, programaId = it))
+        }
+
+        seeder.seedIfNeeded()
+
+        assertEquals(
+            setOf(SeedData.DP, "amex_global_lounge_collection"),
+            db.salaVipDao().getAllCrossRefs().filter { it.salaVipId == sample }.map { it.programaId }.toSet()
+        )
+        assertTrue("favorita é do usuário e não muda", db.salaVipDao().getSalaById(sample)!!.isFavorita)
     }
 }
