@@ -20,8 +20,9 @@ import com.dantweet.loungeflightcontrol.BuildConfig
 class BootReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != Intent.ACTION_BOOT_COMPLETED &&
-            intent.action != "android.intent.action.MY_PACKAGE_REPLACED") return
+        // AJUSTE (Rodada 05): mudança de hora/fuso também reagenda — os alertas de voo e
+        // "Prepare as malas" são calculados na hora local do aparelho.
+        if (intent.action !in HANDLED_ACTIONS) return
 
         if (BuildConfig.DEBUG) Log.d(TAG, "onReceive: action=${intent.action}, enqueuing alarm recovery work")
         val request = OneTimeWorkRequestBuilder<AlarmReconciliationWorker>().build()
@@ -34,5 +35,11 @@ class BootReceiver : BroadcastReceiver() {
 
     companion object {
         private const val TAG = "BootReceiver"
+        private val HANDLED_ACTIONS = setOf(
+            Intent.ACTION_BOOT_COMPLETED,
+            "android.intent.action.MY_PACKAGE_REPLACED",
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED
+        )
     }
 }

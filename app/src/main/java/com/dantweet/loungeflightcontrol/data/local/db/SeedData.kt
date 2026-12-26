@@ -25,8 +25,10 @@ object SeedData {
     // atualizados, ganhou Bar/Café) and W Premium Lounge Recife - São João
     // (ganhou Bar/Café, perdeu Trabalho); 11 = Rodada 04: 8 new lounges
     // (Nubank Ultravioleta GRU T3, Inter FOR, Casa BB GRU T3, W Premium Congonhas,
-    // Pedra Preta Itaú GRU T3, Harmony SDU, Zenith SJP, Amaní SSA).
-    const val CURRENT_LOUNGE_SEED_VERSION = 11
+    // Pedra Preta Itaú GRU T3, Harmony SDU, Zenith SJP, Amaní SSA); 12 = Rodada 05:
+    // every W Premium Lounge dropped Priority Pass/LoungeKey (Dragon Pass only;
+    // the 4 that also take Amex Global Lounge Collection keep it).
+    const val CURRENT_LOUNGE_SEED_VERSION = 12
 
     // Bump when a new cities.json is shipped so DatabaseSeeder re-runs the
     // (append-only) import. 1 = initial catalog (IBGE + GeoNames, ~26,829 cities).

@@ -128,7 +128,7 @@ class HomeNextTripLoungesRobolectricTest {
     }
 
     @Test
-    fun `shows accessible lounges at the origin and destination airports of the next flight`() = runBlocking {
+    fun `shows accessible lounges only at the origin airport of the next flight`() = runBlocking {
         val today = LocalDate.now()
         travelRepository.save(travel("t1", today.plusDays(3), today.plusDays(5)))
         flightRepository.save(flight("f1", "GRU", "MIA"))
@@ -149,11 +149,11 @@ class HomeNextTripLoungesRobolectricTest {
         grantAccess("prog_jfk", "s_jfk", "card_jfk")
 
         val vm = viewModel()
-        // Regra atual ("Salas VIP para o próximo voo"): só os aeroportos do próximo
-        // voo (f1, GRU→MIA) — JFK pertence ao voo seguinte e não entra.
-        val state = withTimeout(8_000) { vm.uiState.first { it.nextTripLounges.size == 2 } }
+        // Rodada 05: só o aeroporto de PARTIDA do próximo voo (f1, GRU→MIA) —
+        // MIA (destino) e JFK (voo seguinte) não entram.
+        val state = withTimeout(8_000) { vm.uiState.first { it.nextTripLounges.isNotEmpty() } }
         val ids = state.nextTripLounges.map { it.sala.sala.id }.toSet()
-        assertEquals(setOf("s_gru", "s_mia"), ids)
+        assertEquals(setOf("s_gru"), ids)
     }
 
     @Test
@@ -172,21 +172,23 @@ class HomeNextTripLoungesRobolectricTest {
     }
 
     @Test
-    fun `the same lounge reachable via two different flights is not duplicated`() = runBlocking {
+    fun `a lounge at the destination airport of the next flight is not shown`() = runBlocking {
         val today = LocalDate.now()
         travelRepository.save(travel("t1", today.plusDays(3), today.plusDays(5)))
-        // MIA is both f1's destination and f2's origin (a connection hub).
+        // MIA is f1's destination and f2's origin — f2 is not the next flight yet.
         flightRepository.save(flight("f1", "GRU", "MIA"))
         flightRepository.save(flight("f2", "MIA", "JFK", departure = "18:00"))
         travelRepository.linkFlight("t1", "f1")
         travelRepository.linkFlight("t1", "f2")
 
+        db.salaVipDao().insertSala(sala("s_gru", "GRU"))
         db.salaVipDao().insertSala(sala("s_mia", "MIA"))
-        grantAccess("prog_mia", "s_mia", "card1")
+        grantAccess("prog_gru", "s_gru", "card_gru")
+        grantAccess("prog_mia", "s_mia", "card_mia")
 
         val vm = viewModel()
         val state = withTimeout(8_000) { vm.uiState.first { it.nextTripLounges.isNotEmpty() } }
-        assertEquals(1, state.nextTripLounges.count { it.sala.sala.id == "s_mia" })
+        assertEquals(listOf("s_gru"), state.nextTripLounges.map { it.sala.sala.id })
     }
 
     @Test

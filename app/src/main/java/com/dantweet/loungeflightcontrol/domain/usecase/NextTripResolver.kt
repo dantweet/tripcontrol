@@ -5,6 +5,9 @@ import com.dantweet.loungeflightcontrol.data.local.entity.SalaVipEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.TravelEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.TravelFlightCrossRef
 import com.dantweet.loungeflightcontrol.data.local.entity.isActive
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import java.time.LocalDate
 
 /**
@@ -82,13 +85,26 @@ object NextTripResolver {
     fun nextFlight(flights: List<FlightEntity>): FlightEntity? = flights.firstOrNull { it.isActive() }
 
     /**
-     * Same (airport IATA, categoria) pairing as [airportCategoryPairs], but
-     * sourced directly from a single flight's own origin/destination — used
-     * by the "Salas VIP para o próximo voo" section/filter, which must work
-     * whether or not [flight] is linked to any travel.
+     * (airport IATA, categoria) pair of a single flight — used by the "Salas
+     * VIP para o próximo voo" section/filter, which must work whether or not
+     * [flight] is linked to any travel.
+     *
+     * AJUSTE (Rodada 05 — só o aeroporto de partida): only the flight's
+     * **origin** counts — the lounges shown are the ones the traveller can
+     * use before boarding this flight, not the ones at its destination.
      */
     fun airportCategoryPairsForFlight(flight: FlightEntity): Set<Pair<String, String>> {
         val categoria = if (flight.isInternational) SalaVipEntity.INTERNACIONAL else SalaVipEntity.NACIONAL
-        return setOf(flight.originIata to categoria, flight.destinationIata to categoria)
+        return setOf(flight.originIata to categoria)
+    }
+
+    /** Re-emits every 30s so "próximo voo" is re-evaluated as time passes — a flight
+     *  that just departed must stop being "next" on its own, not only after a Room change.
+     *  Shared by Home ("Próximo Voo" card + lounges row) and the Lounges tab filter. */
+    val nextFlightTicker: Flow<Unit> = flow {
+        while (true) {
+            emit(Unit)
+            delay(30_000L)
+        }
     }
 }

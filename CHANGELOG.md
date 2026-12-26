@@ -23,6 +23,14 @@ O versionamento segue o padrão [Semantic Versioning](https://semver.org/):
 
 > **Nota de lacuna documental (adicionada nesta rodada):** entre a v3.3.23 (`versionCode` 127) e o início desta rodada, o ícone do Lock de backup foi renomeado de ❄️/"Freeze" para 🔒/"Lock" em código e documentação (sem build/versão própria, a pedido explícito) — a entrada abaixo já reflete a nomenclatura "Lock" desde o início.
 
+## [3.3.84] — 2026-12-26
+
+### Salas do próximo voo só no aeroporto de partida e W Premium só com Dragon Pass
+
+- **Alterado:** "Salas VIP para o próximo voo" (Home) e o filtro "Próximo voo" (Salas VIP) mostram só as salas do **aeroporto de partida** do próximo voo (antes: origem e destino). O filtro passa a se atualizar a cada 30s, como a Home, trocando de voo sozinho após a decolagem.
+- **Alterado:** as 26 salas **W Premium Lounge** deixam de aceitar Priority Pass e LoungeKey — só Dragon Pass; as 4 que aceitam Amex Global Lounge Collection (Fortaleza Internacional, Porto Alegre, Recife Frevo, GRU T3 The Pier) mantêm o Amex. `CURRENT_LOUNGE_SEED_VERSION` 11 → 12.
+- **Alterado:** os alarmes (alertas de voo e "Prepare as malas") também são reagendados quando a hora ou o fuso do aparelho muda (`TIME_SET`/`TIMEZONE_CHANGED` no `BootReceiver`).
+
 ## [3.3.83] — 2026-12-22
 
 ### Salas VIP: 8 salas padrão novas, 4 programas e a comodidade Área infantil

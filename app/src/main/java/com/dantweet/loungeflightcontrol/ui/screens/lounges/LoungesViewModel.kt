@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -205,9 +206,11 @@ class LoungesViewModel @Inject constructor(
     // utilizada para determinar as salas exibidas na seção da tela inicial" —
     // never duplicate this selection. Source switched from the next trip's
     // linked flights to the next flight itself, independent of any travel link.
-    private val nextTripAirportCategoryPairs = flightRepository.getAll().map { flights ->
+    // AJUSTE (Rodada 05): re-evaluated every 30s (same ticker as Home), so the
+    // filter moves on to the following flight right after departure.
+    private val nextTripAirportCategoryPairs = combine(flightRepository.getAll(), NextTripResolver.nextFlightTicker) { flights, _ ->
         NextTripResolver.nextFlight(flights)?.let { NextTripResolver.airportCategoryPairsForFlight(it) }.orEmpty()
-    }
+    }.distinctUntilChanged()
 
     private val filtersAndCoverage = combine(filterSelection, coveredProgramIds, nextTripAirportCategoryPairs) { f, coverage, nextTripPairs -> Triple(f, coverage, nextTripPairs) }
 

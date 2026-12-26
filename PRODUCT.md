@@ -110,8 +110,9 @@ O app é organizado em 7 módulos funcionais com entrada própria na navegação
 - Filtros: Todas / Favoritas / por programa — os chips de programa não são mais uma lista fixa (melhoria v2.2.2): são gerados dinamicamente a partir dos programas que o próprio usuário tem cadastrados, em ordem alfabética, atualizando automaticamente ao criar/editar/excluir um programa
 - Busca por nome em tempo real
 - A HomeScreen exibe as salas favoritas com badge "Acesso" quando há cobertura ativa
+- "Salas VIP para o próximo voo" (Home) e o filtro "Próximo voo" mostram só as salas acessíveis do **aeroporto de partida** do próximo voo, na categoria do voo (Nacional/Internacional); passam para o voo seguinte sozinhos após a decolagem (v3.3.84)
 
-**Dados pré-cadastrados (seed):** conjunto de salas brasileiras pré-instaladas via assets JSON, cobrindo aeroportos como BSB, GRU, CGH, VCP, GIG, SDU, CNF e outros — prontas para uso imediato sem cadastro manual. O catálogo cresce a cada versão do seed (127 salas na v3.3.83, que incluiu Nubank Ultravioleta, Casa BB e Pedra Preta no T3 de GRU, Inter Lounge em FOR, W Premium Congonhas, Harmony no SDU, Zenith em São José do Rio Preto e Amaní em Salvador).
+**Dados pré-cadastrados (seed):** conjunto de salas brasileiras pré-instaladas via assets JSON, cobrindo aeroportos como BSB, GRU, CGH, VCP, GIG, SDU, CNF e outros — prontas para uso imediato sem cadastro manual. O catálogo cresce a cada versão do seed (127 salas; na v3.3.84 as W Premium Lounge passaram a aceitar só Dragon Pass, mais Amex nas 4 que já aceitavam; a v3.3.83 que incluiu Nubank Ultravioleta, Casa BB e Pedra Preta no T3 de GRU, Inter Lounge em FOR, W Premium Congonhas, Harmony no SDU, Zenith em São José do Rio Preto e Amaní em Salvador).
 
 ---
 

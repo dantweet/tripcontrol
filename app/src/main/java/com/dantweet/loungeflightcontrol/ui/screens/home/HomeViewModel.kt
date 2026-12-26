@@ -26,13 +26,11 @@ import com.dantweet.loungeflightcontrol.ui.model.LoungeUiItem
 import com.dantweet.loungeflightcontrol.ui.screens.flights.FlightType
 import com.dantweet.loungeflightcontrol.ui.screens.flights.FlightWithAirline
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -41,15 +39,6 @@ import java.time.MonthDay
 import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 
-/** Re-emits every 30s so [HomeViewModel.uiState] re-evaluates "Próximo Voo" as time
- *  passes, without waiting for a Room change — a flight that just departed must stop
- *  being "next" on its own, not only after the user edits/adds something. */
-private val nextFlightTicker = flow {
-    while (true) {
-        emit(Unit)
-        delay(30_000L)
-    }
-}
 
 /**
  * Progressive onboarding — only one suggestion shown at a time, always the
@@ -192,7 +181,7 @@ class HomeViewModel @Inject constructor(
         combine(
             travelLodgingRepository.getAll(),
             travelRepository.getAllCrossRefsFlow(),
-            nextFlightTicker
+            NextTripResolver.nextFlightTicker
         ) { lodgings, crossRefs, _ ->
             Pair(lodgings, crossRefs)
         }
