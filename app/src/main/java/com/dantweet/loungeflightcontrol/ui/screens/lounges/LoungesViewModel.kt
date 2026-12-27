@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dantweet.loungeflightcontrol.data.local.entity.ProgramEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.SalaVipEntity
+import com.dantweet.loungeflightcontrol.domain.util.normalizeForSearch
 import com.dantweet.loungeflightcontrol.data.preferences.UserPreferences
 import com.dantweet.loungeflightcontrol.data.repository.BeneficioRepository
 import com.dantweet.loungeflightcontrol.data.repository.CardRepository
@@ -220,13 +221,14 @@ class LoungesViewModel @Inject constructor(
         filtersAndCoverage,
         programRepository.getAll()
     ) { items, query, filtersWithCoverage, programs ->
+        val normalizedQuery = query.normalizeForSearch()
         val (f, coveredProgramIds, nextTripPairs) = filtersWithCoverage
         val visible = items.filter { item ->
             val sala = item.sala.sala
-            val matchesQuery = query.isBlank() ||
-                sala.nome.contains(query, ignoreCase = true) ||
-                sala.codigoIATA.contains(query, ignoreCase = true) ||
-                sala.cidade.contains(query, ignoreCase = true)
+            // AJUSTE (Rodada 10): sem depender de acento nem de maiúsculas
+            // ("belem" acha "Belém"), e também por estado e país.
+            val matchesQuery = normalizedQuery.isEmpty() ||
+                sala.matchesSearch(normalizedQuery)
             // AJUSTE (filtros combináveis): "Todos" (nem favoritos nem programa
             // selecionado) = sem restrição; múltiplos programas combinam via OR
             // entre si; favoritos combina via AND com o resultado dos programas.
@@ -335,3 +337,7 @@ class LoungesViewModel @Inject constructor(
         var pendingNextTripFilter: Boolean = false
     }
 }
+
+/** AJUSTE (Rodada 10): [normalizedQuery] já passou por [normalizeForSearch]. */
+internal fun SalaVipEntity.matchesSearch(normalizedQuery: String): Boolean =
+    listOf(nome, codigoIATA, cidade, estado, pais).any { it.normalizeForSearch().contains(normalizedQuery) }

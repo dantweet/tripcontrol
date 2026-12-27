@@ -2,6 +2,108 @@
 
 Registro central das rodadas de ajustes. A rodada mais nova fica no topo; as anteriores ficam abaixo como histórico.
 
+## Rodada 10 (implementada na 4.0.3; base: 4.0.2)
+
+### 1. Verso do card do voo mais útil
+
+**Pedido (sugestões aceitas pelo usuário):**
+1. Tirar a partida repetida: a linha vira "06:05 → 08:40", com "+1" quando o voo chega no dia seguinte.
+2. Mostrar os nomes das cidades: "Brasília → Porto Alegre".
+3. Juntar viagem e local numa linha só: "Férias · São Paulo, SP, Brasil".
+4. Voo sem viagem: "Sem viagem vinculada" em cinza claro, em vez de linhas em branco.
+
+**Funcionamento atual (`ui/components/FlightCards.kt`, `FlightCardBack`):**
+- Linhas fixas: viagem (nome ou cidade) | local (cidade, estado, país) | divisória | partida e chegada lado a lado | divisória | período da viagem | assento e portão.
+- A partida já aparece na frente dos dois cards. Sem viagem vinculada, viagem, local e período ficam em branco.
+- A frente do "Próximo Voo" já mostra as cidades abaixo das siglas, pela tabela `IATA_CITY_MAP` (44 aeroportos, com acentos). A frente de "Voos Ativos" só mostra as siglas.
+- O verso tem a mesma altura em todo voo, e isso precisa continuar.
+
+**Proposta (o verso continua com 5 linhas e 2 divisórias, mesma altura de hoje):**
+
+| Linha | Hoje | Proposta |
+|---|---|---|
+| 1 | ✈ Férias | ✈ Férias · São Paulo, SP, Brasil |
+| 2 | 📍 São Paulo, SP, Brasil | 📍 Brasília → Porto Alegre |
+| 3 | 🛫 06:05 · 🛬 08:40 | 🛫 06:05 → 08:40 (ou "23:10 → 06:40 +1") |
+| 4 | 📅 27/12/2026 → 03/01/2027 | igual |
+| 5 | 💺 12A · 🚪 Portão 5 | igual |
+
+- **Linha 1:** nome da viagem e local separados por " · ". Sem nome, só o local; sem local, só o nome. Sem viagem: "Sem viagem vinculada" (EN "No linked trip", ES "Sin viaje vinculado") em cinza claro. Texto em uma linha só, com reticências se não couber, para não mudar a altura.
+- **Linha 2:** cidade de origem → cidade de destino. Nome vem da mesma tabela da frente do "Próximo Voo" (com acentos); se o aeroporto não estiver nela, da base de aeroportos do app; se também não, a sigla. Uma linha, com reticências.
+- **Linha 3:** partida → chegada, no formato de hora escolhido nas Configurações (24 h ou 12 h). "+1" quando a hora de chegada é menor que a de partida (o voo só tem a data de partida). Limite: em voo para o oeste que chega "antes" no horário local no mesmo dia, ou com mais de 24 h, o "+1" pode não refletir a realidade; é raro.
+- **Linha 4 sem viagem:** mostra a data do próprio voo (ex.: "📅 27/12/2026"), no formato de data das Configurações.
+- **O que não muda:** frente dos cards, linha do assento e portão, animação de virar, Detalhes do Voo.
+- **Testes:** teste de tela do verso (com viagem, sem viagem, "+1", cidade fora da tabela, sem chegada) e mesma altura em todos os casos.
+
+**Decisão do usuário (27/12/2026):** aprovado. Sem viagem, a linha 4 mostra a data do voo; sem hora de chegada, a linha 3 mostra só a partida ("06:05").
+
+### 2. Busca de salas sem depender de acento
+
+**Pedido:** "Melhorar a indexação. Quando estou na tela de salas, se eu digito: belem, nao traz as salas de belém, por conta do acento."
+
+**Funcionamento atual (`ui/screens/lounges/LoungesViewModel`):**
+- A busca compara o texto digitado com nome da sala, código IATA e cidade usando `contains(query, ignoreCase = true)`: ignora maiúsculas, mas não acentos. "belem" não acha "Belém"; "sao paulo" não acha "São Paulo".
+- O app já tem `String.normalizeForSearch()` (minúsculas, sem acentos e sem espaços nas pontas), usado na busca de cidades, companhias e autocompletar. Só a tela de salas ficou de fora; as outras buscas do app já ignoram acento.
+
+**Proposta:**
+- Normalizar o texto digitado e os campos da sala com `normalizeForSearch()` antes de comparar. Vale nos dois sentidos: "belem" e "belém" acham "Belém"; "BELEM" também.
+- Espaços sobrando no começo e no fim do que foi digitado deixam de atrapalhar.
+- A comparação é feita em memória, sobre a lista que já está carregada; não muda o banco nem precisa de migração.
+- **Campos pesquisados:** nome da sala, código IATA, cidade, estado e país (os dois últimos são novos), todos sem acento. Ex.: "portugal" acha as salas de Lisboa e do Porto; "para" acha as de Belém (PA). País vem em português, como no catálogo ("Estados Unidos", "Índia").
+- **O que não muda:** filtros (programas, classificação, próxima viagem, minhas salas), ordem da lista e as demais buscas do app.
+- **Testes:** "belem", "BELÉM", "sao paulo", "  gru  " e nome de sala com acento.
+
+**Decisão do usuário (27/12/2026):** aprovado, incluindo estado e país.
+
+### 3. Portão já no cadastro quando o voo está perto da partida
+
+**Pedido:** "Quando eu for adicionar um novo voo, se o horário dele for menos de 3h, ele tb puxar o portao e ja preencher. O resto segue o fluxo de quando o portão é preenchido na notificação de ir pro aeroporto."
+
+**Funcionamento atual:**
+- "Buscar voo" (`FlightsViewModel.performLookup`) chama o servidor sem pedir portão; o campo Portão começa vazio (decisão da Rodada 07).
+- O portão é consultado 1 min antes de "Hora de ir para o aeroporto" (3 h antes no nacional, 4 h no internacional) e 1 min antes de "Embarque aberto". Alertas cujo horário já passou não são marcados.
+- Por isso, um voo cadastrado a menos de 3 h da partida perde a consulta de "ir para o aeroporto" e só ganha portão 1 min antes de "Embarque aberto".
+
+**Proposta:**
+- Em "Buscar voo", depois que os dados do voo chegam (origem, destino, horário e fuso), o app calcula quanto falta para a partida.
+- Se o momento de "Hora de ir para o aeroporto" já passou e o voo ainda não decolou, o app faz **uma segunda consulta, com portão** (`withGate=1`), e preenche o campo Portão (continua só leitura). Se a FlightAware não tiver o portão ainda, o campo fica vazio, sem erro.
+- Ao salvar, esse portão é gravado no voo e segue o mesmo fluxo de quando a notificação de "ir para o aeroporto" grava o portão:
+  - "Embarque aberto" e "Embarque encerrando" já saem com o portão no texto;
+  - 1 min antes de "Embarque aberto" o portão é consultado de novo e, se mudou, é trocado;
+  - "Embarque encerrando" usa o portão gravado, sem consultar.
+- **Custo:** a segunda consulta acontece só nesse caso (voo próximo da partida). Ela também passa pela AeroDataBox de novo, porque o servidor responde dados e portão na mesma rota.
+- **O que não muda:** voos com mais tempo até a partida (busca sem portão, como hoje), voos já decolados (sem portão), horários das notificações, textos e edição manual dos demais campos.
+- **Testes:** voo a 2 h (nacional) traz e grava o portão; voo a 5 h não pede portão; sem portão na resposta fica vazio; voo já decolado não pede; alertas de embarque saem com o portão.
+
+**Decisão do usuário (27/12/2026):** aprovado. Limite igual ao da notificação: menos de 3 h no nacional e menos de 4 h no internacional. Só em "Buscar voo"; voo digitado à mão segue como hoje (portão na consulta de 1 min antes de "Embarque aberto").
+
+### 4. Novos textos das 3 notificações de embarque
+
+**Pedido (exemplo: GOL 1405, BSB→CGH, 09:00, portão 5), com as sugestões aceitas aplicadas:**
+
+| Notificação | Título | Com portão | Sem portão |
+|---|---|---|---|
+| Hora de ir para o aeroporto | Hora de ir para o aeroporto • 1405 | Seu voo para São Paulo (CGH) sai do Portão 5 às 09h. | Seu voo para São Paulo (CGH) sai às 09h. |
+| Embarque aberto | Embarque aberto • 1405 | Seu voo para São Paulo (CGH) sai do Portão 5 às 09h. | Seu voo para São Paulo (CGH) sai às 09h. |
+| Embarque encerrando | Embarque encerrando • 1405 | Seu voo para São Paulo (CGH) sai do Portão 5 às 09h. Corra! | Seu voo para São Paulo (CGH) sai às 09h. Corra! |
+
+Sugestões feitas: "portão" minúsculo (recusada, fica "Portão 5"), número do voo no título de "Hora de ir para o aeroporto" (aceita), nome da cidade junto da sigla (aceita).
+
+**Funcionamento atual (v4.0.2):** "Portão 5 · Seu voo GOL 1405 para CGH decola às 09h." / "Portão 5 · Embarque aberto para o voo GOL 1405 (BSB → CGH). Dirija-se ao portão." / "Portão 5 · Última chamada para o voo GOL 1405 (CGH)! Embarque encerrando. Corra!", e as versões sem portão (com "09:00" no aviso do aeroporto). Título do aviso do aeroporto sem número do voo.
+
+**Proposta:**
+- Corpo sem companhia, número e origem; o número do voo fica no título das 3 notificações.
+- **Horário:** "09h" / "09h35" nos 6 textos, com e sem portão (PT e ES); em inglês "9:00" / "9:35".
+- **Destino:** "Cidade (SIGLA)". A cidade vem da tabela de cidades do card do "Próximo Voo", sem o complemento entre parênteses (CGH = "São Paulo (Congonhas)" vira "São Paulo (CGH)"). Fora da tabela, a cidade da base de aeroportos do app (em inglês, sem acento, ex.: "Sao Paulo"); sem nenhuma, só a sigla ("Seu voo para XYZ sai às 09h.").
+- "Embarque aberto" e "Hora de ir para o aeroporto" ficam com o mesmo corpo; o título diferencia.
+- Substitui os textos da Rodada 08 (portão no início com " · ").
+- **Inglês:** título "Time to head to the airport • 1405"; "Your flight to São Paulo (CGH) departs from Gate 5 at 9:00." / "Your flight to São Paulo (CGH) departs at 9:00." (+ " Hurry!" no encerrando).
+- **Espanhol:** título "Hora de ir al aeropuerto • 1405"; "Su vuelo a São Paulo (CGH) sale de la Puerta 5 a las 09h." / "Su vuelo a São Paulo (CGH) sale a las 09h." (+ " ¡Apúrese!" no encerrando).
+- **O que não muda:** horários dos alertas, consulta e gravação do portão, som e vibração, notificação de check-in.
+- **Testes:** os 6 textos em PT/EN/ES, cidade fora da tabela, horário com minutos.
+
+**Decisão do usuário (27/12/2026):** aprovado com as sugestões "número no título 1" e "cidade + sigla"; "Portão" com maiúscula.
+
 ## Rodada 09 (implementada na 4.0.2; base: 4.0.1)
 
 ### 1. Texto mais curto em "Hora de ir para o aeroporto"

@@ -815,6 +815,7 @@
     <string name="flight_form_seat">Assento</string>
     <string name="flight_form_gate">Portão</string>
     <string name="flight_card_gate">Portão %1$s</string>
+    <string name="flight_card_no_trip">Sem viagem vinculada</string>
     <string name="flight_form_search_button">Buscar voo</string>
     <string name="flight_form_searching">Consultando voo…</string>
     <string name="flight_form_found">Voo encontrado! Campos preenchidos automaticamente.</string>
@@ -921,17 +922,17 @@
     <string name="notif_channel_desc">Notificações de check-in, embarque e hora de ir para o aeroporto</string>
     <string name="notif_checkin_open_title">Check-in aberto • %1$s</string>
     <string name="notif_checkin_open_body">O check-in do voo %1$s %2$s (%3$s→%4$s) abriu. Faça agora!</string>
-    <string name="notif_airport_title">Hora de ir para o aeroporto</string>
-    <string name="notif_airport_body">Seu voo %1$s %2$s para %3$s decola às %4$s.</string>
-    <string name="notif_airport_body_gate">Portão %5$s · Seu voo %1$s %2$s para %3$s decola às %4$s.</string>
+    <string name="notif_airport_title">Hora de ir para o aeroporto • %1$s</string>
+    <string name="notif_airport_body">Seu voo para %1$s sai às %2$s.</string>
+    <string name="notif_airport_body_gate">Seu voo para %1$s sai do Portão %2$s às %3$s.</string>
     <string name="notif_gate_time_hour">%1$02dh</string>
     <string name="notif_gate_time_hour_minute">%1$02dh%2$02d</string>
     <string name="notif_boarding_open_title">Embarque aberto • %1$s</string>
-    <string name="notif_boarding_open_body">%1$s %2$s (%3$s→%4$s) - Embarque aberto. Dirija-se ao portão.</string>
-    <string name="notif_boarding_open_body_gate">Portão %5$s · Embarque aberto para o voo %1$s %2$s (%3$s → %4$s). Dirija-se ao portão.</string>
+    <string name="notif_boarding_open_body">Seu voo para %1$s sai às %2$s.</string>
+    <string name="notif_boarding_open_body_gate">Seu voo para %1$s sai do Portão %2$s às %3$s.</string>
     <string name="notif_boarding_closing_title">Embarque encerrando • %1$s</string>
-    <string name="notif_boarding_closing_body">Última chamada! Voo %1$s %2$s para %3$s. Embarque encerrando. Corra!</string>
-    <string name="notif_boarding_closing_body_gate">Portão %4$s · Última chamada para o voo %1$s %2$s (%3$s)! Embarque encerrando. Corra!</string>
+    <string name="notif_boarding_closing_body">Seu voo para %1$s sai às %2$s. Corra!</string>
+    <string name="notif_boarding_closing_body_gate">Seu voo para %1$s sai do Portão %2$s às %3$s. Corra!</string>
     <string name="notif_bags_title">Prepare as malas</string>
     <string name="notif_bags_body">Você viaja daqui uma semana para %1$s.</string>
 

@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -61,6 +62,8 @@ import com.dantweet.loungeflightcontrol.R
 import com.dantweet.loungeflightcontrol.data.local.entity.AirlineEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.FlightEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.normalizeGate
+import com.dantweet.loungeflightcontrol.domain.util.IATA_CITY_MAP
+import com.dantweet.loungeflightcontrol.domain.util.cityNameForIata
 import com.dantweet.loungeflightcontrol.data.local.entity.TravelEntity
 import com.dantweet.loungeflightcontrol.domain.util.formatCityStateCountry
 import com.dantweet.loungeflightcontrol.domain.util.isCheckinOpen
@@ -93,6 +96,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.ColorUtils
 import kotlinx.coroutines.delay
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.temporal.ChronoUnit
 
 /**
@@ -515,9 +519,14 @@ private fun TripDetail(icon: androidx.compose.ui.graphics.vector.ImageVector, te
 //    and the "demais cards" of Voos Ativos ─────────────────────────────────
 
 /**
- * Back face of a flight card: linked trip name/destination, departure →
- * arrival times, trip period, seat and gate — all values already exist elsewhere
- * in the app (flight + linked travel), nothing new is persisted here.
+ * Back face of a flight card — AJUSTE (Rodada 10), 5 linhas:
+ * 1. viagem vinculada "Nome · Cidade, Estado, País" (ou "Sem viagem vinculada");
+ * 2. cidade de origem → cidade de destino;
+ * 3. partida → chegada, com "+1" quando chega no dia seguinte;
+ * 4. período da viagem (sem viagem, a data do voo);
+ * 5. assento e portão.
+ * Todos os valores já existem no app (voo + viagem vinculada), nada novo é gravado.
+ * Linhas 1 e 2 cortam com reticências para nunca quebrar em duas.
  *
  * The row structure below is **fixed** — every row is always composed,
  * regardless of which optional data is present — so the back's height never
@@ -544,24 +553,31 @@ fun FlightCardBack(flight: FlightEntity, travel: TravelEntity?, onGradient: Bool
             .padding(horizontal = Space16, vertical = if (onGradient) Space16 else Space12),
         verticalArrangement = Arrangement.spacedBy(if (onGradient) Space8 else Space4)
     ) {
-        BackRow(icon = AppIcons.Flight, text = travel?.name?.takeIf { it.isNotBlank() } ?: travel?.destinationCity.orEmpty(), color = titleColor)
-        val location = travel?.let {
-            formatCityStateCountry(it.destinationCity, it.destinationState, it.stateCountry)
-        }.orEmpty()
-        BackRow(icon = AppIcons.LocationOn, text = location, color = subColor)
-        HorizontalDivider(thickness = BorderThin, color = dividerColor)
-
-        // Departure and arrival always share a single row (side by side) —
-        // same structure on every card, so the back's height never changes
-        // whether a flight has an arrival time or not.
-        val dateTimeFormat = LocalDateTimeFormat.current
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            BackRow(icon = AppIcons.FlightTakeoff, text = dateTimeFormat.time(flight.departureTimeLocal), color = titleColor)
-            BackRow(icon = AppIcons.FlightLand, text = flight.arrivalTimeLocal?.let { dateTimeFormat.time(it) }.orEmpty(), color = titleColor)
+        if (travel != null) {
+            BackRow(icon = AppIcons.Flight, text = travelSummary(travel), color = titleColor)
+        } else {
+            BackRow(icon = AppIcons.Flight, text = stringResource(R.string.flight_card_no_trip), color = subColor.copy(alpha = 0.7f))
         }
+        val context = LocalContext.current
+        val route = remember(flight.originIata, flight.destinationIata) {
+            val origin = cityNameForIata(context, flight.originIata, keepAirportDetail = true) ?: flight.originIata
+            val destination = cityNameForIata(context, flight.destinationIata, keepAirportDetail = true) ?: flight.destinationIata
+            "$origin → $destination"
+        }
+        BackRow(icon = AppIcons.LocationOn, text = route, color = subColor)
+        HorizontalDivider(thickness = BorderThin, color = dividerColor)
+
+        val dateTimeFormat = LocalDateTimeFormat.current
+        val departure = dateTimeFormat.time(flight.departureTimeLocal)
+        val times = flight.arrivalTimeLocal?.takeIf { it.isNotBlank() }?.let { arrival ->
+            val nextDay = if (arrivesNextDay(flight.departureTimeLocal, arrival)) " +1" else ""
+            "$departure → ${dateTimeFormat.time(arrival)}$nextDay"
+        } ?: departure
+        BackRow(icon = AppIcons.FlightTakeoff, text = times, color = titleColor)
 
         HorizontalDivider(thickness = BorderThin, color = dividerColor)
-        val period = travel?.let { "${dateTimeFormat.date(it.startDate)} → ${dateTimeFormat.date(it.endDate)}" }.orEmpty()
+        val period = travel?.let { "${dateTimeFormat.date(it.startDate)} → ${dateTimeFormat.date(it.endDate)}" }
+            ?: dateTimeFormat.date(flight.date)
         BackRow(icon = AppIcons.CalendarToday, text = period, color = subColor)
         // AJUSTE (Rodada 08): assento à esquerda e portão à direita, na mesma
         // linha. Sem portão gravado (vazio ou "N/A" antigo) o lado direito
@@ -582,8 +598,25 @@ private fun BackRow(icon: androidx.compose.ui.graphics.vector.ImageVector, text:
         horizontalArrangement = Arrangement.spacedBy(Space8)
     ) {
         Icon(icon, null, tint = color, modifier = Modifier.size(Icon16))
-        Text(text, style = AppTextStyles.settingsLabel, color = color)
+        Text(text, style = AppTextStyles.settingsLabel, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
+}
+
+/** "Férias · São Paulo, SP, Brasil"; sem nome só o local, sem local só o nome. */
+private fun travelSummary(travel: TravelEntity): String {
+    val name = travel.name?.trim().orEmpty()
+    val location = formatCityStateCountry(travel.destinationCity, travel.destinationState, travel.stateCountry)
+    return listOf(name, location).filter { it.isNotBlank() }.joinToString(" · ")
+}
+
+/**
+ * O voo só guarda a data de partida: chegada com hora menor que a da partida
+ * é tratada como "dia seguinte". Horário inválido nunca marca "+1".
+ */
+internal fun arrivesNextDay(departureHhmm: String, arrivalHhmm: String): Boolean {
+    val departure = runCatching { LocalTime.parse(departureHhmm.trim()) }.getOrNull() ?: return false
+    val arrival = runCatching { LocalTime.parse(arrivalHhmm.trim()) }.getOrNull() ?: return false
+    return arrival.isBefore(departure)
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -592,54 +625,6 @@ private fun calculateDaysUntil(dateStr: String): Long = runCatching {
     ChronoUnit.DAYS.between(LocalDate.now(), LocalDate.parse(dateStr))
 }.getOrDefault(-1L)
 
-/** Falls back to the IATA code itself when the airport isn't in the static lookup below — the city label must never be left blank. */
+/** Falls back to the IATA code itself when the airport isn't in [IATA_CITY_MAP] — the city label must never be left blank. */
 private fun iataCity(iata: String): String = IATA_CITY_MAP[iata] ?: iata
 
-private val IATA_CITY_MAP: Map<String, String> = mapOf(
-    // Brasil
-    "AAX" to "Araxá", "AFL" to "Alta Floresta", "AIR" to "Aripuanã", "AJU" to "Aracaju",
-    "AQA" to "Araraquara", "ARU" to "Araçatuba", "ATM" to "Altamira", "AUX" to "Araguaína",
-    "BAT" to "Barretos", "BAZ" to "Barcelos", "BEL" to "Belém", "BPG" to "Barra do Garças",
-    "BPS" to "Porto Seguro", "BRA" to "Barreiras", "BSB" to "Brasília", "BVB" to "Boa Vista",
-    "BVS" to "Breves", "BYO" to "Bonito", "CAC" to "Cascavel", "CAU" to "Caruaru",
-    "CGB" to "Cuiabá", "CGH" to "São Paulo (Congonhas)", "CGR" to "Campo Grande", "CIZ" to "Coari",
-    "CJZ" to "Cajazeiras", "CKS" to "Parauapebas (Carajás)", "CLV" to "Caldas Novas", "CMG" to "Corumbá",
-    "CNF" to "Belo Horizonte (Confins)", "CPV" to "Campina Grande", "CWB" to "Curitiba", "CXJ" to "Caxias do Sul",
-    "CZS" to "Cruzeiro do Sul", "DIQ" to "Divinópolis", "DOU" to "Dourados", "DTI" to "Diamantina",
-    "EEA" to "Correia Pinto (Planalto Serrano)", "ERN" to "Eirunepé", "FEN" to "Fernando de Noronha", "FLN" to "Florianópolis",
-    "FOR" to "Fortaleza", "FRC" to "Franca", "GEL" to "Santo Ângelo", "GIG" to "Rio de Janeiro (Galeão)",
-    "GNM" to "Guanambi", "GRU" to "São Paulo (Guarulhos)", "GVR" to "Governador Valadares", "GYN" to "Goiânia",
-    "IAL" to "Salinas", "IGU" to "Foz do Iguaçu", "IMP" to "Imperatriz", "IOS" to "Ilhéus",
-    "IPN" to "Ipatinga", "ITB" to "Itaituba", "IZA" to "Juiz de Fora", "JAW" to "Araripina",
-    "JDO" to "Juazeiro do Norte", "JDR" to "São João del-Rei", "JJD" to "Jericoacoara", "JJG" to "Jaguaruna",
-    "JMA" to "Manhuaçu", "JOI" to "Joinville", "JPA" to "João Pessoa", "JPE" to "Paragominas",
-    "JPO" to "Patos", "JPR" to "Ji-Paraná", "JTC" to "Bauru", "LBR" to "Lábrea",
-    "LDB" to "Londrina", "LEC" to "Lençóis (Chapada Diamantina)", "MAB" to "Marabá", "MAO" to "Manaus",
-    "MBZ" to "Maués", "MCP" to "Macapá", "MCZ" to "Maceió", "MEU" to "Almeirim (Monte Dourado)",
-    "MGF" to "Maringá", "MII" to "Marília", "MNX" to "Manicoré", "MOC" to "Montes Claros",
-    "MVF" to "Mossoró", "MXQ" to "Morro de São Paulo (Cairu)", "NAT" to "Natal", "NVT" to "Navegantes",
-    "OAL" to "Cacoal", "OIA" to "Ourilândia do Norte", "OPP" to "Salinópolis", "OPS" to "Sinop",
-    "PBA" to "Boipeba / Cairu", "PET" to "Pelotas", "PFB" to "Passo Fundo", "PHB" to "Parnaíba",
-    "PLU" to "Belo Horizonte (Pampulha)", "PMG" to "Ponta Porã", "PMW" to "Palmas", "PNZ" to "Petrolina",
-    "POA" to "Porto Alegre", "POJ" to "Patos de Minas", "PPB" to "Presidente Prudente", "PTO" to "Pato Branco",
-    "PTQ" to "Porto de Moz", "PVH" to "Porto Velho", "RAO" to "Ribeirão Preto", "RBB" to "Borba",
-    "RBR" to "Rio Branco", "REC" to "Recife", "REZ" to "Resende", "RIA" to "Santa Maria",
-    "ROO" to "Rondonópolis", "RRJ" to "Rio de Janeiro (Jacarepaguá)", "SDU" to "Rio de Janeiro (Santos Dumont)", "SJK" to "São José dos Campos",
-    "SJL" to "São Gabriel da Cachoeira", "SJP" to "São José do Rio Preto", "SLZ" to "São Luís", "SSA" to "Salvador",
-    "STM" to "Santarém", "TFF" to "Tefé", "THE" to "Teresina", "TMT" to "Porto Trombetas",
-    "UDI" to "Uberlândia", "VCP" to "Campinas (Viracopos)", "VDC" to "Vitória da Conquista", "VIX" to "Vitória",
-    "XAP" to "Chapecó",
-    // Internacional
-    "MIA" to "Miami", "JFK" to "New York", "LAX" to "Los Angeles",
-    "ORD" to "Chicago", "DFW" to "Dallas", "ATL" to "Atlanta",
-    "LHR" to "London", "CDG" to "Paris", "FCO" to "Rome",
-    "MAD" to "Madrid", "LIS" to "Lisbon", "AMS" to "Amsterdam",
-    "FRA" to "Frankfurt", "ZUR" to "Zurich", "BCN" to "Barcelona",
-    "EZE" to "Buenos Aires", "BOG" to "Bogotá", "PTY" to "Panama City",
-    "SCL" to "Santiago", "LIM" to "Lima",
-    "MVD" to "Montevideo", "ASU" to "Asunción",
-    "NRT" to "Tokyo", "HND" to "Tokyo", "PEK" to "Beijing",
-    "DXB" to "Dubai", "DOH" to "Doha", "SIN" to "Singapore",
-    "SYD" to "Sydney", "YYZ" to "Toronto", "MEX" to "Mexico City",
-    "FLL" to "Fort Lauderdale", "MCO" to "Orlando", "BOS" to "Boston"
-)

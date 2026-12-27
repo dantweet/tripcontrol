@@ -792,6 +792,7 @@
     <string name="flight_form_seat">Seat</string>
     <string name="flight_form_gate">Gate</string>
     <string name="flight_card_gate">Gate %1$s</string>
+    <string name="flight_card_no_trip">No linked trip</string>
     <string name="flight_form_search_button">Look up flight</string>
     <string name="flight_form_searching">Looking up flight…</string>
     <string name="flight_form_found">Flight found! Fields filled automatically.</string>
@@ -898,17 +899,17 @@
     <string name="notif_channel_desc">Check-in, boarding and airport departure notifications</string>
     <string name="notif_checkin_open_title">Check-in open • %1$s</string>
     <string name="notif_checkin_open_body">Check-in for flight %1$s %2$s (%3$s→%4$s) is now open. Check in now!</string>
-    <string name="notif_airport_title">Time to head to the airport</string>
-    <string name="notif_airport_body">Your flight %1$s %2$s to %3$s departs at %4$s.</string>
-    <string name="notif_airport_body_gate">Gate %5$s · Your flight %1$s %2$s to %3$s departs at %4$s.</string>
+    <string name="notif_airport_title">Time to head to the airport • %1$s</string>
+    <string name="notif_airport_body">Your flight to %1$s departs at %2$s.</string>
+    <string name="notif_airport_body_gate">Your flight to %1$s departs from Gate %2$s at %3$s.</string>
     <string name="notif_gate_time_hour">%1$d:00</string>
     <string name="notif_gate_time_hour_minute">%1$d:%2$02d</string>
     <string name="notif_boarding_open_title">Boarding open • %1$s</string>
-    <string name="notif_boarding_open_body">%1$s %2$s (%3$s→%4$s) - Boarding is open. Please proceed to the gate.</string>
-    <string name="notif_boarding_open_body_gate">Gate %5$s · Boarding open for flight %1$s %2$s (%3$s → %4$s). Please proceed to the gate.</string>
+    <string name="notif_boarding_open_body">Your flight to %1$s departs at %2$s.</string>
+    <string name="notif_boarding_open_body_gate">Your flight to %1$s departs from Gate %2$s at %3$s.</string>
     <string name="notif_boarding_closing_title">Boarding closing • %1$s</string>
-    <string name="notif_boarding_closing_body">Last call! Flight %1$s %2$s to %3$s. Boarding is closing. Hurry!</string>
-    <string name="notif_boarding_closing_body_gate">Gate %4$s · Last call for flight %1$s %2$s (%3$s)! Boarding is closing. Hurry!</string>
+    <string name="notif_boarding_closing_body">Your flight to %1$s departs at %2$s. Hurry!</string>
+    <string name="notif_boarding_closing_body_gate">Your flight to %1$s departs from Gate %2$s at %3$s. Hurry!</string>
     <string name="notif_bags_title">Pack your bags</string>
     <string name="notif_bags_body">You\'re traveling to %1$s in a week.</string>
 

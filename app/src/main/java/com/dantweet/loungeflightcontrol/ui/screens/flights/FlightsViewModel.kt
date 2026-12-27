@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.dantweet.loungeflightcontrol.R
 import com.dantweet.loungeflightcontrol.data.flight.FlightApiPreferences
 import com.dantweet.loungeflightcontrol.data.flight.FlightApiRateLimitException
+import com.dantweet.loungeflightcontrol.data.flight.FlightLookupProvider
 import com.dantweet.loungeflightcontrol.data.flight.FlightLookupResult
 import com.dantweet.loungeflightcontrol.data.local.entity.AirlineEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.FlightEntity
@@ -19,6 +20,7 @@ import com.dantweet.loungeflightcontrol.domain.model.ExpenseCurrency
 import com.dantweet.loungeflightcontrol.domain.util.MoneyFormatter
 import com.dantweet.loungeflightcontrol.domain.util.MoneyInput
 import com.dantweet.loungeflightcontrol.notifications.FlightNotificationManager
+import com.dantweet.loungeflightcontrol.notifications.GateFeature
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -32,6 +34,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.ZoneId
+import java.time.LocalTime
+import java.time.LocalDateTime
 import java.util.UUID
 import javax.inject.Inject
 
@@ -338,6 +344,7 @@ class FlightsViewModel @Inject constructor(
 
         if (result != null) {
             val international = result.originCountryCode != result.destinationCountryCode
+            val apiGate = fetchGateIfNearDeparture(provider, state, date, result, international)
             _form.update {
                 it.copy(
                     lookupState = LookupState.Found,
@@ -346,14 +353,44 @@ class FlightsViewModel @Inject constructor(
                     departureTime = result.departureTimeLocal,
                     arrivalTime = result.arrivalTimeLocal ?: it.arrivalTime,
                     isInternational = international,
-                    departureUtcOffsetMinutes = result.departureUtcOffsetMinutes
-                    // AJUSTE (Rodada 07): a busca do cadastro não traz portão; o campo
-                    // só é preenchido pelas consultas das notificações.
+                    departureUtcOffsetMinutes = result.departureUtcOffsetMinutes,
+                    // AJUSTE (Rodada 10): perto da partida o portão já vem na busca;
+                    // fora disso o campo fica como estava (só as notificações preenchem).
+                    gate = apiGate ?: it.gate
                 )
             }
         } else {
             _form.update { it.copy(lookupState = LookupState.NotFound) }
         }
+    }
+
+    /**
+     * AJUSTE (Rodada 10): se a consulta de "Hora de ir para o aeroporto" (3 h antes
+     * no nacional, 4 h no internacional) já passou e o voo ainda não decolou, faz
+     * uma segunda consulta pedindo o portão. Sem portão na resposta ou com erro,
+     * devolve `null` e o campo segue vazio — a busca do voo nunca falha por causa disso.
+     */
+    private suspend fun fetchGateIfNearDeparture(
+        provider: FlightLookupProvider,
+        state: FlightFormState,
+        date: LocalDate,
+        result: FlightLookupResult,
+        international: Boolean
+    ): String? {
+        if (!GateFeature.ENABLED) return null
+        val time = runCatching { LocalTime.parse(result.departureTimeLocal) }.getOrNull() ?: return null
+        val local = LocalDateTime.of(date, time)
+        val departureMillis = result.departureUtcOffsetMinutes?.let {
+            local.toInstant(ZoneOffset.ofTotalSeconds(it * 60)).toEpochMilli()
+        } ?: local.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        if (!FlightNotificationManager.isWithinCadastroGateWindow(departureMillis, international, System.currentTimeMillis())) return null
+        val withGate = try {
+            provider.lookup(state.selectedAirlineIata, state.flightNumberSuffix, date, withGate = true)
+        } catch (e: FlightApiRateLimitException) {
+            // O provedor só lança o limite de requisições; outros erros já voltam como null.
+            null
+        }
+        return normalizeGate(withGate?.gate)
     }
 
     // ── Save / Delete ────────────────────────────────────────────
@@ -389,9 +426,9 @@ class FlightsViewModel @Inject constructor(
                 cashAmountMinor = MoneyInput.parseToMinor(state.cashAmountRawText),
                 cashCurrency = if (MoneyInput.parseToMinor(state.cashAmountRawText) != null) state.cashCurrency.code else null,
                 milesAmount = state.milesRawText.trim().toIntOrNull(),
-                // AJUSTE (Rodada 07): campo só leitura — o portão vem só das consultas
-                // das notificações; salvar o formulário mantém o que está gravado.
-                gate = normalizeGate(existing?.gate)
+                // AJUSTE (Rodada 07/10): campo só leitura — vem das consultas das
+                // notificações ou da busca perto da partida; senão mantém o gravado.
+                gate = normalizeGate(state.gate) ?: normalizeGate(existing?.gate)
             )
             notificationManager.cancelAlertsForFlight(id)
             // `save()` compiles to INSERT OR REPLACE, which SQLite executes as a

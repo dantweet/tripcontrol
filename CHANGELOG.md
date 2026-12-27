@@ -23,6 +23,39 @@ O versionamento segue o padrão [Semantic Versioning](https://semver.org/):
 
 > **Nota de lacuna documental (adicionada nesta rodada):** entre a v3.3.23 (`versionCode` 127) e o início desta rodada, o ícone do Lock de backup foi renomeado de ❄️/"Freeze" para 🔒/"Lock" em código e documentação (sem build/versão própria, a pedido explícito) — a entrada abaixo já reflete a nomenclatura "Lock" desde o início.
 
+## [4.0.3] — 2026-12-27
+
+Rodada 10 (`docs/Ajustes.md`). `versionCode` 193.
+
+### Alterado
+
+- **Verso do card do voo** ("Próximo Voo" e "Voos Ativos"), mesma altura de antes:
+  - viagem e local numa linha só: "Férias · São Paulo, SP, Brasil";
+  - nova linha com as cidades: "Brasília → Porto Alegre" (tabela de cidades do app; fora dela, a base de aeroportos; sem nenhuma, a sigla);
+  - horários numa linha, "06:05 → 08:40", com "+1" quando chega no dia seguinte; sem chegada, só a partida;
+  - voo sem viagem: "Sem viagem vinculada" em cinza claro e, no lugar do período, a data do voo;
+  - linhas longas cortam com reticências.
+- **Busca de salas sem depender de acento:** "belem" acha Belém. A busca passa a olhar também estado e país ("portugal", "para").
+- **Notificações de embarque com texto novo** (PT/EN/ES):
+  - títulos com o número do voo, inclusive "Hora de ir para o aeroporto • 1405";
+  - corpo "Seu voo para São Paulo (CGH) sai do Portão 5 às 09h." (sem portão: "… sai às 09h."); "Embarque encerrando" termina com " Corra!";
+  - horário "09h"/"09h35" em todos os textos (EN "9:00");
+  - destino como "Cidade (SIGLA)", só a sigla quando a cidade não é conhecida.
+
+### Adicionado
+
+- **Portão já no cadastro perto da partida:** em "Buscar voo", se a consulta de "Hora de ir para o aeroporto" já passou (menos de 3 h no nacional, 4 h no internacional) e o voo não decolou, o app faz uma segunda consulta com portão e preenche o campo. Ao salvar, o portão é gravado e segue o fluxo de sempre ("Embarque aberto" consulta de novo; "Embarque encerrando" usa o gravado). Voo digitado à mão segue como antes.
+
+### Interno
+
+- A tabela de cidades por IATA saiu de `FlightCards.kt` para `domain/util/IataCityNames.kt` (mesmo conteúdo), com `cityNameForIata`, usada pelo card e pelas notificações.
+- `boardingAlertBody` e `rescheduleBoardingAlert` não recebem mais a companhia (o corpo não a usa).
+
+### Testes
+
+- Novos: `Round10FlightCardBackRobolectricTest` (6), `Round10LoungeSearchTest` (3), `Round10CadastroGateWindowTest` (3).
+- `GateRefreshRobolectricTest` (15) com os textos novos, títulos com número e destino só com sigla.
+
 ## [4.0.2] — 2026-12-27
 
 Rodada 09 (`docs/Ajustes.md`). `versionCode` 192.

@@ -61,17 +61,18 @@ class GateRefresher @Inject constructor(
         val flight = flightRepository.getById(flightId) ?: return
         // Mesma regra do agendamento: voo oculto de "Voos Ativos" não recebe alertas.
         if (flight.hiddenFromActive) return
-        val airline = airlineRepository.getByIata(flight.airlineIata) ?: return
+        // Voo sem companhia cadastrada não tem alertas (mesma regra do agendamento).
+        if (airlineRepository.getByIata(flight.airlineIata) == null) return
 
         val apiGate = provider?.let { fetchGate(it, flight) }
         val decision = decideGate(alert, flight.gate, apiGate)
         decision.newStoredGate?.let { flightRepository.updateGate(flight.id, it) }
 
         val linkedTravelId = travelRepository.getAllCrossRefs().firstOrNull { it.flightId == flight.id }?.travelId
-        notificationManager.rescheduleBoardingAlert(flight, airline, linkedTravelId, alert, decision.gateForText)
+        notificationManager.rescheduleBoardingAlert(flight, linkedTravelId, alert, decision.gateForText)
         decision.newStoredGate?.let { newGate ->
             BoardingAlert.entries.filter { it.ordinal > alert.ordinal }.forEach { later ->
-                notificationManager.rescheduleBoardingAlert(flight, airline, linkedTravelId, later, newGate)
+                notificationManager.rescheduleBoardingAlert(flight, linkedTravelId, later, newGate)
             }
         }
         if (BuildConfig.DEBUG) Log.d(TAG, "refresh: flight=$flightId alert=$alert api=$apiGate decision=$decision")

@@ -17,6 +17,7 @@ import com.dantweet.loungeflightcontrol.data.local.entity.FlightEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.TravelEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.departureInstantMillis
 import com.dantweet.loungeflightcontrol.data.local.entity.normalizeGate
+import com.dantweet.loungeflightcontrol.domain.util.cityNameForIata
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -111,7 +112,7 @@ class FlightNotificationManager internal constructor(
         // consultas de 1 min antes (ver GateRefresher) atualizam o texto.
         val storedGate = if (gateEnabled) normalizeGate(flight.gate) else null
         BoardingAlert.entries.forEach { alert ->
-            scheduleBoardingAlert(flight, airlineName, deepLinkUri, alert, storedGate)
+            scheduleBoardingAlert(flight, deepLinkUri, alert, storedGate)
         }
 
         // Portão inativado (GateFeature): sem consultas de 1 min antes.
@@ -138,37 +139,40 @@ class FlightNotificationManager internal constructor(
      * do [gate] informado. Mesmo requestCode e mesmo horário de
      * [scheduleAlertsForFlight] — só o texto muda; se o horário já passou, nada é feito.
      */
-    fun rescheduleBoardingAlert(flight: FlightEntity, airline: AirlineEntity, linkedTravelId: String?, alert: BoardingAlert, gate: String?) {
-        scheduleBoardingAlert(flight, airline.name, deepLinkFor(linkedTravelId), alert, gate)
-    }
-
-    fun boardingAlertBody(flight: FlightEntity, airlineName: String, alert: BoardingAlert, gate: String?): String {
-        val realGate = normalizeGate(gate)
-        return when (alert) {
-            BoardingAlert.AIRPORT -> if (realGate != null) {
-                context.getString(R.string.notif_airport_body_gate, airlineName, flight.flightNumber, flight.destinationIata, gateTextTime(flight.departureTimeLocal), realGate)
-            } else {
-                context.getString(R.string.notif_airport_body, airlineName, flight.flightNumber, flight.destinationIata, flight.departureTimeLocal)
-            }
-            BoardingAlert.OPEN -> if (realGate != null) {
-                context.getString(R.string.notif_boarding_open_body_gate, airlineName, flight.flightNumber, flight.originIata, flight.destinationIata, realGate)
-            } else {
-                context.getString(R.string.notif_boarding_open_body, airlineName, flight.flightNumber, flight.originIata, flight.destinationIata)
-            }
-            BoardingAlert.CLOSING -> if (realGate != null) {
-                context.getString(R.string.notif_boarding_closing_body_gate, airlineName, flight.flightNumber, flight.destinationIata, realGate)
-            } else {
-                context.getString(R.string.notif_boarding_closing_body, airlineName, flight.flightNumber, flight.destinationIata)
-            }
-        }
+    fun rescheduleBoardingAlert(flight: FlightEntity, linkedTravelId: String?, alert: BoardingAlert, gate: String?) {
+        scheduleBoardingAlert(flight, deepLinkFor(linkedTravelId), alert, gate)
     }
 
     /**
-     * AJUSTE (Rodada 08): horário do texto "ir para o aeroporto" com portão —
-     * "09h" / "09h35" (PT/ES) e "9:00" / "9:35" (EN), pelos recursos do idioma.
-     * Valor fora do formato HH:mm sai como está gravado.
+     * AJUSTE (Rodada 10): corpo curto das 3 notificações de embarque — destino
+     * "Cidade (SIGLA)", portão quando conhecido e horário "09h"/"09h35" (EN "9:00").
+     * Companhia e número do voo ficam no título.
      */
-    private fun gateTextTime(hhmm: String): String {
+    fun boardingAlertBody(flight: FlightEntity, alert: BoardingAlert, gate: String?): String {
+        val realGate = normalizeGate(gate)
+        val destination = destinationLabel(flight.destinationIata)
+        val time = notificationTime(flight.departureTimeLocal)
+        val (withGate, withoutGate) = when (alert) {
+            BoardingAlert.AIRPORT -> R.string.notif_airport_body_gate to R.string.notif_airport_body
+            BoardingAlert.OPEN -> R.string.notif_boarding_open_body_gate to R.string.notif_boarding_open_body
+            BoardingAlert.CLOSING -> R.string.notif_boarding_closing_body_gate to R.string.notif_boarding_closing_body
+        }
+        return if (realGate != null) context.getString(withGate, destination, realGate, time)
+        else context.getString(withoutGate, destination, time)
+    }
+
+    /** "São Paulo (CGH)"; sem cidade conhecida, só a sigla. */
+    private fun destinationLabel(iata: String): String {
+        val code = iata.trim().uppercase()
+        return cityNameForIata(context, code, keepAirportDetail = false)?.let { "$it ($code)" } ?: code
+    }
+
+    /**
+     * Horário das notificações de embarque — "09h" / "09h35" (PT/ES) e
+     * "9:00" / "9:35" (EN), pelos recursos do idioma (desde a Rodada 08 no texto
+     * com portão; na Rodada 10 em todos). Valor fora de HH:mm sai como está gravado.
+     */
+    private fun notificationTime(hhmm: String): String {
         val parts = hhmm.trim().split(":")
         val hour = parts.getOrNull(0)?.toIntOrNull()
         val minute = parts.getOrNull(1)?.toIntOrNull()
@@ -177,10 +181,10 @@ class FlightNotificationManager internal constructor(
         else context.getString(R.string.notif_gate_time_hour_minute, hour, minute)
     }
 
-    private fun scheduleBoardingAlert(flight: FlightEntity, airlineName: String, deepLinkUri: String, alert: BoardingAlert, gate: String?) {
+    private fun scheduleBoardingAlert(flight: FlightEntity, deepLinkUri: String, alert: BoardingAlert, gate: String?) {
         val departureMillis = flight.departureInstantMillis() ?: return
         val title = when (alert) {
-            BoardingAlert.AIRPORT -> context.getString(R.string.notif_airport_title)
+            BoardingAlert.AIRPORT -> context.getString(R.string.notif_airport_title, flight.flightNumber)
             BoardingAlert.OPEN -> context.getString(R.string.notif_boarding_open_title, flight.flightNumber)
             BoardingAlert.CLOSING -> context.getString(R.string.notif_boarding_closing_title, flight.flightNumber)
         }
@@ -188,7 +192,7 @@ class FlightNotificationManager internal constructor(
             requestCode = (flight.id.hashCode() and 0x7FFFFFFF) + alert.alertRequestOffset,
             triggerAtMillis = boardingTriggerMillis(flight, departureMillis, alert),
             title = title,
-            body = boardingAlertBody(flight, airlineName, alert, gate),
+            body = boardingAlertBody(flight, alert, gate),
             deepLinkUri = deepLinkUri,
             expiresAtMillis = departureMillis,
         )
@@ -200,7 +204,7 @@ class FlightNotificationManager internal constructor(
      */
     private fun boardingTriggerMillis(flight: FlightEntity, departureMillis: Long, alert: BoardingAlert): Long {
         val minutes = when (alert) {
-            BoardingAlert.AIRPORT -> if (flight.isInternational) 4 * 60 else 3 * 60
+            BoardingAlert.AIRPORT -> airportAlertLeadMinutes(flight.isInternational)
             BoardingAlert.OPEN -> if (flight.isInternational) 80 else 50
             BoardingAlert.CLOSING -> if (flight.isInternational) 50 else 30
         }
@@ -334,6 +338,16 @@ class FlightNotificationManager internal constructor(
         const val CHANNEL_ID = "flight_alerts_v2"
         /** Canal até a v4.0.1 (som padrão do sistema), apagado em [createChannel]. */
         const val LEGACY_CHANNEL_ID = "flight_alerts"
+
+        /** "Hora de ir para o aeroporto": 3 h antes no nacional, 4 h no internacional. */
+        fun airportAlertLeadMinutes(isInternational: Boolean): Int = if (isInternational) 4 * 60 else 3 * 60
+
+        /**
+         * AJUSTE (Rodada 10): no cadastro ("Buscar voo"), o portão é pedido só quando
+         * a consulta de "ir para o aeroporto" já passou e o voo ainda não decolou.
+         */
+        fun isWithinCadastroGateWindow(departureMillis: Long, isInternational: Boolean, nowMillis: Long): Boolean =
+            nowMillis >= departureMillis - airportAlertLeadMinutes(isInternational) * 60_000L && nowMillis < departureMillis
 
         fun airplaneSoundUri(context: Context): Uri =
             Uri.parse("android.resource://${context.packageName}/${R.raw.airplane}")
