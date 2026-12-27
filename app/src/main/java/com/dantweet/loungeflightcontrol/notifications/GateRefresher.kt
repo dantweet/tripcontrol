@@ -14,36 +14,34 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Resultado da consulta de portão feita 1 minuto antes de um alerta de embarque.
+ * Resultado da consulta de portão feita 1 minuto antes de um alerta.
  * [newStoredGate] não nulo = gravar no cadastro do voo; [gateForText] = portão que
  * entra no texto da notificação (null = texto sem número).
  */
 data class GateDecision(val newStoredGate: String?, val gateForText: String?)
 
 /**
- * Regras (AJUSTE Portão de embarque):
- * - Embarque aberto: se a API informar um portão diferente do cadastro, ele é gravado.
- *   A notificação usa o portão do cadastro já atualizado; sem portão, sai sem número.
- * - Embarque encerrando: só mostra o portão quando a API informar um portão diferente
- *   do cadastro (que também é gravado). Igual ou sem informação → texto sem número.
+ * Regras (AJUSTE Rodada 07):
+ * - Hora de ir para o aeroporto e Embarque aberto (os dois que consultam): se a API
+ *   informar um portão diferente do cadastro, ele é gravado. A notificação usa o
+ *   portão informado, ou o do cadastro; sem nenhum, sai sem número.
+ * - Embarque encerrando não consulta: usa o portão do cadastro.
  * "N/A" e vazio contam como "sem portão" (ver [normalizeGate]).
  */
 fun decideGate(alert: BoardingAlert, storedGate: String?, apiGate: String?): GateDecision {
     val stored = normalizeGate(storedGate)
+    if (alert.refreshRequestOffset == null) return GateDecision(newStoredGate = null, gateForText = stored)
     val api = normalizeGate(apiGate)
-    val changed = api != null && api != stored
-    val newStoredGate = if (changed) api else null
-    return when (alert) {
-        BoardingAlert.OPEN -> GateDecision(newStoredGate, gateForText = api ?: stored)
-        BoardingAlert.CLOSING -> GateDecision(newStoredGate, gateForText = newStoredGate)
-    }
+    val newStoredGate = if (api != null && api != stored) api else null
+    return GateDecision(newStoredGate, gateForText = api ?: stored)
 }
 
 /**
- * AJUSTE (Portão de embarque): executado por [GateRefreshReceiver] 1 minuto antes de
- * "Embarque aberto" e de "Embarque encerrando". Consulta a mesma API do cadastro de voo,
- * atualiza o portão no cadastro e regrava o texto do alerta, que continua no mesmo
- * horário. Qualquer falha (sem internet, API sem dados, limite de requisições) só
+ * AJUSTE (Rodada 07): executado por [GateRefreshReceiver] 1 minuto antes de "Hora de ir
+ * para o aeroporto" e de "Embarque aberto". Consulta o servidor pedindo o portão
+ * (FlightAware), atualiza o portão no cadastro e regrava o texto do alerta, que continua
+ * no mesmo horário. Quando o portão muda, os alertas seguintes do voo também são
+ * regravados com ele ("Embarque encerrando" usa sempre o portão salvo). Qualquer falha (sem internet, API sem dados, limite de requisições) só
  * significa "sem informação nova": o alerta sai com o que já se sabe.
  */
 @Singleton
@@ -59,6 +57,7 @@ class GateRefresher @Inject constructor(
 
     /** [provider] null = consulta desligada nas configurações (só reaproveita o cadastro). */
     internal suspend fun refresh(flightId: String, alert: BoardingAlert, provider: FlightLookupProvider?) {
+        if (alert.refreshRequestOffset == null) return
         val flight = flightRepository.getById(flightId) ?: return
         // Mesma regra do agendamento: voo oculto de "Voos Ativos" não recebe alertas.
         if (flight.hiddenFromActive) return
@@ -70,13 +69,18 @@ class GateRefresher @Inject constructor(
 
         val linkedTravelId = travelRepository.getAllCrossRefs().firstOrNull { it.flightId == flight.id }?.travelId
         notificationManager.rescheduleBoardingAlert(flight, airline, linkedTravelId, alert, decision.gateForText)
+        decision.newStoredGate?.let { newGate ->
+            BoardingAlert.entries.filter { it.ordinal > alert.ordinal }.forEach { later ->
+                notificationManager.rescheduleBoardingAlert(flight, airline, linkedTravelId, later, newGate)
+            }
+        }
         if (BuildConfig.DEBUG) Log.d(TAG, "refresh: flight=$flightId alert=$alert api=$apiGate decision=$decision")
     }
 
     private suspend fun fetchGate(provider: FlightLookupProvider, flight: FlightEntity): String? {
         val date = runCatching { LocalDate.parse(flight.date) }.getOrNull() ?: return null
         val result = runCatching {
-            provider.lookup(flight.airlineIata, flight.flightNumber.removePrefix(flight.airlineIata), date)
+            provider.lookup(flight.airlineIata, flight.flightNumber.removePrefix(flight.airlineIata), date, withGate = true)
         }.getOrNull()
         return normalizeGate(result?.gate)
     }

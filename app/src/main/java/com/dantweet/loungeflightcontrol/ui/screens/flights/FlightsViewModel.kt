@@ -9,7 +9,6 @@ import com.dantweet.loungeflightcontrol.data.flight.FlightApiRateLimitException
 import com.dantweet.loungeflightcontrol.data.flight.FlightLookupResult
 import com.dantweet.loungeflightcontrol.data.local.entity.AirlineEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.FlightEntity
-import com.dantweet.loungeflightcontrol.data.local.entity.GATE_NOT_AVAILABLE
 import com.dantweet.loungeflightcontrol.data.local.entity.TravelEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.isActive
 import com.dantweet.loungeflightcontrol.data.local.entity.normalizeGate
@@ -223,7 +222,7 @@ class FlightsViewModel @Inject constructor(
                 cashCurrency = flight.cashCurrency?.let { ExpenseCurrency.fromCode(it) } ?: ExpenseCurrency.BRL,
                 milesRawText = flight.milesAmount?.toString() ?: "",
                 seat = flight.seat ?: "",
-                gate = flight.gate ?: GATE_NOT_AVAILABLE,
+                gate = normalizeGate(flight.gate).orEmpty(),
                 originIata = flight.originIata,
                 destinationIata = flight.destinationIata,
                 departureTime = flight.departureTimeLocal,
@@ -276,12 +275,6 @@ class FlightsViewModel @Inject constructor(
     fun setSeat(value: String) {
         val filtered = value.uppercase().filter { it.isLetterOrDigit() }.take(6)
         _form.update { it.copy(seat = filtered, dirty = true) }
-    }
-
-    /** AJUSTE (Portão de embarque): letras, números, "-" e "/" (para "N/A"), até 6. */
-    fun setGate(value: String) {
-        val filtered = value.uppercase().filter { it.isLetterOrDigit() || it == '-' || it == '/' }.take(6)
-        _form.update { it.copy(gate = filtered, dirty = true) }
     }
 
     fun triggerManualLookup() {
@@ -353,8 +346,9 @@ class FlightsViewModel @Inject constructor(
                     departureTime = result.departureTimeLocal,
                     arrivalTime = result.arrivalTimeLocal ?: it.arrivalTime,
                     isInternational = international,
-                    departureUtcOffsetMinutes = result.departureUtcOffsetMinutes,
-                    gate = normalizeGate(result.gate) ?: GATE_NOT_AVAILABLE
+                    departureUtcOffsetMinutes = result.departureUtcOffsetMinutes
+                    // AJUSTE (Rodada 07): a busca do cadastro não traz portão; o campo
+                    // só é preenchido pelas consultas das notificações.
                 )
             }
         } else {
@@ -395,7 +389,9 @@ class FlightsViewModel @Inject constructor(
                 cashAmountMinor = MoneyInput.parseToMinor(state.cashAmountRawText),
                 cashCurrency = if (MoneyInput.parseToMinor(state.cashAmountRawText) != null) state.cashCurrency.code else null,
                 milesAmount = state.milesRawText.trim().toIntOrNull(),
-                gate = state.gate.trim().ifBlank { GATE_NOT_AVAILABLE }
+                // AJUSTE (Rodada 07): campo só leitura — o portão vem só das consultas
+                // das notificações; salvar o formulário mantém o que está gravado.
+                gate = normalizeGate(existing?.gate)
             )
             notificationManager.cancelAlertsForFlight(id)
             // `save()` compiles to INSERT OR REPLACE, which SQLite executes as a

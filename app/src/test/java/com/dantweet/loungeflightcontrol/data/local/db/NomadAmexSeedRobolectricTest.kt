@@ -77,7 +77,7 @@ class NomadAmexSeedRobolectricTest {
         // suffix the source table used for these international entries — not
         // "corrected" to match the plain-city-name style other lounges use.
         val lhr = lounges.getValue("seed_lhr_centurion_lounge")
-        assertEquals("Londres (LHR)", lhr.city)
+        assertEquals("Londres", lhr.city)
         assertEquals("Reino Unido", lhr.country)
         assertEquals("LHR", lhr.airportCode)
     }
@@ -85,7 +85,7 @@ class NomadAmexSeedRobolectricTest {
     @Test
     fun `all 11 new lounges have at least one amenity, all within the known catalog`() {
         val amenities = loader.loadLoungeAmenities()
-        val knownTypes = setOf("wifi", "food", "bar", "shower", "quiet", "coffee", "business")
+        val knownTypes = setOf("wifi", "food", "bar", "shower", "quiet", "coffee", "business", "kids")
 
         expectedIds.forEach { id ->
             val types = amenities.filter { it.loungeId == id }.map { it.amenityType }

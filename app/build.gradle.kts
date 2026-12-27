@@ -40,8 +40,8 @@ android {
         applicationId = "com.dantweet.loungeflightcontrol"
         minSdk = 26
         targetSdk = 36
-        versionCode = 189
-        versionName = "3.3.85"
+        versionCode = 191
+        versionName = "4.0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
@@ -117,6 +117,7 @@ dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2024.10.01")
     implementation(composeBom)
     androidTestImplementation(composeBom)
+    testImplementation(composeBom)
 
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.activity:activity-compose:1.9.3")
@@ -186,6 +187,9 @@ dependencies {
     // com ExistingWorkPolicy.REPLACE) sem esperar 30s reais nem depender do
     // androidx.startup real do app — mesma versão runtime já usada (2.9.1).
     testImplementation("androidx.work:work-testing:2.9.1")
+    // AJUSTE (Rodada 08): createComposeRule no Robolectric, para conferir o
+    // verso do card do voo (assento | portão) sem emulador. Só nos testes.
+    testImplementation("androidx.compose.ui:ui-test-junit4")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")

@@ -60858,5 +60858,15 @@
     "latitude": -18.09589958190918,
     "longitude": 25.839000701904297,
     "source": "openflights"
+  },
+  {
+    "iata": "BER",
+    "icao": "EDDB",
+    "name": "Berlin Brandenburg Airport",
+    "city": "Berlin",
+    "country": "Germany",
+    "latitude": 52.366667,
+    "longitude": 13.503333,
+    "source": "tripcontrol"
   }
 ]

@@ -24,13 +24,19 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * AJUSTE (Portão de embarque): os 2 alertas de embarque de um voo. [alertRequestOffset]
- * é o mesmo deslocamento de requestCode de sempre (+2/+3); [refreshRequestOffset]
- * identifica a consulta de portão de 1 min antes (+4/+5).
+ * AJUSTE (Portão de embarque): os 3 alertas de um voo que mostram o portão.
+ * [alertRequestOffset] é o mesmo deslocamento de requestCode de sempre (+1/+2/+3);
+ * [refreshRequestOffset] identifica a consulta de portão de 1 min antes, ou null
+ * quando o alerta não consulta.
+ *
+ * AJUSTE (Rodada 07): consulta só antes de "Hora de ir para o aeroporto" (+5, o
+ * código que era da consulta de "Embarque encerrando", que assim é substituída) e
+ * antes de "Embarque aberto" (+4). "Embarque encerrando" usa o portão já salvo.
  */
-enum class BoardingAlert(val alertRequestOffset: Int, val refreshRequestOffset: Int) {
+enum class BoardingAlert(val alertRequestOffset: Int, val refreshRequestOffset: Int?) {
+    AIRPORT(1, 5),
     OPEN(2, 4),
-    CLOSING(3, 5)
+    CLOSING(3, null)
 }
 
 @Singleton
@@ -66,11 +72,9 @@ class FlightNotificationManager internal constructor(
 
         val checkinHours = if (flight.isInternational)
             airline.checkinInternacionalHours else airline.checkinNacionalHours
-        val airportHours = if (flight.isInternational) 4 else 3
 
         val baseCode = (flight.id.hashCode() and 0x7FFFFFFF)
         val airlineName = airline.name
-        val dep = flight.departureTimeLocal
         val deepLinkUri = deepLinkFor(linkedTravelId)
 
         scheduleAlert(
@@ -84,29 +88,25 @@ class FlightNotificationManager internal constructor(
             deepLinkUri = "loungeflightcontrol://home",
             expiresAtMillis = departureMillis,
         )
-        scheduleAlert(
-            requestCode = baseCode + 1,
-            triggerAtMillis = departureMillis - airportHours * 3_600_000L,
-            title = context.getString(R.string.notif_airport_title),
-            body = context.getString(R.string.notif_airport_body, airlineName, flight.flightNumber, flight.destinationIata, dep),
-            deepLinkUri = deepLinkUri,
-            expiresAtMillis = departureMillis,
-        )
-        // AJUSTE (Portão de embarque): "Embarque aberto" já sai com o portão do
-        // cadastro, se houver; "Embarque encerrando" só mostra portão quando a
-        // consulta de 1 min antes detecta mudança (ver GateRefresher).
-        scheduleBoardingAlert(flight, airlineName, deepLinkUri, BoardingAlert.OPEN, if (gateEnabled) normalizeGate(flight.gate) else null)
-        scheduleBoardingAlert(flight, airlineName, deepLinkUri, BoardingAlert.CLOSING, gate = null)
+        // AJUSTE (Rodada 07): "Hora de ir para o aeroporto", "Embarque aberto" e
+        // "Embarque encerrando" saem com o portão salvo no voo, se houver; as
+        // consultas de 1 min antes (ver GateRefresher) atualizam o texto.
+        val storedGate = if (gateEnabled) normalizeGate(flight.gate) else null
+        BoardingAlert.entries.forEach { alert ->
+            scheduleBoardingAlert(flight, airlineName, deepLinkUri, alert, storedGate)
+        }
 
         // Portão inativado (GateFeature): sem consultas de 1 min antes.
         if (!gateEnabled) return
 
-        // AJUSTE (Portão de embarque): consulta à API 1 minuto antes de cada alerta
-        // de embarque. Os 4 alertas acima continuam nos mesmos horários de sempre.
+        // AJUSTE (Rodada 07): consulta à API 1 minuto antes de "Hora de ir para o
+        // aeroporto" e de "Embarque aberto". Os 4 alertas acima continuam nos
+        // mesmos horários de sempre.
         BoardingAlert.entries.forEach { alert ->
+            val refreshOffset = alert.refreshRequestOffset ?: return@forEach
             val displayAt = boardingTriggerMillis(flight, departureMillis, alert)
             scheduleGateRefresh(
-                requestCode = baseCode + alert.refreshRequestOffset,
+                requestCode = baseCode + refreshOffset,
                 triggerAtMillis = displayAt - GATE_REFRESH_LEAD_MS,
                 flightId = flight.id,
                 alert = alert,
@@ -116,7 +116,7 @@ class FlightNotificationManager internal constructor(
     }
 
     /**
-     * AJUSTE (Portão de embarque): regrava o alerta de embarque [alert] com o texto
+     * AJUSTE (Portão de embarque): regrava o alerta [alert] com o texto
      * do [gate] informado. Mesmo requestCode e mesmo horário de
      * [scheduleAlertsForFlight] — só o texto muda; se o horário já passou, nada é feito.
      */
@@ -127,6 +127,11 @@ class FlightNotificationManager internal constructor(
     fun boardingAlertBody(flight: FlightEntity, airlineName: String, alert: BoardingAlert, gate: String?): String {
         val realGate = normalizeGate(gate)
         return when (alert) {
+            BoardingAlert.AIRPORT -> if (realGate != null) {
+                context.getString(R.string.notif_airport_body_gate, airlineName, flight.flightNumber, flight.destinationIata, gateTextTime(flight.departureTimeLocal), realGate)
+            } else {
+                context.getString(R.string.notif_airport_body, airlineName, flight.flightNumber, flight.destinationIata, flight.departureTimeLocal)
+            }
             BoardingAlert.OPEN -> if (realGate != null) {
                 context.getString(R.string.notif_boarding_open_body_gate, airlineName, flight.flightNumber, flight.originIata, flight.destinationIata, realGate)
             } else {
@@ -140,9 +145,24 @@ class FlightNotificationManager internal constructor(
         }
     }
 
+    /**
+     * AJUSTE (Rodada 08): horário do texto "ir para o aeroporto" com portão —
+     * "09h" / "09h35" (PT/ES) e "9:00" / "9:35" (EN), pelos recursos do idioma.
+     * Valor fora do formato HH:mm sai como está gravado.
+     */
+    private fun gateTextTime(hhmm: String): String {
+        val parts = hhmm.trim().split(":")
+        val hour = parts.getOrNull(0)?.toIntOrNull()
+        val minute = parts.getOrNull(1)?.toIntOrNull()
+        if (parts.size != 2 || hour == null || minute == null || hour !in 0..23 || minute !in 0..59) return hhmm
+        return if (minute == 0) context.getString(R.string.notif_gate_time_hour, hour)
+        else context.getString(R.string.notif_gate_time_hour_minute, hour, minute)
+    }
+
     private fun scheduleBoardingAlert(flight: FlightEntity, airlineName: String, deepLinkUri: String, alert: BoardingAlert, gate: String?) {
         val departureMillis = flight.departureInstantMillis() ?: return
         val title = when (alert) {
+            BoardingAlert.AIRPORT -> context.getString(R.string.notif_airport_title)
             BoardingAlert.OPEN -> context.getString(R.string.notif_boarding_open_title, flight.flightNumber)
             BoardingAlert.CLOSING -> context.getString(R.string.notif_boarding_closing_title, flight.flightNumber)
         }
@@ -156,9 +176,13 @@ class FlightNotificationManager internal constructor(
         )
     }
 
-    /** Embarque aberto: 80 min (internacional) / 50 min (nacional) antes; encerrando: 50 / 30 min. */
+    /**
+     * Ir para o aeroporto: 4 h (internacional) / 3 h (nacional) antes; embarque aberto:
+     * 80 / 50 min; encerrando: 50 / 30 min.
+     */
     private fun boardingTriggerMillis(flight: FlightEntity, departureMillis: Long, alert: BoardingAlert): Long {
         val minutes = when (alert) {
+            BoardingAlert.AIRPORT -> if (flight.isInternational) 4 * 60 else 3 * 60
             BoardingAlert.OPEN -> if (flight.isInternational) 80 else 50
             BoardingAlert.CLOSING -> if (flight.isInternational) 50 else 30
         }
@@ -194,10 +218,10 @@ class FlightNotificationManager internal constructor(
             )
             pi?.let { alarmManager.cancel(it) }
         }
-        // AJUSTE (Portão de embarque): consultas de 1 min antes dos alertas de embarque.
-        BoardingAlert.entries.forEach { alert ->
+        // AJUSTE (Portão de embarque): consultas de 1 min antes (+4/+5).
+        BoardingAlert.entries.mapNotNull { it.refreshRequestOffset }.forEach { offset ->
             val pi = PendingIntent.getBroadcast(
-                context, baseCode + alert.refreshRequestOffset, Intent(context, GateRefreshReceiver::class.java),
+                context, baseCode + offset, Intent(context, GateRefreshReceiver::class.java),
                 PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
             )
             pi?.let { alarmManager.cancel(it) }

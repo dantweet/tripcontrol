@@ -5,9 +5,9 @@
     "airportCode": "BSB",
     "city": "Brasília",
     "country": "Brasil",
-    "terminal": "Doméstico",
+    "terminal": "Terminal 1 doméstico",
     "horarios": "24h",
-    "localizacaoFisica": "Pós-embarque, 2º andar",
+    "localizacaoFisica": "Após a segurança, 2º andar, no fim do corredor à esquerda.",
     "classification": "NACIONAL"
   },
   {
@@ -17,8 +17,8 @@
     "city": "Brasília",
     "country": "Brasil",
     "terminal": "Doméstico",
-    "horarios": "24h",
-    "localizacaoFisica": "Pré-embarque: Praça de Alimentação, 2º andar. Também possui acesso pela área de pós-embarque, no 2º andar.",
+    "horarios": "05:00–00:00",
+    "localizacaoFisica": "2º andar, pela praça de alimentação ou pela área de embarque.",
     "classification": "NACIONAL"
   },
   {
@@ -45,13 +45,13 @@
   },
   {
     "id": "seed_cgh_advantage_emerald",
-    "name": "Advantage Emerald Lounge",
+    "name": "Emerald Lounge - Sao Paulo",
     "airportCode": "CGH",
     "city": "São Paulo",
     "country": "Brasil",
-    "terminal": "Doméstico",
-    "horarios": "",
-    "localizacaoFisica": "Aeroporto de Congonhas - área de embarque",
+    "terminal": "Terminal principal",
+    "horarios": "05:00–23:00",
+    "localizacaoFisica": "Antes da segurança, ao lado da farmácia.",
     "classification": "NACIONAL"
   },
   {
@@ -61,7 +61,7 @@
     "city": "São Paulo",
     "country": "Brasil",
     "terminal": "Doméstico",
-    "horarios": "04h às 23h",
+    "horarios": "04:00–23:00",
     "localizacaoFisica": "Próximo ao portão 08",
     "classification": "NACIONAL"
   },
@@ -93,20 +93,20 @@
     "airportCode": "GRU",
     "city": "São Paulo",
     "country": "Brasil",
-    "terminal": "T1",
-    "horarios": "",
-    "localizacaoFisica": "Aeroporto Internacional de Guarulhos, Terminal 1, área de embarque",
+    "terminal": "Terminal 1",
+    "horarios": "24h",
+    "localizacaoFisica": "Área restrita do Terminal 1, mezanino.",
     "classification": "NACIONAL"
   },
   {
     "id": "seed_gru_w_premium_t2_dom",
-    "name": "W Premium Lounge Guarulhos T2",
+    "name": "W Premium Lounge The West",
     "airportCode": "GRU",
     "city": "São Paulo",
     "country": "Brasil",
-    "terminal": "T2",
-    "horarios": "",
-    "localizacaoFisica": "Aeroporto Internacional de Guarulhos, Terminal 2, área de embarque",
+    "terminal": "Terminal 2",
+    "horarios": "24h",
+    "localizacaoFisica": "Embarque doméstico do Terminal 2, perto do portão 201.",
     "classification": "NACIONAL"
   },
   {
@@ -115,16 +115,16 @@
     "airportCode": "GRU",
     "city": "São Paulo",
     "country": "Brasil",
-    "terminal": "Doméstico",
-    "horarios": "05h às 23h",
-    "localizacaoFisica": "Aeroporto Internacional de Guarulhos - área doméstica",
+    "terminal": "Terminal 2 Doméstico",
+    "horarios": "05:00–23:00",
+    "localizacaoFisica": "Terminal 2, embarque doméstico.",
     "classification": "NACIONAL"
   },
   {
     "id": "seed_gru_advantage",
     "name": "Advantage VIP Lounge",
     "airportCode": "GRU",
-    "city": "Guarulhos",
+    "city": "São Paulo",
     "country": "Brasil",
     "terminal": "T2 Doméstico",
     "horarios": "24h",
@@ -148,8 +148,8 @@
     "airportCode": "SDU",
     "city": "Rio de Janeiro",
     "country": "Brasil",
-    "terminal": "Terminal",
-    "horarios": "04h30 às 22h",
+    "terminal": "Terminal principal",
+    "horarios": "04:30–22:00",
     "localizacaoFisica": "Lado ar, após raio-X, à esquerda, próximo à Polícia Federal",
     "classification": "NACIONAL"
   },
@@ -183,7 +183,7 @@
     "country": "Brasil",
     "terminal": "Terminal 2 Doméstico",
     "horarios": "24h",
-    "localizacaoFisica": "Aeroporto do Galeão - Terminal 2 Doméstico",
+    "localizacaoFisica": "Piso 1 do Terminal 2, após a segurança, no caminho dos portões domésticos.",
     "classification": "NACIONAL"
   },
   {
@@ -194,8 +194,8 @@
     "country": "Brasil",
     "terminal": "Terminal 2 Internacional",
     "horarios": "24h",
-    "localizacaoFisica": "Aeroporto do Galeão - Terminal 2 Internacional",
-    "classification": "NACIONAL"
+    "localizacaoFisica": "Terminal 2, área de embarque internacional.",
+    "classification": "INTERNACIONAL"
   },
   {
     "id": "seed_gig_plaza_arrivals",
@@ -205,7 +205,7 @@
     "country": "Brasil",
     "terminal": "Terminal 2 Chegadas",
     "horarios": "24h",
-    "localizacaoFisica": "Aeroporto do Galeão - área de chegadas/desembarques",
+    "localizacaoFisica": "Terminal 2, área de chegadas.",
     "classification": "NACIONAL"
   },
   {
@@ -236,20 +236,20 @@
     "airportCode": "CNF",
     "city": "Belo Horizonte",
     "country": "Brasil",
-    "terminal": "Internacional",
-    "horarios": "04:30–23:00",
-    "localizacaoFisica": "Pós-embarque, terminal 2, após a veriﬁcação de passaportes, próximo ao portão 60.",
+    "terminal": "Terminal 2 internacional",
+    "horarios": "Conforme os voos internacionais",
+    "localizacaoFisica": "Pós-embarque, terminal 2, após a verificação de passaportes, próximo ao portão 60.",
     "classification": "INTERNACIONAL"
   },
   {
     "id": "seed_cnf_ambaar_gate2",
-    "name": "Ambaar Lounge",
+    "name": "AMBAAR Lounge Confins Doméstico 2",
     "airportCode": "CNF",
     "city": "Belo Horizonte",
     "country": "Brasil",
     "terminal": "Doméstico",
-    "horarios": "24h",
-    "localizacaoFisica": "Após o raio-x, em frente ao portão 2, ao lado da Dufry",
+    "horarios": "04:30–23:00",
+    "localizacaoFisica": "Após a segurança, no piso superior entre os portões 2 e 3.",
     "classification": "NACIONAL"
   },
   {
@@ -271,7 +271,7 @@
     "country": "Brasil",
     "terminal": "Doméstico",
     "horarios": "24h",
-    "localizacaoFisica": "Pós-embarque, após raio-x, próximo\naos portões 117 e 118 (piso mezanino)",
+    "localizacaoFisica": "Pós-embarque, após raio-x, próximo aos portões 117 e 118 (piso mezanino)",
     "classification": "NACIONAL"
   },
   {
@@ -315,7 +315,7 @@
     "country": "Brasil",
     "terminal": "Terminal 1 Doméstico",
     "horarios": "24h",
-    "localizacaoFisica": "Após o raio-x, próximo ao portão 8",
+    "localizacaoFisica": "Terminal 1, após a segurança, próximo ao portão 8.",
     "classification": "NACIONAL"
   },
   {
@@ -324,20 +324,20 @@
     "airportCode": "MGF",
     "city": "Maringá",
     "country": "Brasil",
-    "terminal": "Terminal",
-    "horarios": "04h às 20h",
+    "terminal": "Terminal principal",
+    "horarios": "04:00–20:00",
     "localizacaoFisica": "Lado terra, 1º andar, área da praça de alimentação",
     "classification": "NACIONAL"
   },
   {
     "id": "seed_rec_w_premium_sao_joao",
-    "name": "W Premium Lounge Recife - São João",
+    "name": "W Premium Lounge Recife São João",
     "airportCode": "REC",
     "city": "Recife",
     "country": "Brasil",
     "terminal": "Doméstico",
     "horarios": "24h",
-    "localizacaoFisica": "Após segurança, próximo ao Portão 7",
+    "localizacaoFisica": "Embarque doméstico, próximo ao portão A07.",
     "classification": "NACIONAL"
   },
   {
@@ -347,8 +347,8 @@
     "city": "Ribeirão Preto",
     "country": "Brasil",
     "terminal": "Doméstico",
-    "horarios": "04h às 21h",
-    "localizacaoFisica": "Saguão de embarque, em frente à área de segurança",
+    "horarios": "Sáb 04:00–23:00. Demais dias a confirmar",
+    "localizacaoFisica": "Área restrita, logo após o raio X.",
     "classification": "NACIONAL"
   },
   {
@@ -359,7 +359,7 @@
     "country": "Estados Unidos",
     "terminal": "South Terminal, Concourse H/J",
     "horarios": "24h",
-    "localizacaoFisica": "Miami International Airport — South Terminal, Concourse H e J",
+    "localizacaoFisica": "Área de embarque, em frente ao portão J6.",
     "classification": "INTERNACIONAL"
   },
   {
@@ -391,8 +391,8 @@
     "city": "Newark",
     "country": "Estados Unidos",
     "terminal": "Terminal C",
-    "horarios": "05:00–23:00",
-    "localizacaoFisica": "Newark Liberty International Airport — Terminal C",
+    "horarios": "24h",
+    "localizacaoFisica": "Depois da segurança, próximo ao portão C15.",
     "classification": "INTERNACIONAL"
   },
   {
@@ -401,9 +401,9 @@
     "airportCode": "LAX",
     "city": "Los Angeles",
     "country": "Estados Unidos",
-    "terminal": "Terminal 2",
-    "horarios": "08:00–23:30",
-    "localizacaoFisica": "Los Angeles International Airport — Terminal 2",
+    "terminal": "Tom Bradley International Terminal",
+    "horarios": "08:00–22:30",
+    "localizacaoFisica": "Após a TSA no átrio principal, elevador junto ao relógio até o 6º andar.",
     "classification": "INTERNACIONAL"
   },
   {
@@ -425,7 +425,7 @@
     "country": "Estados Unidos",
     "terminal": "Terminal E",
     "horarios": "06:00–20:00",
-    "localizacaoFisica": "Dallas/Fort Worth International Airport — Terminal E",
+    "localizacaoFisica": "Depois da segurança, perto do portão E31.",
     "classification": "INTERNACIONAL"
   },
   {
@@ -446,8 +446,8 @@
     "city": "Toronto",
     "country": "Canadá",
     "terminal": "Terminal 3",
-    "horarios": "05:00–23:00",
-    "localizacaoFisica": "Toronto Pearson International Airport — Terminal 3, área de partidas internacionais",
+    "horarios": "05:30–00:00",
+    "localizacaoFisica": "Embarque internacional. Usar o elevador em C32 até o nível AT.",
     "classification": "INTERNACIONAL"
   },
   {
@@ -458,7 +458,7 @@
     "country": "México",
     "terminal": "Terminal 1",
     "horarios": "24h",
-    "localizacaoFisica": "Aeroporto Internacional Benito Juárez — Terminal 1",
+    "localizacaoFisica": "Área restrita. Acesso pela entrada G, na área da porta H.",
     "classification": "INTERNACIONAL"
   },
   {
@@ -468,8 +468,8 @@
     "city": "Cancún",
     "country": "México",
     "terminal": "Terminal 3",
-    "horarios": "06:00–22:00",
-    "localizacaoFisica": "Aeroporto Internacional de Cancún — Terminal 3",
+    "horarios": "24h",
+    "localizacaoFisica": "Antes da segurança. Virar à direita após a entrada principal e seguir até o fim do corredor.",
     "classification": "INTERNACIONAL"
   },
   {
@@ -480,7 +480,7 @@
     "country": "Panamá",
     "terminal": "Terminal 2",
     "horarios": "05:30–22:15",
-    "localizacaoFisica": "Aeroporto Internacional de Tocumen — Terminal 2",
+    "localizacaoFisica": "Depois dos controles, subir ao 3º andar de escada rolante.",
     "classification": "INTERNACIONAL"
   },
   {
@@ -489,9 +489,9 @@
     "airportCode": "EZE",
     "city": "Buenos Aires",
     "country": "Argentina",
-    "terminal": "",
-    "horarios": "06:00–22:00",
-    "localizacaoFisica": "Aeroporto Internacional Ministro Pistarini (Ezeiza)",
+    "terminal": "Terminal principal",
+    "horarios": "24h",
+    "localizacaoFisica": "Piso 2, após os controles, perto do portão 23.",
     "classification": "INTERNACIONAL"
   },
   {
@@ -501,8 +501,8 @@
     "city": "Santiago",
     "country": "Chile",
     "terminal": "Terminal Internacional",
-    "horarios": "06:00–22:00",
-    "localizacaoFisica": "Aeroporto Arturo Merino Benítez — Terminal Internacional",
+    "horarios": "24h",
+    "localizacaoFisica": "Após os controles, píer E. Acesso por elevador ao nível 3.",
     "classification": "INTERNACIONAL"
   },
   {
@@ -512,8 +512,8 @@
     "city": "Lima",
     "country": "Peru",
     "terminal": "Terminal Internacional",
-    "horarios": "05:00–23:00",
-    "localizacaoFisica": "Aeroporto Jorge Chávez — Terminal Internacional, mezanino",
+    "horarios": "24h",
+    "localizacaoFisica": "Embarque internacional. Seguir Airport Lounges até o mezanino.",
     "classification": "INTERNACIONAL"
   },
   {
@@ -523,8 +523,8 @@
     "city": "Bogotá",
     "country": "Colômbia",
     "terminal": "Terminal 1, Concourse A",
-    "horarios": "04:00–24:00",
-    "localizacaoFisica": "Aeroporto El Dorado — Terminal 1, Concourse A, partidas internacionais",
+    "horarios": "24h",
+    "localizacaoFisica": "Embarque internacional, em frente ao portão A8.",
     "classification": "INTERNACIONAL"
   },
   {
@@ -535,7 +535,7 @@
     "country": "Portugal",
     "terminal": "Terminal 1",
     "horarios": "04:00–23:00",
-    "localizacaoFisica": "Aeroporto Humberto Delgado — Terminal 1",
+    "localizacaoFisica": "Depois da segurança e antes dos passaportes, piso 6 perto do portão 22.",
     "classification": "INTERNACIONAL"
   },
   {
@@ -545,8 +545,8 @@
     "city": "Madrid",
     "country": "Espanha",
     "terminal": "Terminal 1",
-    "horarios": "06:00–22:00",
-    "localizacaoFisica": "Aeroporto Adolfo Suárez Madrid-Barajas — Terminal 1",
+    "horarios": "24h",
+    "localizacaoFisica": "Após os controles, 2º andar, entre B26 e B29.",
     "classification": "INTERNACIONAL"
   },
   {
@@ -568,7 +568,7 @@
     "country": "França",
     "terminal": "Terminal 2E",
     "horarios": "24h",
-    "localizacaoFisica": "Aeroporto Charles de Gaulle — Terminal 2E, airside, acima do portão L",
+    "localizacaoFisica": "Após a segurança, trem até a área L. Seguir Instant Paris e YOTELAIR.",
     "classification": "INTERNACIONAL"
   },
   {
@@ -576,10 +576,10 @@
     "name": "Aspire Lounge (No. 26)",
     "airportCode": "AMS",
     "city": "Amsterdã",
-    "country": "Holanda",
+    "country": "Países Baixos",
     "terminal": "Departure Hall 1",
-    "horarios": "05:30–21:00",
-    "localizacaoFisica": "Aeroporto de Schiphol — Departure Hall 1, área Schengen",
+    "horarios": "06:00–21:00",
+    "localizacaoFisica": "Área Schengen, seguir as placas para o lounge 26. Sem acesso pelos portões M.",
     "classification": "INTERNACIONAL"
   },
   {
@@ -589,8 +589,8 @@
     "city": "Roma",
     "country": "Itália",
     "terminal": "Terminal 3",
-    "horarios": "06:00–22:00",
-    "localizacaoFisica": "Aeroporto Leonardo da Vinci (Fiumicino) — Terminal 3",
+    "horarios": "05:00–22:30",
+    "localizacaoFisica": "Embarque fora de Schengen, zona E, piso superior.",
     "classification": "INTERNACIONAL"
   },
   {
@@ -601,7 +601,7 @@
     "country": "Turquia",
     "terminal": "Terminal Internacional",
     "horarios": "24h",
-    "localizacaoFisica": "Aeroporto de Istambul — Terminal Internacional",
+    "localizacaoFisica": "Embarque internacional, à direita ao chegar ao mezanino.",
     "classification": "INTERNACIONAL"
   },
   {
@@ -612,7 +612,7 @@
     "country": "Emirados Árabes Unidos",
     "terminal": "Terminal 3, Concourse A",
     "horarios": "24h",
-    "localizacaoFisica": "Aeroporto Internacional de Dubai — Terminal 3, Concourse A",
+    "localizacaoFisica": "Piso de embarque, extremo oeste do saguão A, entre A2 e A3.",
     "classification": "INTERNACIONAL"
   },
   {
@@ -621,7 +621,7 @@
     "airportCode": "DOH",
     "city": "Doha",
     "country": "Catar",
-    "terminal": "",
+    "terminal": "Terminal principal",
     "horarios": "24h",
     "localizacaoFisica": "Aeroporto Internacional Hamad — área de trânsito do terminal internacional",
     "classification": "INTERNACIONAL"
@@ -633,8 +633,8 @@
     "city": "Singapura",
     "country": "Singapura",
     "terminal": "Terminal 3",
-    "horarios": "06:00–23:00",
-    "localizacaoFisica": "Aeroporto de Changi — Terminal 3",
+    "horarios": "24h",
+    "localizacaoFisica": "Área restrita, primeira escada rolante para as salas das companhias aéreas.",
     "classification": "INTERNACIONAL"
   },
   {
@@ -655,8 +655,8 @@
     "city": "Seul",
     "country": "Coreia do Sul",
     "terminal": "Terminal 1",
-    "horarios": "06:00–22:00",
-    "localizacaoFisica": "Aeroporto Internacional de Incheon — Terminal 1, ala leste, 4º andar",
+    "horarios": "00:00–21:30 e 22:00–23:59",
+    "localizacaoFisica": "Ala leste, 4º andar, próximo ao portão 25.",
     "classification": "INTERNACIONAL"
   },
   {
@@ -666,8 +666,8 @@
     "city": "Bangkok",
     "country": "Tailândia",
     "terminal": "Concourse A Internacional",
-    "horarios": "06:00–24:00",
-    "localizacaoFisica": "Aeroporto de Suvarnabhumi — Concourse A Internacional",
+    "horarios": "24h",
+    "localizacaoFisica": "Embarque internacional, bloco 2, 3º piso, lado leste.",
     "classification": "INTERNACIONAL"
   },
   {
@@ -677,8 +677,8 @@
     "city": "Tóquio",
     "country": "Japão",
     "terminal": "Terminal 1",
-    "horarios": "07:00–21:00",
-    "localizacaoFisica": "Aeroporto de Narita — Terminal 1",
+    "horarios": "Satélite 5 a partir de 07:00 até o último voo internacional do grupo ANA. Satélite 2 das 13:00 às 19:10 até 31/01/2027.",
+    "localizacaoFisica": "Terminal 1, satélites 2 e 5. Unidade de origem por identificar.",
     "classification": "INTERNACIONAL"
   },
   {
@@ -688,41 +688,41 @@
     "city": "Sydney",
     "country": "Austrália",
     "terminal": "Terminal 1",
-    "horarios": "05:00–22:00",
-    "localizacaoFisica": "Aeroporto de Sydney (Kingsford Smith) — Terminal 1, partidas internacionais",
+    "horarios": "06:00–22:00",
+    "localizacaoFisica": "Área restrita, em frente aos portões 25 e 26.",
     "classification": "INTERNACIONAL"
   },
   {
     "id": "seed_fte_w_premium_lounge_el_calafate",
-    "name": "W Premium Lounge - El Calafate",
+    "name": "W Premium Lounge El Calafate",
     "airportCode": "FTE",
     "city": "El Calafate",
     "country": "Argentina",
     "terminal": "Doméstico",
-    "horarios": "",
-    "localizacaoFisica": "Piso superior, área de pré-embarque, entre os Portões 3 e 4",
+    "horarios": "Do primeiro ao último voo",
+    "localizacaoFisica": "Após o controle de segurança, perto do portão 4.",
     "classification": "NACIONAL"
   },
   {
     "id": "seed_rel_w_premium_lounge_trelew_rel",
-    "name": "W Premium Lounge - Trelew - REL",
+    "name": "W Premium Lounge Trelew",
     "airportCode": "REL",
     "city": "Trelew",
     "country": "Argentina",
     "terminal": "Doméstico",
-    "horarios": "",
-    "localizacaoFisica": "Área de embarque do Aeroporto Internacional de Trelew",
+    "horarios": "Do primeiro ao último voo",
+    "localizacaoFisica": "Área pública, 1º andar, antes da segurança.",
     "classification": "NACIONAL"
   },
   {
     "id": "seed_ush_w_premium_lounge_ushuaia",
-    "name": "W Premium Lounge - Ushuaia",
+    "name": "W Premium Lounge Ushuaia",
     "airportCode": "USH",
     "city": "Ushuaia",
     "country": "Argentina",
     "terminal": "Doméstico",
-    "horarios": "06h30 às 22h",
-    "localizacaoFisica": "Área de embarque, em frente ao controle de segurança, próximo à Porta 6",
+    "horarios": "Do primeiro ao último voo",
+    "localizacaoFisica": "Área restrita, logo após o raio X.",
     "classification": "NACIONAL"
   },
   {
@@ -743,8 +743,8 @@
     "city": "Belém",
     "country": "Brasil",
     "terminal": "Internacional",
-    "horarios": "24h",
-    "localizacaoFisica": "Área de embarque internacional, após segurança",
+    "horarios": "Conforme os voos",
+    "localizacaoFisica": "Área híbrida, lado B, diante do portão 10.",
     "classification": "INTERNACIONAL"
   },
   {
@@ -755,7 +755,7 @@
     "country": "Brasil",
     "terminal": "Doméstico",
     "horarios": "24h",
-    "localizacaoFisica": "Área de embarque, após segurança, próximo ao Portão 4",
+    "localizacaoFisica": "Embarque doméstico, área restrita diante do portão 4.",
     "classification": "NACIONAL"
   },
   {
@@ -765,30 +765,30 @@
     "city": "Brasília",
     "country": "Brasil",
     "terminal": "Internacional",
-    "horarios": "05h às 23h",
+    "horarios": "Conforme os voos internacionais",
     "localizacaoFisica": "Pós-embarque, piso térreo, abaixo do raio-X",
     "classification": "INTERNACIONAL"
   },
   {
     "id": "seed_bsb_vip_club_express_norte",
-    "name": "VIP Club Express Norte",
+    "name": "VIP Express Club Pier Norte",
     "airportCode": "BSB",
     "city": "Brasília",
     "country": "Brasil",
-    "terminal": "Doméstico",
-    "horarios": "06h às 22h",
-    "localizacaoFisica": "Pós-embarque, píer norte, próximo ao portão 11",
+    "terminal": "Terminal 1 doméstico",
+    "horarios": "06:00–00:00",
+    "localizacaoFisica": "Após a segurança e a Dufry, virar à esquerda para o píer norte e subir ao piso superior.",
     "classification": "NACIONAL"
   },
   {
     "id": "seed_bsb_vip_club_express_sul",
-    "name": "VIP Club Express Sul",
+    "name": "VIP Express Club Pier Sul",
     "airportCode": "BSB",
     "city": "Brasília",
     "country": "Brasil",
-    "terminal": "Doméstico",
-    "horarios": "06h às 22h",
-    "localizacaoFisica": "Pós-embarque, próximo ao portão 43",
+    "terminal": "Terminal 1 doméstico",
+    "horarios": "06:00–00:00",
+    "localizacaoFisica": "Após a segurança e a Dufry, virar à direita para o píer sul e subir ao piso superior.",
     "classification": "NACIONAL"
   },
   {
@@ -797,9 +797,9 @@
     "airportCode": "BSB",
     "city": "Brasília",
     "country": "Brasil",
-    "terminal": "Internacional",
-    "horarios": "05h às 23h",
-    "localizacaoFisica": "Pós-embarque, piso térreo - piso inferior ao raio-x",
+    "terminal": "Terminal 1 internacional",
+    "horarios": "Conforme os voos internacionais",
+    "localizacaoFisica": "Embarque internacional, descer ao térreo por elevador ou escada rolante.",
     "classification": "INTERNACIONAL"
   },
   {
@@ -808,7 +808,7 @@
     "airportCode": "CPV",
     "city": "Campina Grande",
     "country": "Brasil",
-    "terminal": "Terminal",
+    "terminal": "Terminal principal",
     "horarios": "24h",
     "localizacaoFisica": "Lado terra, 2º andar, próximo ao check-in",
     "classification": "NACIONAL"
@@ -830,7 +830,7 @@
     "airportCode": "CGR",
     "city": "Campo Grande",
     "country": "Brasil",
-    "terminal": "Terminal",
+    "terminal": "Terminal principal",
     "horarios": "24h",
     "localizacaoFisica": "Lado terra, antes dos controles de segurança, em frente aos balcões de check-in, próximo à LATAM",
     "classification": "NACIONAL"
@@ -843,7 +843,7 @@
     "country": "Brasil",
     "terminal": "Doméstico",
     "horarios": "24h",
-    "localizacaoFisica": "Após o controle de segurança, área de embarque",
+    "localizacaoFisica": "Área de embarque, perto do portão 4.",
     "classification": "NACIONAL"
   },
   {
@@ -852,8 +852,8 @@
     "airportCode": "CWB",
     "city": "Curitiba",
     "country": "Brasil",
-    "terminal": "Terminal 1",
-    "horarios": "04h às 23h",
+    "terminal": "Terminal principal",
+    "horarios": "04:00–23:00",
     "localizacaoFisica": "Lado ar, após controle do cartão de embarque e antes do raio-X, à esquerda",
     "classification": "NACIONAL"
   },
@@ -863,8 +863,8 @@
     "airportCode": "CWB",
     "city": "Curitiba",
     "country": "Brasil",
-    "terminal": "Terminal 1",
-    "horarios": "02h20 às 23h55",
+    "terminal": "Terminal principal",
+    "horarios": "Seg 01:45–23:55 / Ter 02:20–23:15 / Qua 02:20–23:55 / Qui 02:20–23:15 / Sex 02:20–23:55 / Sáb 02:20–22:45 / Dom 02:20–23:55",
     "localizacaoFisica": "Lado ar, após segurança, à direita",
     "classification": "INTERNACIONAL"
   },
@@ -876,7 +876,7 @@
     "country": "Brasil",
     "terminal": "Doméstico",
     "horarios": "24h",
-    "localizacaoFisica": "Área de embarque doméstico, em frente ao Portão 5",
+    "localizacaoFisica": "Em frente ao portão 5.",
     "classification": "NACIONAL"
   },
   {
@@ -886,19 +886,19 @@
     "city": "Fortaleza",
     "country": "Brasil",
     "terminal": "Terminal Internacional",
-    "horarios": "24h",
-    "localizacaoFisica": "Área internacional, após controle de\npassaportes, em frente ao portão 3",
+    "horarios": "Conforme os voos internacionais",
+    "localizacaoFisica": "Área internacional, após controle de passaportes, em frente ao portão 3",
     "classification": "INTERNACIONAL"
   },
   {
     "id": "seed_for_w_premium_lounge_fortaleza_arrival_lounge",
-    "name": "W Premium Lounge Fortaleza - Arrival Lounge",
+    "name": "W Premium Lounge Fortaleza Arrival",
     "airportCode": "FOR",
     "city": "Fortaleza",
     "country": "Brasil",
     "terminal": "Desembarque",
-    "horarios": "",
-    "localizacaoFisica": "Aeroporto de Fortaleza, área de desembarque",
+    "horarios": "24h",
+    "localizacaoFisica": "Área pública junto ao desembarque, com atendimento híbrido.",
     "classification": "NACIONAL"
   },
   {
@@ -908,7 +908,7 @@
     "city": "Fortaleza",
     "country": "Brasil",
     "terminal": "Internacional",
-    "horarios": "",
+    "horarios": "Conforme os voos internacionais",
     "localizacaoFisica": "Área de embarque internacional do Aeroporto de Fortaleza",
     "classification": "INTERNACIONAL"
   },
@@ -920,7 +920,7 @@
     "country": "Brasil",
     "terminal": "Doméstico",
     "horarios": "24h",
-    "localizacaoFisica": "Área de embarque doméstico",
+    "localizacaoFisica": "Área restrita, ao lado das lojas Duty Free.",
     "classification": "NACIONAL"
   },
   {
@@ -929,8 +929,8 @@
     "airportCode": "IGU",
     "city": "Foz do Iguaçu",
     "country": "Brasil",
-    "terminal": "Terminal",
-    "horarios": "03h40 às 20h20",
+    "terminal": "Terminal principal",
+    "horarios": "03:00–21:00",
     "localizacaoFisica": "Partidas, após segurança e controle de passaportes, 1º andar, à esquerda após o Duty Free",
     "classification": "NACIONAL"
   },
@@ -942,17 +942,17 @@
     "country": "Brasil",
     "terminal": "Doméstico",
     "horarios": "24h",
-    "localizacaoFisica": "Após o controle de segurança, próximo ao Portão 9",
+    "localizacaoFisica": "Embarque, perto dos portões 7, 8 e 9.",
     "classification": "NACIONAL"
   },
   {
     "id": "seed_rrj_advantage_vip_lounge",
     "name": "Advantage VIP Lounge",
     "airportCode": "RRJ",
-    "city": "Jacarepaguá",
+    "city": "Rio de Janeiro",
     "country": "Brasil",
-    "terminal": "Terminal",
-    "horarios": "04h às 22h",
+    "terminal": "Terminal principal",
+    "horarios": "04:00–22:00",
     "localizacaoFisica": "Lado terra, térreo",
     "classification": "NACIONAL"
   },
@@ -962,8 +962,8 @@
     "airportCode": "JJD",
     "city": "Jericoacoara",
     "country": "Brasil",
-    "terminal": "Terminal",
-    "horarios": "07h às 20h",
+    "terminal": "Terminal principal",
+    "horarios": "08:00–18:00",
     "localizacaoFisica": "Lado ar, próximo aos Portões 1 e 2",
     "classification": "NACIONAL"
   },
@@ -973,7 +973,7 @@
     "airportCode": "JPA",
     "city": "João Pessoa",
     "country": "Brasil",
-    "terminal": "Terminal",
+    "terminal": "Terminal principal",
     "horarios": "24h",
     "localizacaoFisica": "Lado terra, 1º andar, ao lado da praça de alimentação",
     "classification": "NACIONAL"
@@ -984,8 +984,8 @@
     "airportCode": "JOI",
     "city": "Joinville",
     "country": "Brasil",
-    "terminal": "Terminal",
-    "horarios": "04h às 20h",
+    "terminal": "Terminal principal",
+    "horarios": "Seg 04:00–20:00 / Ter 04:00–20:00 / Qua 04:00–20:00 / Qui 04:30–20:30 / Sex 04:00–20:00 / Sáb 04:00–18:00 / Dom 07:00–19:30",
     "localizacaoFisica": "Lado ar, imediatamente após o raio-X",
     "classification": "NACIONAL"
   },
@@ -995,7 +995,7 @@
     "airportCode": "JDO",
     "city": "Juazeiro do Norte",
     "country": "Brasil",
-    "terminal": "Terminal",
+    "terminal": "Terminal principal",
     "horarios": "24h",
     "localizacaoFisica": "Lado ar, térreo, próximo ao Portão 3",
     "classification": "NACIONAL"
@@ -1007,8 +1007,8 @@
     "city": "Londrina",
     "country": "Brasil",
     "terminal": "Doméstico",
-    "horarios": "04h às 21h",
-    "localizacaoFisica": "Após o controle de segurança, próximo aos portões de embarque",
+    "horarios": "04:00–21:00",
+    "localizacaoFisica": "Área restrita, logo após o raio X.",
     "classification": "NACIONAL"
   },
   {
@@ -1017,7 +1017,7 @@
     "airportCode": "MCZ",
     "city": "Maceió",
     "country": "Brasil",
-    "terminal": "Terminal",
+    "terminal": "Terminal principal",
     "horarios": "24h",
     "localizacaoFisica": "Lado terra, 1º andar, ao lado da praça de alimentação",
     "classification": "NACIONAL"
@@ -1029,8 +1029,8 @@
     "city": "Maringá",
     "country": "Brasil",
     "terminal": "Doméstico",
-    "horarios": "",
-    "localizacaoFisica": "Aeroporto Regional de Maringá, área de embarque",
+    "horarios": "03:30–19:40",
+    "localizacaoFisica": "1º andar, junto à praça de alimentação, à esquerda do elevador.",
     "classification": "NACIONAL"
   },
   {
@@ -1039,7 +1039,7 @@
     "airportCode": "NAT",
     "city": "Natal",
     "country": "Brasil",
-    "terminal": "Terminal",
+    "terminal": "Terminal principal",
     "horarios": "24h",
     "localizacaoFisica": "Lado ar, 1º andar, em frente à Duffry",
     "classification": "NACIONAL"
@@ -1051,8 +1051,8 @@
     "city": "Navegantes",
     "country": "Brasil",
     "terminal": "Doméstico",
-    "horarios": "04h às 21h",
-    "localizacaoFisica": "Após segurança e raio-X, próximo ao Portão 1",
+    "horarios": "04:00–21:00",
+    "localizacaoFisica": "Depois do raio X, próximo ao portão 1.",
     "classification": "NACIONAL"
   },
   {
@@ -1062,8 +1062,8 @@
     "city": "Palmas",
     "country": "Brasil",
     "terminal": "Doméstico",
-    "horarios": "24h",
-    "localizacaoFisica": "1º andar, antes do raio-X, ao lado do portão de desembarque",
+    "horarios": "22:00–18:00 (+1 dia)",
+    "localizacaoFisica": "1º andar, área pública, junto ao desembarque.",
     "classification": "NACIONAL"
   },
   {
@@ -1073,8 +1073,8 @@
     "city": "Porto Alegre",
     "country": "Brasil",
     "terminal": "Internacional",
-    "horarios": "05:00–23:00",
-    "localizacaoFisica": "Terminal Internacional, 2º andar,\npróximo aos portões 101 e 102",
+    "horarios": "Conforme os voos internacionais",
+    "localizacaoFisica": "Terminal Internacional, 2º andar, próximo aos portões 101 e 102",
     "classification": "INTERNACIONAL"
   },
   {
@@ -1084,19 +1084,19 @@
     "city": "Porto Alegre",
     "country": "Brasil",
     "terminal": "Doméstico",
-    "horarios": "",
-    "localizacaoFisica": "Aeroporto Internacional Salgado Filho, área de embarque",
+    "horarios": "24h",
+    "localizacaoFisica": "Área restrita, mezanino.",
     "classification": "NACIONAL"
   },
   {
     "id": "seed_rec_w_premium_lounge_recife_frevo",
-    "name": "W Premium Lounge Recife - Frevo",
+    "name": "W Premium Lounge Recife Frevo",
     "airportCode": "REC",
     "city": "Recife",
     "country": "Brasil",
     "terminal": "Doméstico",
     "horarios": "24h",
-    "localizacaoFisica": "Terminal Doméstico, ao lado do Portão 16. Suba pelo elevador até o 2º piso.",
+    "localizacaoFisica": "Área híbrida, próxima ao portão internacional B17.",
     "classification": "NACIONAL"
   },
   {
@@ -1105,8 +1105,8 @@
     "airportCode": "SDU",
     "city": "Rio de Janeiro",
     "country": "Brasil",
-    "terminal": "Terminal",
-    "horarios": "05h às 21h",
+    "terminal": "Terminal principal",
+    "horarios": "05:00–21:00",
     "localizacaoFisica": "Lado terra, térreo, ao lado do Consulado dos EUA",
     "classification": "NACIONAL"
   },
@@ -1117,7 +1117,7 @@
     "city": "Rio de Janeiro",
     "country": "Brasil",
     "terminal": "Bossa Nova Mall",
-    "horarios": "09h às 21h",
+    "horarios": "09:00–21:00",
     "localizacaoFisica": "Subsolo/1º piso do Bossa Nova Mall, Av. Almirante Silvio de Noronha, 365, ao lado do Santos Dumont",
     "classification": "NACIONAL"
   },
@@ -1127,8 +1127,8 @@
     "airportCode": "CGH",
     "city": "São Paulo",
     "country": "Brasil",
-    "terminal": "Terminal 2",
-    "horarios": "04h30 às 22h",
+    "terminal": "Terminal principal",
+    "horarios": "04:30–22:00",
     "localizacaoFisica": "Área de embarque, após segurança, 1º andar, à direita",
     "classification": "NACIONAL"
   },
@@ -1138,20 +1138,20 @@
     "airportCode": "GRU",
     "city": "São Paulo",
     "country": "Brasil",
-    "terminal": "Internacional",
-    "horarios": "06 às 22h",
-    "localizacaoFisica": "Landside, Terminal 2",
+    "terminal": "Terminal 2 • área pública",
+    "horarios": "06:00–22:00",
+    "localizacaoFisica": "Área pública perto do balcão de check-in D, antes da segurança.",
     "classification": "INTERNACIONAL"
   },
   {
     "id": "seed_gru_w_premium_lounge_guarulhos_t3_the_pier",
-    "name": "W Premium Lounge Guarulhos T3 - The Pier",
+    "name": "W Premium Lounge The Pier",
     "airportCode": "GRU",
     "city": "São Paulo",
     "country": "Brasil",
-    "terminal": "T3",
+    "terminal": "Terminal 3",
     "horarios": "24h",
-    "localizacaoFisica": "Área internacional, após segurança, próximo aos portões 327/328",
+    "localizacaoFisica": "Embarque internacional junto aos portões 327 e 328.",
     "classification": "INTERNACIONAL"
   },
   {
@@ -1161,7 +1161,7 @@
     "city": "Uberlândia",
     "country": "Brasil",
     "terminal": "Doméstico",
-    "horarios": "04h às 21h",
+    "horarios": "04:00–21:00",
     "localizacaoFisica": "Após o raio-X, próximo aos portões de embarque",
     "classification": "NACIONAL"
   },
@@ -1173,117 +1173,117 @@
     "country": "Brasil",
     "terminal": "T3",
     "horarios": "24h",
-    "localizacaoFisica": "Terminal 3 (embarque internacional), mezanino, próximo aos portões 303/304/305",
+    "localizacaoFisica": "Mezanino do Terminal 3, perto dos portões 304 e 305.",
     "classification": "INTERNACIONAL"
   },
   {
     "id": "seed_jfk_centurion_lounge",
-    "name": "Centurion Lounge",
+    "name": "The Centurion Lounge",
     "airportCode": "JFK",
-    "city": "Nova York (JFK)",
+    "city": "Nova York",
     "country": "Estados Unidos",
     "terminal": "Terminal 4",
-    "horarios": "05h às 22h",
-    "localizacaoFisica": "Terminal 4, após o controle de segurança, à esquerda das escadas rolantes que levam aos portões",
+    "horarios": "05:00–22:00",
+    "localizacaoFisica": "Após a segurança, virar à esquerda. Sala no nível 4.",
     "classification": "INTERNACIONAL"
   },
   {
     "id": "seed_lax_centurion_lounge",
-    "name": "Centurion Lounge",
+    "name": "The Centurion Lounge",
     "airportCode": "LAX",
-    "city": "Los Angeles (LAX)",
+    "city": "Los Angeles",
     "country": "Estados Unidos",
     "terminal": "Tom Bradley International Terminal",
-    "horarios": "",
-    "localizacaoFisica": "TBIT, logo após a segurança, à esquerda antes da passarela para o Great Hall",
+    "horarios": "06:00–22:00",
+    "localizacaoFisica": "Após a segurança no TBIT, elevadores à esquerda antes da passarela do Great Hall.",
     "classification": "INTERNACIONAL"
   },
   {
     "id": "seed_sfo_centurion_lounge",
-    "name": "Centurion Lounge",
+    "name": "The Centurion Lounge",
     "airportCode": "SFO",
-    "city": "São Francisco (SFO)",
+    "city": "São Francisco",
     "country": "Estados Unidos",
-    "terminal": "Terminal 2 (temporário)",
-    "horarios": "06h às 22h",
-    "localizacaoFisica": "Terminal 2, enquanto o Terminal 3 passa por reforma (prevista até 2027)",
+    "terminal": "Terminal 2, Concourse D",
+    "horarios": "05:00–23:00",
+    "localizacaoFisica": "Saguão D, depois da segurança, junto a Compass Books e Napa Farms Market.",
     "classification": "INTERNACIONAL"
   },
   {
     "id": "seed_dfw_centurion_lounge",
-    "name": "Centurion Lounge",
+    "name": "The Centurion Lounge",
     "airportCode": "DFW",
-    "city": "Dallas (DFW)",
+    "city": "Dallas",
     "country": "Estados Unidos",
     "terminal": "Terminal D",
-    "horarios": "05h30 às 22h",
-    "localizacaoFisica": "Terminal D, em frente ao portão D12; acessível de outros terminais pelo trem Skylink",
+    "horarios": "05:30–22:00",
+    "localizacaoFisica": "Em frente ao portão D12.",
     "classification": "INTERNACIONAL"
   },
   {
     "id": "seed_las_sidecar_by_the_centurion_lounge",
     "name": "Sidecar by The Centurion Lounge",
     "airportCode": "LAS",
-    "city": "Las Vegas (LAS)",
+    "city": "Las Vegas",
     "country": "Estados Unidos",
-    "terminal": "Terminal 1, Concourse D",
-    "horarios": "08h às 22h",
-    "localizacaoFisica": "Concourse D, em frente ao portão D1",
+    "terminal": "Concourse D",
+    "horarios": "08:00–22:00",
+    "localizacaoFisica": "Saguão D, em frente ao portão D1, perto da outra Centurion.",
     "classification": "NACIONAL"
   },
   {
     "id": "seed_mia_centurion_lounge",
-    "name": "Centurion Lounge",
+    "name": "The Centurion Lounge",
     "airportCode": "MIA",
-    "city": "Miami (MIA)",
+    "city": "Miami",
     "country": "Estados Unidos",
-    "terminal": "Concourse D",
-    "horarios": "",
-    "localizacaoFisica": "Concourse D",
+    "terminal": "Terminal Norte, Concourse D",
+    "horarios": "05:00–22:00",
+    "localizacaoFisica": "Terminal Norte, 4º piso, junto ao portão D12.",
     "classification": "INTERNACIONAL"
   },
   {
     "id": "seed_sea_centurion_lounge",
-    "name": "Centurion Lounge",
+    "name": "The Centurion Lounge",
     "airportCode": "SEA",
-    "city": "Seattle (SEA)",
+    "city": "Seattle",
     "country": "Estados Unidos",
     "terminal": "Central Terminal",
-    "horarios": "05h às 22h",
-    "localizacaoFisica": "Central Terminal, mezanino",
+    "horarios": "05:00–22:00",
+    "localizacaoFisica": "Mezanino do terminal central acima da praça de alimentação.",
     "classification": "NACIONAL"
   },
   {
     "id": "seed_lhr_centurion_lounge",
-    "name": "Centurion Lounge",
+    "name": "The Centurion Lounge",
     "airportCode": "LHR",
-    "city": "Londres (LHR)",
+    "city": "Londres",
     "country": "Reino Unido",
     "terminal": "Terminal 3",
-    "horarios": "",
-    "localizacaoFisica": "Terminal 3, área de embarque internacional",
+    "horarios": "05:30–21:00",
+    "localizacaoFisica": "Após a segurança, área A, nível 2. Usar o elevador na área comercial.",
     "classification": "INTERNACIONAL"
   },
   {
     "id": "seed_hkg_centurion_lounge",
-    "name": "Centurion Lounge",
+    "name": "The Centurion Lounge",
     "airportCode": "HKG",
-    "city": "Hong Kong (HKG)",
+    "city": "Hong Kong",
     "country": "Hong Kong",
     "terminal": "Terminal 1",
-    "horarios": "",
-    "localizacaoFisica": "Terminal 1, área internacional",
+    "horarios": "06:00–00:00",
+    "localizacaoFisica": "Nível 7 de embarque, perto do portão 60.",
     "classification": "INTERNACIONAL"
   },
   {
     "id": "seed_eze_centurion_lounge",
-    "name": "Centurion Lounge",
+    "name": "The Centurion Lounge",
     "airportCode": "EZE",
-    "city": "Buenos Aires (EZE)",
+    "city": "Buenos Aires",
     "country": "Argentina",
-    "terminal": "Terminal A",
-    "horarios": "",
-    "localizacaoFisica": "Aeroporto Internacional Ministro Pistarini (Ezeiza), área internacional",
+    "terminal": "Terminal B",
+    "horarios": "09:00–00:00",
+    "localizacaoFisica": "Nível 2, escadas perto do portão 15.",
     "classification": "INTERNACIONAL"
   },
   {
@@ -1293,13 +1293,13 @@
     "city": "Porto Seguro",
     "country": "Brasil",
     "terminal": "Doméstico",
-    "horarios": "07h às 20h",
+    "horarios": "07:00–19:00",
     "localizacaoFisica": "Lado externo/terra, em frente ao terminal, do outro lado da Estrada do Aeroporto. Necessário sair do terminal para acessá-la.",
     "classification": "NACIONAL"
   },
   {
     "id": "seed_aju_ambaar",
-    "name": "Ambaar Club",
+    "name": "AMBAAR Lounge Aracaju",
     "airportCode": "AJU",
     "city": "Aracaju",
     "country": "Brasil",
@@ -1316,7 +1316,7 @@
     "country": "Brasil",
     "terminal": "T3",
     "horarios": "06:00–23:00",
-    "localizacaoFisica": "Próximo ao portão 329",
+    "localizacaoFisica": "Embarque internacional do Terminal 3, perto do portão 329.",
     "classification": "INTERNACIONAL"
   },
   {
@@ -1327,7 +1327,7 @@
     "country": "Brasil",
     "terminal": "Terminal 1 Doméstico",
     "horarios": "06:00–22:00",
-    "localizacaoFisica": "Sala de embarque doméstico, em frente ao portão 12",
+    "localizacaoFisica": "Embarque doméstico, em frente ao portão 12.",
     "classification": "NACIONAL"
   },
   {
@@ -1336,9 +1336,9 @@
     "airportCode": "GRU",
     "city": "São Paulo",
     "country": "Brasil",
-    "terminal": "T3",
+    "terminal": "Terminal 3",
     "horarios": "24h",
-    "localizacaoFisica": "Área de embarque internacional, mezanino, acesso em frente ao Duty Free",
+    "localizacaoFisica": "Mezanino do Terminal 3, embarque internacional.",
     "classification": "INTERNACIONAL"
   },
   {
@@ -1349,7 +1349,7 @@
     "country": "Brasil",
     "terminal": "Doméstico",
     "horarios": "04:00–23:00",
-    "localizacaoFisica": "Mezanino, antes da segurança, à esquerda das escadas rolantes que levam ao raio-x",
+    "localizacaoFisica": "Área pública, ao lado de Achados e Perdidos.",
     "classification": "NACIONAL"
   },
   {
@@ -1371,7 +1371,7 @@
     "country": "Brasil",
     "terminal": "Doméstico",
     "horarios": "05:30–21:00",
-    "localizacaoFisica": "1º pavimento, lado direito, antes da inspeção de segurança",
+    "localizacaoFisica": "1º pavimento, à direita, antes da inspeção de segurança.",
     "classification": "NACIONAL"
   },
   {
@@ -1382,7 +1382,7 @@
     "country": "Brasil",
     "terminal": "Terminal principal",
     "horarios": "06:00–22:00",
-    "localizacaoFisica": "Térreo, área pública, antes da segurança, em frente aos balcões de check-in, à esquerda",
+    "localizacaoFisica": "Antes da segurança, à esquerda, em frente aos balcões de check-in.",
     "classification": "NACIONAL"
   },
   {
@@ -1393,7 +1393,1514 @@
     "country": "Brasil",
     "terminal": "Pós-embarque",
     "horarios": "08:00–00:00",
-    "localizacaoFisica": "1º piso, após a inspeção de segurança, sentido portões 18 a 26",
+    "localizacaoFisica": "1º piso, depois da segurança, na direção dos portões 18 a 26.",
     "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_cgb_the_lounge_cuiaba",
+    "name": "The Lounge Cuiabá",
+    "airportCode": "CGB",
+    "city": "Cuiabá",
+    "country": "Brasil",
+    "terminal": "Terminal principal",
+    "horarios": "24h",
+    "localizacaoFisica": "2º andar, após o controle de bagagem.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_cnf_ambaar_domestico_remoto_07",
+    "name": "AMBAAR Lounge Confins Doméstico",
+    "airportCode": "CNF",
+    "city": "Belo Horizonte",
+    "country": "Brasil",
+    "terminal": "Terminal 1 Doméstico",
+    "horarios": "24h",
+    "localizacaoFisica": "Após a inspeção, junto ao portão 7 do embarque remoto.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_cnf_vip_lounge_inter",
+    "name": "VIP Lounge Inter",
+    "airportCode": "CNF",
+    "city": "Belo Horizonte",
+    "country": "Brasil",
+    "terminal": "Doméstico",
+    "horarios": "24h",
+    "localizacaoFisica": "Embarque doméstico, em frente ao portão 1.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_cwb_vip_lounge_inter",
+    "name": "VIP Lounge Inter",
+    "airportCode": "CWB",
+    "city": "Curitiba",
+    "country": "Brasil",
+    "terminal": "Doméstico",
+    "horarios": "06:00–22:00",
+    "localizacaoFisica": "Embarque doméstico, em frente ao portão 13.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_fen_ambaar_lounge",
+    "name": "AMBAAR Lounge",
+    "airportCode": "FEN",
+    "city": "Fernando de Noronha",
+    "country": "Brasil",
+    "terminal": "Terminal principal",
+    "horarios": "Seg 08:00–17:00 / Ter 12:00–17:00 / Qua 08:00–17:00 / Qui 11:00–17:00 / Sex 08:00–17:00 / Sáb 12:00–17:00 / Dom 08:00–17:00",
+    "localizacaoFisica": "Área de embarque, térreo, perto dos portões.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_fln_the_lounge_florianopolis",
+    "name": "The Lounge Florianópolis",
+    "airportCode": "FLN",
+    "city": "Florianópolis",
+    "country": "Brasil",
+    "terminal": "Terminal principal",
+    "horarios": "04:00–21:00",
+    "localizacaoFisica": "Área doméstica, 2º andar, em frente ao portão 6.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_fln_the_lounge_florianopolis_internacional",
+    "name": "The Lounge Florianópolis Internacional",
+    "airportCode": "FLN",
+    "city": "Florianópolis",
+    "country": "Brasil",
+    "terminal": "Terminal principal",
+    "horarios": "06:00–12:00",
+    "localizacaoFisica": "2º andar, à esquerda depois do controle de passaportes.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_gig_flybondi_by_global_lounge_network",
+    "name": "FlyBondi by Global Lounge Network",
+    "airportCode": "GIG",
+    "city": "Rio de Janeiro",
+    "country": "Brasil",
+    "terminal": "Terminal 2",
+    "horarios": "24h",
+    "localizacaoFisica": "Embarque internacional, 3º andar do píer sul.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_gig_lounge_gol_smiles_domestico",
+    "name": "Lounge GOL Smiles Doméstico",
+    "airportCode": "GIG",
+    "city": "Rio de Janeiro",
+    "country": "Brasil",
+    "terminal": "Terminal 2",
+    "horarios": "Qua e sex 06:00–23:00. Demais dias 06:00–22:00",
+    "localizacaoFisica": "Embarque doméstico, em frente aos portões B36 e B37.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_gig_lounge_gol_smiles_internacional",
+    "name": "Lounge GOL Smiles Internacional",
+    "airportCode": "GIG",
+    "city": "Rio de Janeiro",
+    "country": "Brasil",
+    "terminal": "Terminal 2",
+    "horarios": "05:00–23:00",
+    "localizacaoFisica": "Embarque internacional, 3º andar do píer sul, após o Duty Free.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_gru_admirals_club",
+    "name": "Admirals Club",
+    "airportCode": "GRU",
+    "city": "São Paulo",
+    "country": "Brasil",
+    "terminal": "Terminal 3",
+    "horarios": "11:00–23:35",
+    "localizacaoFisica": "Mezanino, 3º andar sobre o Duty Free.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_gru_latam_lounge_sao_paulo",
+    "name": "LATAM Lounge São Paulo",
+    "airportCode": "GRU",
+    "city": "São Paulo",
+    "country": "Brasil",
+    "terminal": "Terminal 3",
+    "horarios": "24h",
+    "localizacaoFisica": "Mezanino do embarque internacional.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_gru_lounge_gol_smiles_domestico",
+    "name": "Lounge GOL Smiles Doméstico",
+    "airportCode": "GRU",
+    "city": "São Paulo",
+    "country": "Brasil",
+    "terminal": "Terminal 2",
+    "horarios": "06:00–00:00",
+    "localizacaoFisica": "Piso de embarque, lado oeste.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_gru_lounge_gol_smiles_internacional",
+    "name": "Lounge GOL Smiles Internacional",
+    "airportCode": "GRU",
+    "city": "São Paulo",
+    "country": "Brasil",
+    "terminal": "Terminal 2",
+    "horarios": "05:00–01:00",
+    "localizacaoFisica": "Piso de embarque, lado leste.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_gru_lounge_mastercard_black",
+    "name": "Lounge Mastercard Black",
+    "airportCode": "GRU",
+    "city": "São Paulo",
+    "country": "Brasil",
+    "terminal": "Terminal 3",
+    "horarios": "10:00–23:30",
+    "localizacaoFisica": "Após a segurança, térreo, com tomadas e lanches.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_gru_sala_vip_lounge_by_mastercard_black",
+    "name": "Sala VIP Lounge by Mastercard Black",
+    "airportCode": "GRU",
+    "city": "São Paulo",
+    "country": "Brasil",
+    "terminal": "Terminal 3",
+    "horarios": "10:00–23:30",
+    "localizacaoFisica": "Após a segurança, 1º andar, com estações de trabalho.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_gru_the_lounge_sao_paulo_domestico",
+    "name": "The Lounge São Paulo Doméstico",
+    "airportCode": "GRU",
+    "city": "São Paulo",
+    "country": "Brasil",
+    "terminal": "Terminal 2",
+    "horarios": "24h",
+    "localizacaoFisica": "Mezanino após a segurança, entre as salas Bradesco e GOL.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_gru_the_lounge_sao_paulo_internacional",
+    "name": "The Lounge São Paulo Internacional",
+    "airportCode": "GRU",
+    "city": "São Paulo",
+    "country": "Brasil",
+    "terminal": "Terminal 2",
+    "horarios": "24h",
+    "localizacaoFisica": "Após a imigração, subir ao mezanino pelas escadas rolantes à esquerda.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_gru_urban_cowork_airport_lounge",
+    "name": "Urban Cowork Airport Lounge",
+    "airportCode": "GRU",
+    "city": "São Paulo",
+    "country": "Brasil",
+    "terminal": "Terminal 2",
+    "horarios": "24h",
+    "localizacaoFisica": "Antes da segurança, 1º andar, junto à passagem entre os terminais 2 e 3.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_gru_visa_infinite_lounge",
+    "name": "Visa Infinite Lounge",
+    "airportCode": "GRU",
+    "city": "São Paulo",
+    "country": "Brasil",
+    "terminal": "Terminal 3",
+    "horarios": "24h",
+    "localizacaoFisica": "Área de embarque internacional do Terminal 3.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_gru_w_premium_lounge_5th_avenue",
+    "name": "W Premium Lounge 5th Avenue",
+    "airportCode": "GRU",
+    "city": "São Paulo",
+    "country": "Brasil",
+    "terminal": "Terminal 3",
+    "horarios": "24h",
+    "localizacaoFisica": "Depois da imigração, junto ao Duty Free.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_gyn_advantage_vip_lounge",
+    "name": "Advantage VIP Lounge",
+    "airportCode": "GYN",
+    "city": "Goiânia",
+    "country": "Brasil",
+    "terminal": "Terminal principal",
+    "horarios": "04:00–22:00",
+    "localizacaoFisica": "Após a segurança, próximo ao portão 9.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_igu_the_lounge_cataratas",
+    "name": "The Lounge Cataratas",
+    "airportCode": "IGU",
+    "city": "Foz do Iguaçu",
+    "country": "Brasil",
+    "terminal": "Terminal principal",
+    "horarios": "04:00–20:00",
+    "localizacaoFisica": "Após a segurança, 1º andar, em frente ao portão 2.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_ios_the_lounge_ilheus",
+    "name": "The Lounge Ilhéus",
+    "airportCode": "IOS",
+    "city": "Ilhéus",
+    "country": "Brasil",
+    "terminal": "Terminal principal",
+    "horarios": "08:00–18:00",
+    "localizacaoFisica": "Após a segurança, no 2º andar da área de embarque.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_mao_harmony_lounge",
+    "name": "Harmony Lounge",
+    "airportCode": "MAO",
+    "city": "Manaus",
+    "country": "Brasil",
+    "terminal": "Terminal principal",
+    "horarios": "24h",
+    "localizacaoFisica": "Depois da inspeção no embarque doméstico, junto ao portão 1.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_mcp_the_lounge_macapa",
+    "name": "The Lounge Macapá",
+    "airportCode": "MCP",
+    "city": "Macapá",
+    "country": "Brasil",
+    "terminal": "Terminal principal",
+    "horarios": "10:00–18:00 e 22:00–04:00",
+    "localizacaoFisica": "2º andar, antes dos portões de embarque.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_nat_advantage_vip_lounge_internacional",
+    "name": "Advantage VIP Lounge Internacional",
+    "airportCode": "NAT",
+    "city": "Natal",
+    "country": "Brasil",
+    "terminal": "Terminal principal",
+    "horarios": "Seg 19:00–23:00 / Ter 19:00–23:00 / Qua 19:00–23:00 / Qui 19:00–23:00 / Sex 19:00–23:00 / Sáb 11:00–14:00 19:00–22:00 / Dom 19:00–23:00",
+    "localizacaoFisica": "Após o Duty Free, perto dos portões 3 e 4.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_nvt_the_lounge_navegantes",
+    "name": "The Lounge Navegantes",
+    "airportCode": "NVT",
+    "city": "Navegantes",
+    "country": "Brasil",
+    "terminal": "Terminal principal",
+    "horarios": "03:00–20:00",
+    "localizacaoFisica": "2º andar, depois da inspeção de segurança.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_ops_brt_lounge_sinop",
+    "name": "BRT Lounge Sinop",
+    "airportCode": "OPS",
+    "city": "Sinop",
+    "country": "Brasil",
+    "terminal": "Terminal principal",
+    "horarios": "08:00–18:00",
+    "localizacaoFisica": "Área pública em frente ao raio X.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_poa_w_premium_lounge_porto_alegre_internacional",
+    "name": "W Premium Lounge Porto Alegre Internacional",
+    "airportCode": "POA",
+    "city": "Porto Alegre",
+    "country": "Brasil",
+    "terminal": "Internacional",
+    "horarios": "Conforme os voos internacionais",
+    "localizacaoFisica": "Área internacional, junto ao Duty Free.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_sjp_the_lounge_sao_jose_do_rio_preto",
+    "name": "The Lounge São José do Rio Preto",
+    "airportCode": "SJP",
+    "city": "São José do Rio Preto",
+    "country": "Brasil",
+    "terminal": "Terminal principal",
+    "horarios": "04:00–21:00",
+    "localizacaoFisica": "Após a segurança, térreo, perto do portão 4.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_slz_the_lounge_sao_luis",
+    "name": "The Lounge São Luís",
+    "airportCode": "SLZ",
+    "city": "São Luís",
+    "country": "Brasil",
+    "terminal": "Terminal principal",
+    "horarios": "24h",
+    "localizacaoFisica": "Após a inspeção, 2º andar à direita por elevador ou escada rolante.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_the_the_lounge_teresina",
+    "name": "The Lounge Teresina",
+    "airportCode": "THE",
+    "city": "Teresina",
+    "country": "Brasil",
+    "terminal": "Terminal principal",
+    "horarios": "09:00–18:00 e 23:00–05:30",
+    "localizacaoFisica": "1º andar, à esquerda depois do raio X.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_vcp_the_lounge_viracopos",
+    "name": "The Lounge Viracopos",
+    "airportCode": "VCP",
+    "city": "Campinas",
+    "country": "Brasil",
+    "terminal": "Terminal 1",
+    "horarios": "24h",
+    "localizacaoFisica": "Área doméstica restrita, elevador até o 1º andar.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_vdc_the_lounge_vitoria_da_conquista",
+    "name": "The Lounge Vitória da Conquista",
+    "airportCode": "VDC",
+    "city": "Vitória da Conquista",
+    "country": "Brasil",
+    "terminal": "Terminal principal",
+    "horarios": "23:00–18:00 (+1 dia)",
+    "localizacaoFisica": "Área pública central, junto aos balcões das locadoras.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_vix_the_lounge_vitoria",
+    "name": "The Lounge Vitória",
+    "airportCode": "VIX",
+    "city": "Vitória",
+    "country": "Brasil",
+    "terminal": "Terminal principal",
+    "horarios": "04:00–20:00",
+    "localizacaoFisica": "Área restrita de embarque, 2º andar, em frente ao portão 6.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_xap_the_lounge_chapeco",
+    "name": "The Lounge Chapecó",
+    "airportCode": "XAP",
+    "city": "Chapecó",
+    "country": "Brasil",
+    "terminal": "Terminal principal",
+    "horarios": "03:00–21:00",
+    "localizacaoFisica": "Área restrita, diante dos portões 1 e 2.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_cpt_bidvest_premier_lounge",
+    "name": "Bidvest Premier Lounge",
+    "airportCode": "CPT",
+    "city": "Cidade do Cabo",
+    "country": "África do Sul",
+    "terminal": "Internacional",
+    "horarios": "04:00–00:30",
+    "localizacaoFisica": "Mezanino depois dos passaportes, passando por A3.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_jnb_aspire_lounge",
+    "name": "Aspire Lounge",
+    "airportCode": "JNB",
+    "city": "Joanesburgo",
+    "country": "África do Sul",
+    "terminal": "Internacional A",
+    "horarios": "10:00–22:00",
+    "localizacaoFisica": "Embarque internacional no piso do Duty Free.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_ber_ber_lounge_tegel",
+    "name": "BER Lounge Tegel",
+    "airportCode": "BER",
+    "city": "Berlim",
+    "country": "Alemanha",
+    "terminal": "Terminal 1",
+    "horarios": "05:00–21:00",
+    "localizacaoFisica": "Área Schengen, nível E, em frente ao B17.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_fra_air_france_lounge",
+    "name": "Air France Lounge",
+    "airportCode": "FRA",
+    "city": "Frankfurt",
+    "country": "Alemanha",
+    "terminal": "Terminal 3",
+    "horarios": "05:00–20:00",
+    "localizacaoFisica": "Zona Schengen, nível 5, seguir as placas da sala.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_muc_airport_lounge_world",
+    "name": "Airport Lounge World",
+    "airportCode": "MUC",
+    "city": "Munique",
+    "country": "Alemanha",
+    "terminal": "Terminal 1",
+    "horarios": "05:00–21:45",
+    "localizacaoFisica": "Píer do T1, área não Schengen, elevador até o nível 4.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_jed_plaza_premium_lounge_international_departures",
+    "name": "Plaza Premium Lounge (International Departures)",
+    "airportCode": "JED",
+    "city": "Jidá",
+    "country": "Arábia Saudita",
+    "terminal": "Terminal 1",
+    "horarios": "24h",
+    "localizacaoFisica": "Área restrita junto ao portão 39. Internacional e trânsito.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_ruh_plaza_premium_lounge",
+    "name": "Plaza Premium Lounge",
+    "airportCode": "RUH",
+    "city": "Riade",
+    "country": "Arábia Saudita",
+    "terminal": "Terminal 1",
+    "horarios": "24h",
+    "localizacaoFisica": "Mezanino, diante do portão 108. Internacional e trânsito.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_aep_amae_lounge_aeroparque",
+    "name": "AMAE Lounge Aeroparque",
+    "airportCode": "AEP",
+    "city": "Buenos Aires",
+    "country": "Argentina",
+    "terminal": "Terminal principal",
+    "horarios": "24h",
+    "localizacaoFisica": "1º andar, próximo ao portão 1, voo doméstico.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_aua_international_vip_lounge",
+    "name": "International VIP Lounge",
+    "airportCode": "AUA",
+    "city": "Oranjestad",
+    "country": "Aruba",
+    "terminal": "Terminal principal",
+    "horarios": "10:00–17:00",
+    "localizacaoFisica": "Depois do controle de passaportes, seguir as placas para a sala.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_bne_escape_lounges",
+    "name": "Escape Lounges",
+    "airportCode": "BNE",
+    "city": "Brisbane",
+    "country": "Austrália",
+    "terminal": "Internacional",
+    "horarios": "06:00–01:00 (+1 dia)",
+    "localizacaoFisica": "Mezanino do nível 4, próximo ao portão 81.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_mel_plaza_premium_lounge",
+    "name": "Plaza Premium Lounge",
+    "airportCode": "MEL",
+    "city": "Melbourne",
+    "country": "Austrália",
+    "terminal": "Terminal 2",
+    "horarios": "08:30–23:59",
+    "localizacaoFisica": "Perto do portão 9, junto às salas das companhias aéreas.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_per_international_aspire_lounge",
+    "name": "International Aspire Lounge",
+    "airportCode": "PER",
+    "city": "Perth",
+    "country": "Austrália",
+    "terminal": "Terminal 1 internacional",
+    "horarios": "04:00–02:00",
+    "localizacaoFisica": "Seguir as escadas até o piso 2, na área de chegadas.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_vie_vienna_lounge",
+    "name": "VIENNA Lounge",
+    "airportCode": "VIE",
+    "city": "Viena",
+    "country": "Áustria",
+    "terminal": "Terminal 1",
+    "horarios": "04:30–22:00",
+    "localizacaoFisica": "Após a segurança, 2º piso. Acesso Schengen e não Schengen.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_gyd_absheron_lounge",
+    "name": "Absheron Lounge",
+    "airportCode": "GYD",
+    "city": "Baku",
+    "country": "Azerbaijão",
+    "terminal": "Terminal 1",
+    "horarios": "24h",
+    "localizacaoFisica": "Após os controles, piso 4, perto de N1.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_nas_the_lounge_nassau",
+    "name": "The Lounge Nassau",
+    "airportCode": "NAS",
+    "city": "Nassau",
+    "country": "Bahamas",
+    "terminal": "Partidas para os EUA",
+    "horarios": "06:30–18:30",
+    "localizacaoFisica": "Segundo piso junto a C41. Exclusiva para embarques aos EUA.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_bru_diamond_lounge",
+    "name": "Diamond Lounge",
+    "airportCode": "BRU",
+    "city": "Bruxelas",
+    "country": "Bélgica",
+    "terminal": "Terminal A",
+    "horarios": "04:30–21:00",
+    "localizacaoFisica": "Área Schengen, 2º piso, em frente ao portão A42.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_lpb_the_lounge_vip",
+    "name": "The Lounge VIP",
+    "airportCode": "LPB",
+    "city": "La Paz",
+    "country": "Bolívia",
+    "terminal": "Terminal principal",
+    "horarios": "06:15–21:45",
+    "localizacaoFisica": "Pré-embarque doméstico, 2º piso, portão 9.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_vvi_the_lounge_vip",
+    "name": "The Lounge VIP",
+    "airportCode": "VVI",
+    "city": "Santa Cruz de la Sierra",
+    "country": "Bolívia",
+    "terminal": "Terminal principal",
+    "horarios": "06:15–21:45",
+    "localizacaoFisica": "Pré-embarque doméstico, 2º piso, ao lado do portão 3.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_sof_primeclass_lounge",
+    "name": "Primeclass Lounge",
+    "airportCode": "SOF",
+    "city": "Sófia",
+    "country": "Bulgária",
+    "terminal": "Terminal 2",
+    "horarios": "24h",
+    "localizacaoFisica": "Nível 2, em frente ao Duty Free, perto de C1.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_yul_air_france_lounge",
+    "name": "Air France Lounge",
+    "airportCode": "YUL",
+    "city": "Montreal",
+    "country": "Canadá",
+    "terminal": "Terminal principal",
+    "horarios": "05:00–22:00",
+    "localizacaoFisica": "Saguão internacional perto do portão 57.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_yvr_skyteam_lounge_international_departures",
+    "name": "SkyTeam Lounge (International Departures)",
+    "airportCode": "YVR",
+    "city": "Vancouver",
+    "country": "Canadá",
+    "terminal": "Internacional",
+    "horarios": "24h",
+    "localizacaoFisica": "Após os controles, perto do portão 53.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_yyc_elevation_lounge",
+    "name": "Elevation Lounge",
+    "airportCode": "YYC",
+    "city": "Calgary",
+    "country": "Canadá",
+    "terminal": "Saguão B",
+    "horarios": "05:00–22:15",
+    "localizacaoFisica": "2º piso do terminal doméstico. Ver condições de acesso para conexões.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_can_lounge_l35",
+    "name": "Lounge L35",
+    "airportCode": "CAN",
+    "city": "Guangzhou",
+    "country": "China",
+    "terminal": "Terminal 3",
+    "horarios": "24h",
+    "localizacaoFisica": "Após a segurança no embarque internacional, 4º andar.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_pek_bgs_premier_lounge",
+    "name": "BGS Premier Lounge",
+    "airportCode": "PEK",
+    "city": "Pequim",
+    "country": "China",
+    "terminal": "Terminal 3E",
+    "horarios": "24h",
+    "localizacaoFisica": "Embarque internacional, perto de E19.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_lca_skala_lounge",
+    "name": "Skala Lounge",
+    "airportCode": "LCA",
+    "city": "Larnaca",
+    "country": "Chipre",
+    "terminal": "Terminal principal",
+    "horarios": "24h",
+    "localizacaoFisica": "Após a segurança, corredor ao lado da Chanel, elevador até o 3º andar.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_ctg_avianca_sala_vip",
+    "name": "Avianca Sala VIP",
+    "airportCode": "CTG",
+    "city": "Cartagena",
+    "country": "Colômbia",
+    "terminal": "Doméstico",
+    "horarios": "04:00–22:00",
+    "localizacaoFisica": "À esquerda imediatamente após entrar na área de embarque.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_mde_harmony_lounge_nacional",
+    "name": "Harmony Lounge Nacional",
+    "airportCode": "MDE",
+    "city": "Medellín",
+    "country": "Colômbia",
+    "terminal": "Terminal principal",
+    "horarios": "06:00–21:00",
+    "localizacaoFisica": "Após a segurança, seguir em direção ao portão 1.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_sjo_vip_lounge_costa_rica",
+    "name": "VIP Lounge Costa Rica",
+    "airportCode": "SJO",
+    "city": "San José",
+    "country": "Costa Rica",
+    "terminal": "Terminal principal",
+    "horarios": "04:00–20:00",
+    "localizacaoFisica": "Após os controles, perto do portão 19.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_zag_primeclass_lounge",
+    "name": "Primeclass Lounge",
+    "airportCode": "ZAG",
+    "city": "Zagreb",
+    "country": "Croácia",
+    "terminal": "Terminal principal",
+    "horarios": "05:00–23:00",
+    "localizacaoFisica": "Área de embarque internacional, diante do portão 23.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_cph_pearl_lounge",
+    "name": "Pearl Lounge",
+    "airportCode": "CPH",
+    "city": "Copenhague",
+    "country": "Dinamarca",
+    "terminal": "Terminal 3",
+    "horarios": "07:30–20:00",
+    "localizacaoFisica": "Píer C, área não Schengen, junto a C26.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_cai_ahlein_emerald_lounge",
+    "name": "AHLEIN Emerald Lounge",
+    "airportCode": "CAI",
+    "city": "Cairo",
+    "country": "Egito",
+    "terminal": "Terminal 2",
+    "horarios": "24h",
+    "localizacaoFisica": "1º andar acima da imigração, seguir a sinalização da AHLEIN.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_sal_aeroconnections_vip_lounge_2",
+    "name": "Aeroconnections VIP Lounge 2",
+    "airportCode": "SAL",
+    "city": "San Salvador",
+    "country": "El Salvador",
+    "terminal": "Terminal principal",
+    "horarios": "24h",
+    "localizacaoFisica": "Área de embarque, na direção do portão 19.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_auh_pearl_lounge",
+    "name": "Pearl Lounge",
+    "airportCode": "AUH",
+    "city": "Abu Dhabi",
+    "country": "Emirados Árabes Unidos",
+    "terminal": "Terminal A",
+    "horarios": "24h",
+    "localizacaoFisica": "Piso 1 após a segurança, perto de D43.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_gye_aeropuertos_vip_club",
+    "name": "Aeropuertos VIP Club",
+    "airportCode": "GYE",
+    "city": "Guayaquil",
+    "country": "Equador",
+    "terminal": "Internacional",
+    "horarios": "24h",
+    "localizacaoFisica": "Embarque internacional, após os controles e o Duty Free.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_uio_sala_vip_internacional",
+    "name": "Sala VIP Internacional",
+    "airportCode": "UIO",
+    "city": "Quito",
+    "country": "Equador",
+    "terminal": "Terminal principal",
+    "horarios": "24h",
+    "localizacaoFisica": "Área de embarque internacional, em frente ao Duty Free.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_bcn_sala_vip_joan_miro",
+    "name": "Sala VIP Joan Miró",
+    "airportCode": "BCN",
+    "city": "Barcelona",
+    "country": "Espanha",
+    "terminal": "Terminal 1",
+    "horarios": "05:00 até o último voo previsto",
+    "localizacaoFisica": "Piso 2, zona não Schengen, descer em frente ao Burger King.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_atl_the_centurion_lounge",
+    "name": "The Centurion Lounge",
+    "airportCode": "ATL",
+    "city": "Atlanta",
+    "country": "Estados Unidos",
+    "terminal": "Saguão E",
+    "horarios": "06:00–23:00",
+    "localizacaoFisica": "Próxima ao portão E11.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_clt_the_centurion_lounge",
+    "name": "The Centurion Lounge",
+    "airportCode": "CLT",
+    "city": "Charlotte",
+    "country": "Estados Unidos",
+    "terminal": "Terminal principal",
+    "horarios": "05:30–22:30",
+    "localizacaoFisica": "Mezanino entre os saguões D e E.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_dca_the_centurion_lounge",
+    "name": "The Centurion Lounge",
+    "airportCode": "DCA",
+    "city": "Washington",
+    "country": "Estados Unidos",
+    "terminal": "Terminal 2",
+    "horarios": "05:00–21:00",
+    "localizacaoFisica": "Nível 2, em frente ao balcão de informações, após a inspeção sul.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_den_the_centurion_lounge",
+    "name": "The Centurion Lounge",
+    "airportCode": "DEN",
+    "city": "Denver",
+    "country": "Estados Unidos",
+    "terminal": "Saguão C",
+    "horarios": "05:00–22:00",
+    "localizacaoFisica": "Entre C46 e C48, subir ao mezanino pela escada rolante.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_iah_the_centurion_lounge",
+    "name": "The Centurion Lounge",
+    "airportCode": "IAH",
+    "city": "Houston",
+    "country": "Estados Unidos",
+    "terminal": "Terminal D",
+    "horarios": "06:00–21:30",
+    "localizacaoFisica": "Descer pelo elevador do Duty Free junto ao D12.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_slc_the_centurion_lounge",
+    "name": "The Centurion Lounge",
+    "airportCode": "SLC",
+    "city": "Salt Lake City",
+    "country": "Estados Unidos",
+    "terminal": "Saguão B",
+    "horarios": "04:45–23:15",
+    "localizacaoFisica": "Ao lado do portão B31.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_tll_tallinn_airport_lounge",
+    "name": "Tallinn Airport Lounge",
+    "airportCode": "TLL",
+    "city": "Tallinn",
+    "country": "Estônia",
+    "terminal": "Terminal principal",
+    "horarios": "04:30–22:00",
+    "localizacaoFisica": "2º andar da área de embarque, próximo a N1.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_add_plaza_premium_lounge",
+    "name": "Plaza Premium Lounge",
+    "airportCode": "ADD",
+    "city": "Adis Abeba",
+    "country": "Etiópia",
+    "terminal": "Terminal 2",
+    "horarios": "24h",
+    "localizacaoFisica": "2º piso após a segurança. Voos internacionais e trânsito.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_nan_fiji_airways_premier_lounge",
+    "name": "Fiji Airways Premier Lounge",
+    "airportCode": "NAN",
+    "city": "Nadi",
+    "country": "Fiji",
+    "terminal": "Terminal principal",
+    "horarios": "05:00–23:00",
+    "localizacaoFisica": "Embarque internacional, depois do Duty Free.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_mnl_marhaba_lounge",
+    "name": "Marhaba Lounge",
+    "airportCode": "MNL",
+    "city": "Manila",
+    "country": "Filipinas",
+    "terminal": "Terminal 1",
+    "horarios": "07:00–00:00",
+    "localizacaoFisica": "Embarque internacional, próximo ao portão 9.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_hel_plaza_premium_lounge",
+    "name": "Plaza Premium Lounge",
+    "airportCode": "HEL",
+    "city": "Helsinque",
+    "country": "Finlândia",
+    "terminal": "Terminal principal",
+    "horarios": "Seg a sáb 06:00–00:00. Dom 10:00–00:00",
+    "localizacaoFisica": "Mezanino entre os portões 34 e 40, fora de Schengen.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_acc_adinkra_lounge",
+    "name": "Adinkra Lounge",
+    "airportCode": "ACC",
+    "city": "Acra",
+    "country": "Gana",
+    "terminal": "Terminal 3",
+    "horarios": "06:00–23:00",
+    "localizacaoFisica": "Após a inspeção, à direita em direção a C4.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_tbs_primeclass_lounge",
+    "name": "Primeclass Lounge",
+    "airportCode": "TBS",
+    "city": "Tbilisi",
+    "country": "Geórgia",
+    "terminal": "Terminal principal",
+    "horarios": "24h",
+    "localizacaoFisica": "Área internacional após os controles, 2º piso.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_ath_goldair_handling_lounge_intra",
+    "name": "Goldair Handling Lounge Intra",
+    "airportCode": "ATH",
+    "city": "Atenas",
+    "country": "Grécia",
+    "terminal": "Hall B",
+    "horarios": "24h",
+    "localizacaoFisica": "Nível 1 da área Schengen, em frente a B13.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_gua_copa_club",
+    "name": "Copa Club",
+    "airportCode": "GUA",
+    "city": "Cidade da Guatemala",
+    "country": "Guatemala",
+    "terminal": "Terminal principal",
+    "horarios": "03:30–16:30",
+    "localizacaoFisica": "À esquerda após a segurança, perto do portão 14.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_blr_080_domestic_lounge",
+    "name": "080 Domestic Lounge",
+    "airportCode": "BLR",
+    "city": "Bengaluru",
+    "country": "Índia",
+    "terminal": "Terminal 1",
+    "horarios": "24h",
+    "localizacaoFisica": "Embarque doméstico, nível 1, em frente ao portão 34.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_bom_adani_silver_lounge",
+    "name": "Adani Silver Lounge",
+    "airportCode": "BOM",
+    "city": "Mumbai",
+    "country": "Índia",
+    "terminal": "Terminal 2",
+    "horarios": "12:00–23:59",
+    "localizacaoFisica": "Nível 4, após o Duty Free, junto à Superdry.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_cok_earth_lounge",
+    "name": "Earth Lounge",
+    "airportCode": "COK",
+    "city": "Kochi",
+    "country": "Índia",
+    "terminal": "Terminal 3",
+    "horarios": "24h",
+    "localizacaoFisica": "Embarque internacional, 3º andar à esquerda da praça de alimentação.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_del_encalm_lounge_del_arrivals",
+    "name": "Encalm Lounge - DEL Arrivals",
+    "airportCode": "DEL",
+    "city": "Nova Délhi",
+    "country": "Índia",
+    "terminal": "Terminal 3",
+    "horarios": "24h",
+    "localizacaoFisica": "Chegadas, área pública perto da praça de alimentação, antes das saídas.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_hyd_encalm_lounge",
+    "name": "Encalm Lounge",
+    "airportCode": "HYD",
+    "city": "Hyderabad",
+    "country": "Índia",
+    "terminal": "Terminal principal",
+    "horarios": "24h",
+    "localizacaoFisica": "Área doméstica, depois da inspeção de segurança.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_maa_travel_club",
+    "name": "Travel Club",
+    "airportCode": "MAA",
+    "city": "Chennai",
+    "country": "Índia",
+    "terminal": "Terminal 4",
+    "horarios": "24h",
+    "localizacaoFisica": "Área de embarque doméstico, depois da segurança.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_cgk_blue_sky_premier_lounge",
+    "name": "Blue Sky Premier Lounge",
+    "airportCode": "CGK",
+    "city": "Jacarta",
+    "country": "Indonésia",
+    "terminal": "Terminal 1B",
+    "horarios": "02:00–20:00",
+    "localizacaoFisica": "Embarque doméstico, 2º piso, junto ao Kopi Wangi.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_dps_blue_sky_premier_lounge",
+    "name": "Blue Sky Premier Lounge",
+    "airportCode": "DPS",
+    "city": "Denpasar",
+    "country": "Indonésia",
+    "terminal": "Doméstico",
+    "horarios": "05:30–21:30",
+    "localizacaoFisica": "2º andar do embarque doméstico, próximo ao portão 6.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_mxp_montale_exclusive_lounge",
+    "name": "Montale Exclusive Lounge",
+    "airportCode": "MXP",
+    "city": "Milão",
+    "country": "Itália",
+    "terminal": "Terminal 1",
+    "horarios": "06:00–22:00",
+    "localizacaoFisica": "Satélite Norte, área não Schengen, perto dos portões B50 a B59.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_vce_marco_polo_club",
+    "name": "Marco Polo Club",
+    "airportCode": "VCE",
+    "city": "Veneza",
+    "country": "Itália",
+    "terminal": "Terminal principal",
+    "horarios": "05:00–22:30",
+    "localizacaoFisica": "2º andar, com acesso por elevador ou escada rolante.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_kin_club_kingston",
+    "name": "Club Kingston",
+    "airportCode": "KIN",
+    "city": "Kingston",
+    "country": "Jamaica",
+    "terminal": "Terminal principal",
+    "horarios": "05:00–21:00",
+    "localizacaoFisica": "Subir as escadas da área de embarque e seguir para o oeste.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_mbj_club_mobay",
+    "name": "Club Mobay",
+    "airportCode": "MBJ",
+    "city": "Montego Bay",
+    "country": "Jamaica",
+    "terminal": "Internacional",
+    "horarios": "06:00–22:00",
+    "localizacaoFisica": "No mezanino, em frente ao portão 12.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_hnd_the_centurion_lounge",
+    "name": "The Centurion Lounge",
+    "airportCode": "HND",
+    "city": "Tóquio",
+    "country": "Japão",
+    "terminal": "Terminal 3",
+    "horarios": "08:00–22:00",
+    "localizacaoFisica": "Área internacional, nível 4, perto do portão 114.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_amm_crown_lounge",
+    "name": "Crown Lounge",
+    "airportCode": "AMM",
+    "city": "Amã",
+    "country": "Jordânia",
+    "terminal": "Terminal principal",
+    "horarios": "24h",
+    "localizacaoFisica": "Passar pelo Duty Free após os controles. Elevador privativo até o 4º andar.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_kwi_kuwait_airways_dasman_lounge",
+    "name": "Kuwait Airways - Dasman Lounge",
+    "airportCode": "KWI",
+    "city": "Cidade do Kuwait",
+    "country": "Kuwait",
+    "terminal": "Terminal 1",
+    "horarios": "24h",
+    "localizacaoFisica": "À direita após a imigração, diante dos portões 22 e 23.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_bey_cedar_lounge",
+    "name": "Cedar Lounge",
+    "airportCode": "BEY",
+    "city": "Beirute",
+    "country": "Líbano",
+    "terminal": "Terminal principal",
+    "horarios": "24h",
+    "localizacaoFisica": "À direita após os passaportes. Elevador ou escada ao 2º piso.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_kul_travel_club_lounge",
+    "name": "Travel Club Lounge",
+    "airportCode": "KUL",
+    "city": "Kuala Lumpur",
+    "country": "Malásia",
+    "terminal": "KLIA 1, satélite",
+    "horarios": "24h",
+    "localizacaoFisica": "Mezanino do satélite internacional, perto dos portões C11 a C17.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_mla_la_valette_club",
+    "name": "La Valette Club",
+    "airportCode": "MLA",
+    "city": "Valeta",
+    "country": "Malta",
+    "terminal": "Terminal principal",
+    "horarios": "24h",
+    "localizacaoFisica": "Virar à esquerda após o Duty Free. Elevador ao 3º piso.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_cmn_casablanca_aspire_lounge",
+    "name": "Casablanca Aspire Lounge",
+    "airportCode": "CMN",
+    "city": "Casablanca",
+    "country": "Marrocos",
+    "terminal": "Terminal 1",
+    "horarios": "04:00–22:00",
+    "localizacaoFisica": "Área restrita, 1º piso.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_mru_amedee_maingard_lounge",
+    "name": "Amedee Maingard Lounge",
+    "airportCode": "MRU",
+    "city": "Plaine Magnien",
+    "country": "Maurício",
+    "terminal": "Terminal principal",
+    "horarios": "05:00–00:00",
+    "localizacaoFisica": "Virar à direita depois da loja MDFP, na área internacional.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_mex_the_centurion_lounge",
+    "name": "The Centurion Lounge",
+    "airportCode": "MEX",
+    "city": "Cidade do México",
+    "country": "México",
+    "terminal": "Terminal 2",
+    "horarios": "05:00–23:00",
+    "localizacaoFisica": "Depois da inspeção, subir ao mezanino e seguir o corredor até as escadas.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_ktm_horizon_lounge_by_soaltee",
+    "name": "Horizon Lounge by Soaltee",
+    "airportCode": "KTM",
+    "city": "Catmandu",
+    "country": "Nepal",
+    "terminal": "Internacional",
+    "horarios": "06:00–01:00",
+    "localizacaoFisica": "Entre a imigração e a inspeção de segurança.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_los_the_gabfol_lounge",
+    "name": "The Gabfol Lounge",
+    "airportCode": "LOS",
+    "city": "Lagos",
+    "country": "Nigéria",
+    "terminal": "Doméstico",
+    "horarios": "07:00–17:00",
+    "localizacaoFisica": "Ala Arik Air, à esquerda depois dos controles. Saídas domésticas do terminal central 1.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_akl_strata_lounge",
+    "name": "Strata Lounge",
+    "airportCode": "AKL",
+    "city": "Auckland",
+    "country": "Nova Zelândia",
+    "terminal": "Internacional",
+    "horarios": "04:30–00:30",
+    "localizacaoFisica": "Área restrita de embarque internacional, piso 2.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_chc_manaia_lounge",
+    "name": "Manaia Lounge",
+    "airportCode": "CHC",
+    "city": "Christchurch",
+    "country": "Nova Zelândia",
+    "terminal": "Internacional",
+    "horarios": "Seg 04:15–18:00 20:30–23:59 00:00–00:30 / Ter 04:15–22:00 / Qua 04:15–18:00 20:30–23:59 00:00–00:30 / Qui 04:15–22:00 / Sex 04:15–18:00 20:30–22:00 / Sáb 04:15–22:00 / Dom 04:15–18:00 20:30–23:59 00:00–00:30",
+    "localizacaoFisica": "Embarque internacional, em frente ao portão 29.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_mct_primeclass_lounge",
+    "name": "Primeclass Lounge",
+    "airportCode": "MCT",
+    "city": "Mascate",
+    "country": "Omã",
+    "terminal": "Terminal principal",
+    "horarios": "24h",
+    "localizacaoFisica": "Embarque internacional, 5º andar após o controle de passaportes.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_ams_the_centurion_lounge",
+    "name": "The Centurion Lounge",
+    "airportCode": "AMS",
+    "city": "Amsterdã",
+    "country": "Países Baixos",
+    "terminal": "Terminal principal",
+    "horarios": "06:00–21:30",
+    "localizacaoFisica": "Entre os píeres E e F, 2º piso, sala 50, área não Schengen.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_khi_prestige_lounge",
+    "name": "Prestige Lounge",
+    "airportCode": "KHI",
+    "city": "Karachi",
+    "country": "Paquistão",
+    "terminal": "Doméstico",
+    "horarios": "24h",
+    "localizacaoFisica": "Satélite doméstico, 1º andar após o último controle, perto do portão 12.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_asu_vip_gold",
+    "name": "VIP Gold",
+    "airportCode": "ASU",
+    "city": "Assunção",
+    "country": "Paraguai",
+    "terminal": "Terminal principal",
+    "horarios": "24h",
+    "localizacaoFisica": "Após a segurança e a imigração, entre os portões 3 e 4.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_waw_preludium_lounge",
+    "name": "Preludium Lounge",
+    "airportCode": "WAW",
+    "city": "Varsóvia",
+    "country": "Polônia",
+    "terminal": "Terminal A",
+    "horarios": "05:00–22:00",
+    "localizacaoFisica": "Área Schengen, piso 0, junto aos portões 34 e 35.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_opo_ana_lounge_porto",
+    "name": "ANA Lounge Porto",
+    "airportCode": "OPO",
+    "city": "Porto",
+    "country": "Portugal",
+    "terminal": "Terminal principal",
+    "horarios": "04:00–21:00",
+    "localizacaoFisica": "Após a inspeção, no 3º piso, perto dos portões 31 e 32.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_nbo_turkish_airlines_star_alliance_lounge",
+    "name": "Turkish Airlines Star Alliance Lounge",
+    "airportCode": "NBO",
+    "city": "Nairóbi",
+    "country": "Quênia",
+    "terminal": "Terminal 1E",
+    "horarios": "24h",
+    "localizacaoFisica": "Corredor entre os portões 13 e 4. Somente embarques internacionais.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_edi_turkish_airlines_lounge_by_plaza_premium_group_gate_16",
+    "name": "Turkish Airlines Lounge by Plaza Premium Group (Gate 16)",
+    "airportCode": "EDI",
+    "city": "Edimburgo",
+    "country": "Reino Unido",
+    "terminal": "Terminal principal",
+    "horarios": "04:00–22:00",
+    "localizacaoFisica": "1º piso, perto do portão 16, por escada ou elevador.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_puj_vip_lounge_departures_a5_6",
+    "name": "VIP Lounge (Departures - A5/6)",
+    "airportCode": "PUJ",
+    "city": "Punta Cana",
+    "country": "República Dominicana",
+    "terminal": "Terminal A",
+    "horarios": "11:00–18:30",
+    "localizacaoFisica": "Após os controles, próximo a A5 e A6.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_beg_business_club",
+    "name": "Business Club",
+    "airportCode": "BEG",
+    "city": "Belgrado",
+    "country": "Sérvia",
+    "terminal": "Terminal 2",
+    "horarios": "06:00–22:00",
+    "localizacaoFisica": "Depois dos passaportes, à direita, perto de A4.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_cmb_palm_strip_lounge",
+    "name": "Palm Strip Lounge",
+    "airportCode": "CMB",
+    "city": "Colombo",
+    "country": "Sri Lanka",
+    "terminal": "Terminal principal",
+    "horarios": "24h",
+    "localizacaoFisica": "1º andar, embarque internacional após a segurança.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_arn_aspire_lounge_schengen",
+    "name": "Aspire Lounge (Schengen)",
+    "airportCode": "ARN",
+    "city": "Estocolmo",
+    "country": "Suécia",
+    "terminal": "Terminal 5",
+    "horarios": "04:30–20:00",
+    "localizacaoFisica": "Píer E, 1º andar, área Schengen, perto de E1.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_gva_marhaba_lounge",
+    "name": "Marhaba Lounge",
+    "airportCode": "GVA",
+    "city": "Genebra",
+    "country": "Suíça",
+    "terminal": "Ala leste",
+    "horarios": "Seg 06:30–20:30 / Ter 07:45–20:30 / Qua 06:30–20:30 / Qui 07:45–20:30 / Sex 06:30–20:30 / Sáb 07:45–20:30 / Dom 07:45–20:30",
+    "localizacaoFisica": "Passada a segurança, seguir para C54 e subir ao 1º andar.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_zrh_aspire_lounge",
+    "name": "Aspire Lounge",
+    "airportCode": "ZRH",
+    "city": "Zurique",
+    "country": "Suíça",
+    "terminal": "Terminal principal",
+    "horarios": "06:00–21:00",
+    "localizacaoFisica": "3º andar sobre o portão E52, por escada ou elevador.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_cnx_thai_airways_royal_orchid_lounge",
+    "name": "Thai Airways Royal Orchid Lounge",
+    "airportCode": "CNX",
+    "city": "Chiang Mai",
+    "country": "Tailândia",
+    "terminal": "Doméstico",
+    "horarios": "07:30–21:30",
+    "localizacaoFisica": "2º andar do embarque doméstico, em frente ao portão 3.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_hkt_the_coral_executive_lounge",
+    "name": "The Coral Executive Lounge",
+    "airportCode": "HKT",
+    "city": "Phuket",
+    "country": "Tailândia",
+    "terminal": "Internacional",
+    "horarios": "09:00–00:00",
+    "localizacaoFisica": "Depois dos controles de segurança, 4º andar.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_tpe_oriental_club_lounge",
+    "name": "Oriental Club Lounge",
+    "airportCode": "TPE",
+    "city": "Taipé",
+    "country": "Taiwan",
+    "terminal": "Terminal 2",
+    "horarios": "24h",
+    "localizacaoFisica": "Área de embarque internacional no nível 4.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_dar_plaza_premium_lounge",
+    "name": "Plaza Premium Lounge",
+    "airportCode": "DAR",
+    "city": "Dar es Salaam",
+    "country": "Tanzânia",
+    "terminal": "Terminal 3",
+    "horarios": "24h",
+    "localizacaoFisica": "Próximo ao portão 6. Internacional e trânsito.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_prg_erste_premier_lounge",
+    "name": "Erste Premier Lounge",
+    "airportCode": "PRG",
+    "city": "Praga",
+    "country": "Tchéquia",
+    "terminal": "Terminal 1",
+    "horarios": "05:30–22:00",
+    "localizacaoFisica": "Após o controle de passaportes, subir ao nível 1. Antiga Mastercard Lounge.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_tun_privilege_lounge_tunis",
+    "name": "Privilege Lounge Tunis",
+    "airportCode": "TUN",
+    "city": "Túnis",
+    "country": "Tunísia",
+    "terminal": "Terminal 1",
+    "horarios": "24h",
+    "localizacaoFisica": "1º andar após a imigração, perto do Duty Free.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_saw_plaza_premium_lounge_marmara",
+    "name": "Plaza Premium Lounge - Marmara",
+    "airportCode": "SAW",
+    "city": "Istambul",
+    "country": "Turquia",
+    "terminal": "Internacional",
+    "horarios": "24h",
+    "localizacaoFisica": "Piso de embarque internacional, próximo ao portão 205-B.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_ebb_karibuni_lounge",
+    "name": "Karibuni Lounge",
+    "airportCode": "EBB",
+    "city": "Entebbe",
+    "country": "Uganda",
+    "terminal": "Internacional",
+    "horarios": "24h",
+    "localizacaoFisica": "Extremidade da área internacional, junto aos portões de embarque.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_tas_anjir_business_lounge",
+    "name": "Anjir Business Lounge",
+    "airportCode": "TAS",
+    "city": "Tashkent",
+    "country": "Uzbequistão",
+    "terminal": "Terminal 2",
+    "horarios": "24h",
+    "localizacaoFisica": "2º andar, junto aos portões B5 a B11. Internacional e trânsito.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_han_sh_premium_lounge_ha_noi_3",
+    "name": "SH Premium Lounge Ha Noi 3",
+    "airportCode": "HAN",
+    "city": "Hanói",
+    "country": "Vietnã",
+    "terminal": "Terminal 2",
+    "horarios": "06:00–02:00 (+1 dia)",
+    "localizacaoFisica": "Ala oeste, 4º andar, perto do portão 37.",
+    "classification": "INTERNACIONAL"
   }
 ]

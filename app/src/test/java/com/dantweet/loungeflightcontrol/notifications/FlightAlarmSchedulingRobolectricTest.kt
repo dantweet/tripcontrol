@@ -70,8 +70,8 @@ class FlightAlarmSchedulingRobolectricTest {
     )
 
     private companion object {
-        /** 4 alertas; as 2 consultas de portão estão inativas (GateFeature.ENABLED = false). */
-        const val ALERTS_PER_FLIGHT = 4
+        /** 4 alertas + 2 consultas de portão (antes de "ir para o aeroporto" e de "Embarque aberto"). */
+        const val ALERTS_PER_FLIGHT = 6
     }
 
     // AJUSTE (Retrospectiva do ano): o alarme anual da retrospectiva, que a reconciliação

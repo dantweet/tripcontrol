@@ -814,6 +814,7 @@
     <string name="flight_form_miles_amount">Valor Pago em Milhas</string>
     <string name="flight_form_seat">Assento</string>
     <string name="flight_form_gate">Portão</string>
+    <string name="flight_card_gate">Portão %1$s</string>
     <string name="flight_form_search_button">Buscar voo</string>
     <string name="flight_form_searching">Consultando voo…</string>
     <string name="flight_form_found">Voo encontrado! Campos preenchidos automaticamente.</string>
@@ -922,12 +923,15 @@
     <string name="notif_checkin_open_body">O check-in do voo %1$s %2$s (%3$s→%4$s) abriu. Faça agora!</string>
     <string name="notif_airport_title">Hora de ir para o aeroporto</string>
     <string name="notif_airport_body">Seu voo %1$s %2$s para %3$s decola às %4$s. Está na hora de ir pro aeroporto!</string>
+    <string name="notif_airport_body_gate">Portão %5$s · Seu voo %1$s %2$s para %3$s decola às %4$s. Hora de ir para o aeroporto!</string>
+    <string name="notif_gate_time_hour">%1$02dh</string>
+    <string name="notif_gate_time_hour_minute">%1$02dh%2$02d</string>
     <string name="notif_boarding_open_title">Embarque aberto • %1$s</string>
     <string name="notif_boarding_open_body">%1$s %2$s (%3$s→%4$s) - Embarque aberto. Dirija-se ao portão.</string>
-    <string name="notif_boarding_open_body_gate">%1$s %2$s (%3$s→%4$s) - Embarque aberto. Dirija-se ao portão %5$s.</string>
+    <string name="notif_boarding_open_body_gate">Portão %5$s · Embarque aberto para o voo %1$s %2$s (%3$s → %4$s). Dirija-se ao portão.</string>
     <string name="notif_boarding_closing_title">Embarque encerrando • %1$s</string>
     <string name="notif_boarding_closing_body">Última chamada! Voo %1$s %2$s para %3$s. Embarque encerrando. Corra!</string>
-    <string name="notif_boarding_closing_body_gate">Última chamada! Voo %1$s %2$s para %3$s. Embarque encerrando no portão %4$s. Corra!</string>
+    <string name="notif_boarding_closing_body_gate">Portão %4$s · Última chamada para o voo %1$s %2$s (%3$s)! Embarque encerrando. Corra!</string>
     <string name="notif_bags_title">Prepare as malas</string>
     <string name="notif_bags_body">Você viaja daqui uma semana para %1$s.</string>
 

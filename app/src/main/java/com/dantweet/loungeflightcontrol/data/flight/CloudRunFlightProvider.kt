@@ -13,13 +13,16 @@ class CloudRunFlightProvider : FlightLookupProvider {
     override suspend fun lookup(
         airlineCode: String,
         flightNumber: String,
-        date: LocalDate
+        date: LocalDate,
+        withGate: Boolean
     ): FlightLookupResult? = withContext(Dispatchers.IO) {
         val result = runCatching {
             val urlStr = "$BASE_URL/flight" +
                 "?airlineCode=${URLEncoder.encode(airlineCode, "UTF-8")}" +
                 "&flightNumber=${URLEncoder.encode(flightNumber, "UTF-8")}" +
-                "&date=${URLEncoder.encode(date.toString(), "UTF-8")}"
+                "&date=${URLEncoder.encode(date.toString(), "UTF-8")}" +
+                // AJUSTE (Rodada 07): pede o portão (FlightAware) só quando necessário.
+                (if (withGate) "&withGate=1" else "")
 
             val conn = URL(urlStr).openConnection() as HttpURLConnection
             conn.connectTimeout = 10_000

@@ -19,6 +19,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -28,7 +29,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowAlarmManager
 import java.time.LocalDate
 
-/** AJUSTE (Portão de embarque): regras de decisão, textos e a consulta de 1 min antes. */
+/** AJUSTE (Portão de embarque, Rodada 07): regras de decisão, textos e as consultas de 1 min antes. */
 @RunWith(RobolectricTestRunner::class)
 // "pt" não tem pasta própria: cai em values/ (português), igual ao app em pt-BR.
 @Config(sdk = [34], application = android.app.Application::class, qualifiers = "pt")
@@ -46,7 +47,6 @@ class GateRefreshRobolectricTest {
         context = ApplicationProvider.getApplicationContext()
         db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).allowMainThreadQueries().build()
         db.airlineDao().insert(airline)
-        // Portão inativado no app (GateFeature); aqui ligado para testar a lógica pronta.
         notificationManager = FlightNotificationManager(context, gateEnabled = true)
         refresher = GateRefresher(
             FlightRepository(db.flightDao()),
@@ -62,25 +62,26 @@ class GateRefreshRobolectricTest {
         db.close()
     }
 
-    private fun flight(gate: String? = null, international: Boolean = false) = FlightEntity(
+    private fun flight(gate: String? = null, international: Boolean = false, departure: String = "10:00") = FlightEntity(
         id = "f1", airlineIata = "LA", flightNumber = "LA3456",
         date = LocalDate.now().plusDays(10).toString(),
-        originIata = "GRU", destinationIata = "SDU", departureTimeLocal = "10:00",
+        originIata = "GRU", destinationIata = "SDU", departureTimeLocal = departure,
         isInternational = international, flightType = "IDA", createdAt = 0L, gate = gate
     )
 
     private fun provider(gate: String?) = object : FlightLookupProvider {
         var calls = 0
-        override suspend fun lookup(airlineCode: String, flightNumber: String, date: LocalDate): FlightLookupResult {
+        override suspend fun lookup(airlineCode: String, flightNumber: String, date: LocalDate, withGate: Boolean): FlightLookupResult {
             calls++
             assertEquals("LA", airlineCode)
             assertEquals("3456", flightNumber)
+            assertTrue("a consulta das notificações pede o portão ao servidor", withGate)
             return FlightLookupResult("GRU", "SDU", "10:00", "BR", "BR", gate = gate)
         }
     }
 
     private val failingProvider = object : FlightLookupProvider {
-        override suspend fun lookup(airlineCode: String, flightNumber: String, date: LocalDate): FlightLookupResult? =
+        override suspend fun lookup(airlineCode: String, flightNumber: String, date: LocalDate, withGate: Boolean): FlightLookupResult? =
             throw java.io.IOException("offline")
     }
 
@@ -90,41 +91,47 @@ class GateRefreshRobolectricTest {
         .firstOrNull { it.triggerAtMs == triggerAt && shadowOf(it.operation).savedIntent.hasExtra(FlightAlarmReceiver.EXTRA_BODY) }
         ?.let { shadowOf(it.operation).savedIntent.getStringExtra(FlightAlarmReceiver.EXTRA_BODY) }
 
+    private fun airportAt(f: FlightEntity) = f.departureInstantMillis()!! - 3 * 3_600_000L
     private fun openAt(f: FlightEntity) = f.departureInstantMillis()!! - 50 * 60_000L
     private fun closingAt(f: FlightEntity) = f.departureInstantMillis()!! - 30 * 60_000L
+
+    private val airportSemPortao = "Seu voo LATAM LA3456 para SDU decola às 10:00. Está na hora de ir pro aeroporto!"
+    private val openSemPortao = "LATAM LA3456 (GRU→SDU) - Embarque aberto. Dirija-se ao portão."
+    private val closingSemPortao = "Última chamada! Voo LATAM LA3456 para SDU. Embarque encerrando. Corra!"
 
     // ── Regras puras ───────────────────────────────────────────
 
     @Test
-    fun `embarque aberto usa o portao da API e grava quando muda`() {
-        assertEquals(GateDecision("12", "12"), decideGate(BoardingAlert.OPEN, "N/A", "12"))
-        assertEquals(GateDecision("14", "14"), decideGate(BoardingAlert.OPEN, "12", "14"))
-        assertEquals(GateDecision(null, "12"), decideGate(BoardingAlert.OPEN, "12", "12"))
-        assertEquals("sem API mantém o portão já cadastrado", GateDecision(null, "12"), decideGate(BoardingAlert.OPEN, "12", null))
-        assertEquals(GateDecision(null, null), decideGate(BoardingAlert.OPEN, "N/A", null))
-        assertEquals(GateDecision(null, null), decideGate(BoardingAlert.OPEN, null, " "))
+    fun `aeroporto e embarque aberto usam o portao da API e gravam quando muda`() {
+        for (alert in listOf(BoardingAlert.AIRPORT, BoardingAlert.OPEN)) {
+            assertEquals(GateDecision("12", "12"), decideGate(alert, "N/A", "12"))
+            assertEquals(GateDecision("14", "14"), decideGate(alert, "12", "14"))
+            assertEquals(GateDecision(null, "12"), decideGate(alert, "12", "12"))
+            assertEquals("sem API mantém o portão já salvo", GateDecision(null, "12"), decideGate(alert, "12", null))
+            assertEquals(GateDecision(null, null), decideGate(alert, "N/A", null))
+            assertEquals(GateDecision(null, null), decideGate(alert, null, " "))
+        }
     }
 
     @Test
-    fun `embarque encerrando so mostra o portao quando ele mudou`() {
-        assertEquals(GateDecision("14", "14"), decideGate(BoardingAlert.CLOSING, "12", "14"))
-        assertEquals(GateDecision("12", "12"), decideGate(BoardingAlert.CLOSING, "N/A", "12"))
-        assertEquals(GateDecision(null, null), decideGate(BoardingAlert.CLOSING, "12", "12"))
-        assertEquals(GateDecision(null, null), decideGate(BoardingAlert.CLOSING, "12", null))
-        assertEquals(GateDecision(null, null), decideGate(BoardingAlert.CLOSING, null, "N/A"))
+    fun `embarque encerrando nao consulta e usa o portao salvo`() {
+        assertNull(BoardingAlert.CLOSING.refreshRequestOffset)
+        assertEquals(GateDecision(null, "12"), decideGate(BoardingAlert.CLOSING, "12", "14"))
+        assertEquals(GateDecision(null, null), decideGate(BoardingAlert.CLOSING, "N/A", "12"))
     }
 
     // ── Agendamento ────────────────────────────────────────────
 
     @Test
-    fun `consultas de portao 1 minuto antes, sem mudar os horarios dos alertas`() {
+    fun `consultas so antes de ir para o aeroporto e do embarque aberto`() {
+        assertEquals("o app sai com o portão ligado", true, GateFeature.ENABLED)
         val f = flight()
         notificationManager.scheduleAlertsForFlight(f, airline)
         val times = alarms().map { it.triggerAtMs }.toSet()
         val dep = f.departureInstantMillis()!!
         val expected = setOf(
-            dep - 48 * 3_600_000L, dep - 3 * 3_600_000L, openAt(f), closingAt(f),
-            openAt(f) - 60_000L, closingAt(f) - 60_000L
+            dep - 48 * 3_600_000L, airportAt(f), openAt(f), closingAt(f),
+            airportAt(f) - 60_000L, openAt(f) - 60_000L
         )
         assertEquals(expected, times)
 
@@ -133,77 +140,130 @@ class GateRefreshRobolectricTest {
     }
 
     @Test
-    fun `textos de embarque com e sem portao`() {
+    fun `voo internacional consulta 4h01 e 81 min antes`() {
+        val f = flight(international = true)
+        notificationManager.scheduleAlertsForFlight(f, airline)
+        val dep = f.departureInstantMillis()!!
+        val times = alarms().map { it.triggerAtMs }.toSet()
+        assertTrue(dep - 4 * 3_600_000L - 60_000L in times)
+        assertTrue(dep - 80 * 60_000L - 60_000L in times)
+        assertTrue("sem consulta antes do embarque encerrando", dep - 50 * 60_000L - 60_000L !in times)
+    }
+
+    @Test
+    fun `textos com o portao salvo, inclusive no embarque encerrando`() {
         val f = flight(gate = "12")
         notificationManager.scheduleAlertsForFlight(f, airline)
-        assertEquals("LATAM LA3456 (GRU→SDU) - Embarque aberto. Dirija-se ao portão 12.", bodyAt(openAt(f)))
-        assertEquals("Última chamada! Voo LATAM LA3456 para SDU. Embarque encerrando. Corra!", bodyAt(closingAt(f)))
+        assertEquals("Portão 12 · Seu voo LATAM LA3456 para SDU decola às 10h. Hora de ir para o aeroporto!", bodyAt(airportAt(f)))
+        assertEquals("Portão 12 · Embarque aberto para o voo LATAM LA3456 (GRU → SDU). Dirija-se ao portão.", bodyAt(openAt(f)))
+        assertEquals("Portão 12 · Última chamada para o voo LATAM LA3456 (SDU)! Embarque encerrando. Corra!", bodyAt(closingAt(f)))
 
         notificationManager.cancelAlertsForFlight(f.id)
         val semPortao = flight(gate = "N/A")
         notificationManager.scheduleAlertsForFlight(semPortao, airline)
-        assertEquals("LATAM LA3456 (GRU→SDU) - Embarque aberto. Dirija-se ao portão.", bodyAt(openAt(semPortao)))
+        assertEquals(airportSemPortao, bodyAt(airportAt(semPortao)))
+        assertEquals(openSemPortao, bodyAt(openAt(semPortao)))
+        assertEquals(closingSemPortao, bodyAt(closingAt(semPortao)))
     }
 
     @Test
-    fun `com o portao inativo nao ha consultas e os textos saem sem numero`() {
-        assertEquals("o app sai com o portão desligado", false, GateFeature.ENABLED)
-        val off = FlightNotificationManager(context)
+    fun `rodada 08 - horario com minutos no texto com portao e sem portao inalterado`() {
+        val f = flight(gate = "5", departure = "09:35")
+        notificationManager.scheduleAlertsForFlight(f, airline)
+        assertEquals("Portão 5 · Seu voo LATAM LA3456 para SDU decola às 09h35. Hora de ir para o aeroporto!", bodyAt(airportAt(f)))
+
+        notificationManager.cancelAlertsForFlight(f.id)
+        val semPortao = flight(departure = "09:35")
+        notificationManager.scheduleAlertsForFlight(semPortao, airline)
+        assertEquals("Seu voo LATAM LA3456 para SDU decola às 09:35. Está na hora de ir pro aeroporto!", bodyAt(airportAt(semPortao)))
+    }
+
+    @Test
+    @Config(qualifiers = "en")
+    fun `rodada 08 - textos com portao em ingles`() {
+        val f = flight(gate = "5", departure = "09:00")
+        notificationManager.scheduleAlertsForFlight(f, airline)
+        assertEquals("Gate 5 · Your flight LATAM LA3456 to SDU departs at 9:00. Time to head to the airport!", bodyAt(airportAt(f)))
+        assertEquals("Gate 5 · Boarding open for flight LATAM LA3456 (GRU → SDU). Please proceed to the gate.", bodyAt(openAt(f)))
+        assertEquals("Gate 5 · Last call for flight LATAM LA3456 (SDU)! Boarding is closing. Hurry!", bodyAt(closingAt(f)))
+    }
+
+    @Test
+    @Config(qualifiers = "es")
+    fun `rodada 08 - textos com portao em espanhol`() {
+        val f = flight(gate = "5", departure = "09:35")
+        notificationManager.scheduleAlertsForFlight(f, airline)
+        assertEquals("Puerta 5 · Su vuelo LATAM LA3456 a SDU despega a las 09h35. ¡Hora de ir al aeropuerto!", bodyAt(airportAt(f)))
+        assertEquals("Puerta 5 · Embarque abierto para el vuelo LATAM LA3456 (GRU → SDU). Diríjase a la puerta.", bodyAt(openAt(f)))
+        assertEquals("Puerta 5 · ¡Última llamada para el vuelo LATAM LA3456 (SDU)! Embarque cerrando. ¡Apúrese!", bodyAt(closingAt(f)))
+    }
+
+    @Test
+    fun `com o portao desligado nao ha consultas e os textos saem sem numero`() {
+        val off = FlightNotificationManager(context, gateEnabled = false)
         val f = flight(gate = "12")
         off.scheduleAlertsForFlight(f, airline)
         assertEquals("só os 4 alertas de sempre", 4, alarms().size)
-        assertEquals("LATAM LA3456 (GRU→SDU) - Embarque aberto. Dirija-se ao portão.", bodyAt(openAt(f)))
-        assertEquals("Última chamada! Voo LATAM LA3456 para SDU. Embarque encerrando. Corra!", bodyAt(closingAt(f)))
-
-        // Consulta que a v3.3.75 já tinha agendado é cancelada junto com os alertas.
-        notificationManager.scheduleAlertsForFlight(f, airline)
-        off.cancelAlertsForFlight(f.id)
-        assertEquals(0, alarms().size)
+        assertEquals(airportSemPortao, bodyAt(airportAt(f)))
+        assertEquals(openSemPortao, bodyAt(openAt(f)))
+        assertEquals(closingSemPortao, bodyAt(closingAt(f)))
     }
 
-    // ── Consulta de 1 min antes ────────────────────────────────
+    // ── Consultas de 1 min antes ───────────────────────────────
 
     @Test
-    fun `antes do embarque aberto atualiza o cadastro e o texto do alerta`() = runBlocking {
-        val f = flight(gate = "N/A")
+    fun `antes de ir para o aeroporto grava o portao e atualiza este e os alertas seguintes`() = runBlocking {
+        val f = flight()
         db.flightDao().insert(f)
         notificationManager.scheduleAlertsForFlight(f, airline)
-        val api = provider("12")
+        val api = provider("5")
 
-        refresher.refresh(f.id, BoardingAlert.OPEN, api)
+        refresher.refresh(f.id, BoardingAlert.AIRPORT, api)
 
         assertEquals(1, api.calls)
-        assertEquals("12", db.flightDao().getById(f.id)!!.gate)
-        assertEquals("LATAM LA3456 (GRU→SDU) - Embarque aberto. Dirija-se ao portão 12.", bodyAt(openAt(f)))
-        assertEquals("o alerta continua único e no mesmo horário", 6, alarms().size)
+        assertEquals("5", db.flightDao().getById(f.id)!!.gate)
+        assertEquals("Portão 5 · Seu voo LATAM LA3456 para SDU decola às 10h. Hora de ir para o aeroporto!", bodyAt(airportAt(f)))
+        assertEquals("Portão 5 · Embarque aberto para o voo LATAM LA3456 (GRU → SDU). Dirija-se ao portão.", bodyAt(openAt(f)))
+        assertEquals("Portão 5 · Última chamada para o voo LATAM LA3456 (SDU)! Embarque encerrando. Corra!", bodyAt(closingAt(f)))
+        assertEquals("os alertas continuam únicos e nos mesmos horários", 6, alarms().size)
     }
 
     @Test
-    fun `antes do embarque encerrando mostra o portao so se mudou`() = runBlocking {
-        val f = flight(gate = "12")
+    fun `antes do embarque aberto consulta de novo e troca o portao salvo`() = runBlocking {
+        val f = flight(gate = "5")
         db.flightDao().insert(f)
         notificationManager.scheduleAlertsForFlight(f, airline)
 
-        refresher.refresh(f.id, BoardingAlert.CLOSING, provider("12"))
-        assertEquals("Última chamada! Voo LATAM LA3456 para SDU. Embarque encerrando. Corra!", bodyAt(closingAt(f)))
+        refresher.refresh(f.id, BoardingAlert.OPEN, provider("7"))
 
-        refresher.refresh(f.id, BoardingAlert.CLOSING, provider("15"))
-        assertEquals("15", db.flightDao().getById(f.id)!!.gate)
-        assertEquals("Última chamada! Voo LATAM LA3456 para SDU. Embarque encerrando no portão 15. Corra!", bodyAt(closingAt(f)))
+        assertEquals("7", db.flightDao().getById(f.id)!!.gate)
+        assertEquals("Portão 7 · Embarque aberto para o voo LATAM LA3456 (GRU → SDU). Dirija-se ao portão.", bodyAt(openAt(f)))
+        assertEquals("Portão 7 · Última chamada para o voo LATAM LA3456 (SDU)! Embarque encerrando. Corra!", bodyAt(closingAt(f)))
     }
 
     @Test
-    fun `falha na API mantem o cadastro e o texto sem informacao nova`() = runBlocking {
-        val f = flight(gate = "N/A")
+    fun `embarque encerrando nunca consulta a API`() = runBlocking {
+        val f = flight(gate = "5")
+        db.flightDao().insert(f)
+        val api = provider("9")
+        refresher.refresh(f.id, BoardingAlert.CLOSING, api)
+        assertEquals(0, api.calls)
+        assertEquals("5", db.flightDao().getById(f.id)!!.gate)
+    }
+
+    @Test
+    fun `falha na API mantem o cadastro e os textos sem informacao nova`() = runBlocking {
+        val f = flight()
         db.flightDao().insert(f)
         notificationManager.scheduleAlertsForFlight(f, airline)
 
-        refresher.refresh(f.id, BoardingAlert.OPEN, failingProvider)
-        refresher.refresh(f.id, BoardingAlert.CLOSING, provider(null))
+        refresher.refresh(f.id, BoardingAlert.AIRPORT, failingProvider)
+        refresher.refresh(f.id, BoardingAlert.OPEN, provider(null))
 
-        assertEquals("N/A", db.flightDao().getById(f.id)!!.gate)
-        assertEquals("LATAM LA3456 (GRU→SDU) - Embarque aberto. Dirija-se ao portão.", bodyAt(openAt(f)))
-        assertEquals("Última chamada! Voo LATAM LA3456 para SDU. Embarque encerrando. Corra!", bodyAt(closingAt(f)))
+        assertNull(db.flightDao().getById(f.id)!!.gate)
+        assertEquals(airportSemPortao, bodyAt(airportAt(f)))
+        assertEquals(openSemPortao, bodyAt(openAt(f)))
+        assertEquals(closingSemPortao, bodyAt(closingAt(f)))
     }
 
     @Test

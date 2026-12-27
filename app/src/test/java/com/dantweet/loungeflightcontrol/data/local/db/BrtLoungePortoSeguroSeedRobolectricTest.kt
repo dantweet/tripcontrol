@@ -45,7 +45,7 @@ class BrtLoungePortoSeguroSeedRobolectricTest {
         assertEquals("Porto Seguro", lounge.city)
         assertEquals("Brasil", lounge.country)
         assertEquals("Doméstico", lounge.terminal)
-        assertEquals("07h às 20h", lounge.horarios)
+        assertEquals("07:00–19:00", lounge.horarios)
         assertEquals(
             "Lado externo/terra, em frente ao terminal, do outro lado da Estrada do Aeroporto. Necessário sair do terminal para acessá-la.",
             lounge.localizacaoFisica
@@ -61,10 +61,10 @@ class BrtLoungePortoSeguroSeedRobolectricTest {
     }
 
     @Test
-    fun `the new lounge has exactly the six requested amenities`() {
+    fun `the lounge has the eight amenities of the audited catalog (Rodada 07)`() {
         val amenities = loader.loadLoungeAmenities().filter { it.loungeId == loungeId }.map { it.amenityType }
-        assertEquals(setOf("wifi", "food", "bar", "quiet", "coffee", "business"), amenities.toSet())
-        assertEquals("no duplicate amenity cross-refs", 6, amenities.size)
+        assertEquals(setOf("wifi", "food", "bar", "coffee", "shower", "quiet", "business", "kids"), amenities.toSet())
+        assertEquals("no duplicate amenity cross-refs", 8, amenities.size)
     }
 
     @Test
@@ -131,7 +131,7 @@ class BrtLoungePortoSeguroSeedRobolectricTest {
         assertFalse("must be a standard lounge, never editable as a custom one", sala!!.isCustom)
         assertEquals("BPS", sala.codigoIATA)
         assertEquals("Doméstico", sala.terminal)
-        assertEquals("07h às 20h", sala.horarios)
+        assertEquals("07:00–19:00", sala.horarios)
         assertEquals("NACIONAL", sala.classificacao)
 
         // Cidade/Estado/País: resolved from the real bundled cities.json (unique
@@ -144,7 +144,7 @@ class BrtLoungePortoSeguroSeedRobolectricTest {
         assertEquals(setOf("priority_pass", "loungekey", "dragon_pass"), programs.toSet())
 
         val amenities = db.salaVipDao().getAllAmenities().filter { it.salaVipId == loungeId }.map { it.tipo }
-        assertEquals(setOf("wifi", "food", "bar", "quiet", "coffee", "business"), amenities.toSet())
+        assertEquals(setOf("wifi", "food", "bar", "coffee", "shower", "quiet", "business", "kids"), amenities.toSet())
     }
 
     @Test
@@ -159,7 +159,7 @@ class BrtLoungePortoSeguroSeedRobolectricTest {
         assertEquals(3, programs.size)
 
         val amenities = db.salaVipDao().getAllAmenities().filter { it.salaVipId == loungeId }
-        assertEquals(6, amenities.size)
+        assertEquals(8, amenities.size)
     }
 
     @Test

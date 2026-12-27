@@ -6,7 +6,10 @@ interface FlightLookupProvider {
     suspend fun lookup(
         airlineCode: String,
         flightNumber: String,
-        date: LocalDate
+        date: LocalDate,
+        /** AJUSTE (Rodada 07): true só nas consultas de portão das notificações
+         *  (o servidor então consulta a FlightAware); a busca do cadastro usa false. */
+        withGate: Boolean = false
     ): FlightLookupResult?
 }
 

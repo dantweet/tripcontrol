@@ -39,29 +39,29 @@ class Round04LoungesSeedRobolectricTest {
 
     private val expected = listOf(
         Expected("seed_gru_nubank_ultravioleta_t3", "Nubank Ultravioleta Lounge", "GRU", "São Paulo", "São Paulo", "T3", "06:00–23:00",
-            "Próximo ao portão 329", "INTERNACIONAL", setOf("nubank_lounge"),
-            setOf("wifi", "food", "bar", "coffee", "business", "quiet", "kids")),
+            "Embarque internacional do Terminal 3, perto do portão 329.", "INTERNACIONAL", setOf("nubank_lounge"),
+            setOf("wifi", "food", "bar", "coffee", "quiet", "business", "kids")),
         Expected("seed_for_inter_lounge", "Inter Lounge", "FOR", "Fortaleza", "Ceará", "Terminal 1 Doméstico", "06:00–22:00",
-            "Sala de embarque doméstico, em frente ao portão 12", "NACIONAL", setOf("inter"),
-            setOf("wifi", "food", "bar", "coffee", "business", "quiet", "shower", "kids")),
-        Expected("seed_gru_casa_bb_t3", "Casa BB", "GRU", "São Paulo", "São Paulo", "T3", "24h",
-            "Área de embarque internacional, mezanino, acesso em frente ao Duty Free", "INTERNACIONAL", setOf("banco_do_brasil"),
-            setOf("wifi", "food", "bar", "business", "quiet")),
+            "Embarque doméstico, em frente ao portão 12.", "NACIONAL", setOf("inter"),
+            setOf("wifi", "food", "bar", "coffee", "shower", "quiet", "business", "kids")),
+        Expected("seed_gru_casa_bb_t3", "Casa BB", "GRU", "São Paulo", "São Paulo", "Terminal 3", "24h",
+            "Mezanino do Terminal 3, embarque internacional.", "INTERNACIONAL", setOf("banco_do_brasil"),
+            setOf("wifi", "food", "bar", "quiet", "business")),
         Expected("seed_cgh_w_premium_lounge_congonhas", "W Premium Lounge Congonhas", "CGH", "São Paulo", "São Paulo", "Doméstico", "04:00–23:00",
-            "Mezanino, antes da segurança, à esquerda das escadas rolantes que levam ao raio-x", "NACIONAL", setOf("dragon_pass"),
+            "Área pública, ao lado de Achados e Perdidos.", "NACIONAL", setOf("dragon_pass"),
             setOf("wifi", "food", "bar", "business")),
         Expected("seed_gru_pedra_preta_itau_t3", "Sala Pedra Preta (Itaú)", "GRU", "São Paulo", "São Paulo", "T3", "24h",
             "Área internacional, após a segurança e o controle de passaportes", "INTERNACIONAL", setOf("itau"),
-            setOf("wifi", "food", "bar", "business", "quiet", "shower", "kids")),
+            setOf("wifi", "food", "bar", "shower", "quiet", "business", "kids")),
         Expected("seed_sdu_harmony_lounge", "Harmony Lounge Santos Dumont", "SDU", "Rio de Janeiro", "Rio de Janeiro", "Doméstico", "05:30–21:00",
-            "1º pavimento, lado direito, antes da inspeção de segurança", "NACIONAL", setOf("dragon_pass"),
-            setOf("wifi", "food", "bar", "coffee", "business", "quiet")),
+            "1º pavimento, à direita, antes da inspeção de segurança.", "NACIONAL", setOf("dragon_pass"),
+            setOf("wifi", "food", "bar", "coffee", "quiet", "business")),
         Expected("seed_sjp_zenith_vip_lounge", "Zenith VIP Lounge", "SJP", "São José do Rio Preto", "São Paulo", "Terminal principal", "06:00–22:00",
-            "Térreo, área pública, antes da segurança, em frente aos balcões de check-in, à esquerda", "NACIONAL", setOf("dragon_pass"),
-            setOf("food", "business", "quiet")),
+            "Antes da segurança, à esquerda, em frente aos balcões de check-in.", "NACIONAL", setOf("dragon_pass"),
+            setOf("wifi", "food", "quiet", "business")),
         Expected("seed_ssa_amani_lounge", "Amaní Lounge", "SSA", "Salvador", "Bahia", "Pós-embarque", "08:00–00:00",
-            "1º piso, após a inspeção de segurança, sentido portões 18 a 26", "NACIONAL", setOf("dragon_pass"),
-            setOf("food", "bar", "coffee", "business", "quiet", "shower"))
+            "1º piso, depois da segurança, na direção dos portões 18 a 26.", "NACIONAL", setOf("dragon_pass"),
+            setOf("wifi", "food", "bar", "coffee", "shower", "quiet", "business"))
     )
 
     private val newPrograms = mapOf(
@@ -118,7 +118,7 @@ class Round04LoungesSeedRobolectricTest {
     @Test
     fun `seed real traz as 8 salas novas com os dados informados`() {
         val lounges = loader.loadLounges()
-        assertEquals(127, lounges.size)
+        assertEquals(264, lounges.size)
         assertEquals("ids sem duplicata", lounges.size, lounges.map { it.id }.toSet().size)
         val byId = lounges.associateBy { it.id }
         expected.forEach { e ->
@@ -220,7 +220,7 @@ class Round04LoungesSeedRobolectricTest {
     }
 
     @Test
-    fun `instalacao nova recebe os 11 programas e as 127 salas`() = runBlocking {
+    fun `instalacao nova recebe os 11 programas e as 264 salas`() = runBlocking {
         userPreferences.setOnboarded(false)
         userPreferences.setProgramsSeedVersion(0)
         userPreferences.setSalasSeedVersion(0)
@@ -230,7 +230,7 @@ class Round04LoungesSeedRobolectricTest {
         seeder.seedIfNeeded()
 
         assertEquals(11, db.programDao().getAllList().size)
-        assertEquals(127, db.salaVipDao().getAllList().count { !it.isCustom })
+        assertEquals(264, db.salaVipDao().getAllList().count { !it.isCustom })
     }
 
     @Test

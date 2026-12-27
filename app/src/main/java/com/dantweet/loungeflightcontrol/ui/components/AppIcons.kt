@@ -49,6 +49,7 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Error
 import androidx.compose.material.icons.rounded.EventSeat
+import androidx.compose.material.icons.rounded.MeetingRoom
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.Flight
@@ -128,6 +129,7 @@ object AppIcons {
     val FlightTakeoff = Icons.Rounded.FlightTakeoff
     val FlightLand = Icons.Rounded.FlightLand
     val Seat = Icons.Rounded.EventSeat
+    val Gate = Icons.Rounded.MeetingRoom
     val Luggage = Icons.Rounded.Luggage
     val Schedule = Icons.Rounded.Schedule
     val CalendarToday = Icons.Rounded.CalendarToday

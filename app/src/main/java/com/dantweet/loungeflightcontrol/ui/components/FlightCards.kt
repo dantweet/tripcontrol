@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import com.dantweet.loungeflightcontrol.R
 import com.dantweet.loungeflightcontrol.data.local.entity.AirlineEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.FlightEntity
+import com.dantweet.loungeflightcontrol.data.local.entity.normalizeGate
 import com.dantweet.loungeflightcontrol.data.local.entity.TravelEntity
 import com.dantweet.loungeflightcontrol.domain.util.formatCityStateCountry
 import com.dantweet.loungeflightcontrol.domain.util.isCheckinOpen
@@ -515,7 +516,7 @@ private fun TripDetail(icon: androidx.compose.ui.graphics.vector.ImageVector, te
 
 /**
  * Back face of a flight card: linked trip name/destination, departure →
- * arrival times, trip period and seat — all values already exist elsewhere
+ * arrival times, trip period, seat and gate — all values already exist elsewhere
  * in the app (flight + linked travel), nothing new is persisted here.
  *
  * The row structure below is **fixed** — every row is always composed,
@@ -562,7 +563,15 @@ fun FlightCardBack(flight: FlightEntity, travel: TravelEntity?, onGradient: Bool
         HorizontalDivider(thickness = BorderThin, color = dividerColor)
         val period = travel?.let { "${dateTimeFormat.date(it.startDate)} → ${dateTimeFormat.date(it.endDate)}" }.orEmpty()
         BackRow(icon = AppIcons.CalendarToday, text = period, color = subColor)
-        BackRow(icon = AppIcons.Seat, text = flight.seat.orEmpty(), color = subColor)
+        // AJUSTE (Rodada 08): assento à esquerda e portão à direita, na mesma
+        // linha. Sem portão gravado (vazio ou "N/A" antigo) o lado direito
+        // fica vazio — a linha existe sempre, então a altura não muda.
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            BackRow(icon = AppIcons.Seat, text = flight.seat.orEmpty(), color = subColor)
+            normalizeGate(flight.gate)?.let { gate ->
+                BackRow(icon = AppIcons.Gate, text = stringResource(R.string.flight_card_gate, gate), color = subColor)
+            }
+        }
     }
 }
 

@@ -84,6 +84,7 @@ import com.dantweet.loungeflightcontrol.ui.theme.Icon18
 import com.dantweet.loungeflightcontrol.ui.theme.Space4
 import com.dantweet.loungeflightcontrol.ui.theme.Space6
 import com.dantweet.loungeflightcontrol.ui.theme.Space8
+import androidx.compose.ui.text.style.TextAlign
 import com.dantweet.loungeflightcontrol.ui.theme.Space10
 import com.dantweet.loungeflightcontrol.ui.theme.Space12
 import com.dantweet.loungeflightcontrol.ui.theme.Space16
@@ -277,7 +278,10 @@ fun FlightFormScreen(
             }
             Spacer(Modifier.height(Space10))
 
-            // ── 3. Flight number + Buscar voo (Assento/Portão na linha de baixo) ──
+            // ── 3. Número do voo | Assento | Portão | Buscar voo ────────────
+            // AJUSTE (Rodada 07): Portão volta para esta mesma linha, sem linha a
+            // mais. Número do voo fica um pouco mais largo (prefixo da companhia);
+            // Portão é só leitura — preenchido pelas consultas das notificações.
             // AJUSTE (layout Número do voo/Assento/Buscar voo — referência de
             // print do usuário): as três colunas dividem a mesma linha, agora
             // com largura EXATAMENTE igual (weight 1f cada, antes 1.1f/0.9f/1f).
@@ -297,7 +301,7 @@ fun FlightFormScreen(
                 horizontalArrangement = Arrangement.spacedBy(Space8)
             ) {
                 AppTextField(
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    modifier = Modifier.weight(if (GateFeature.ENABLED) 1.2f else 1f).fillMaxHeight(),
                     fillHeight = true,
                     value = form.flightNumberSuffix,
                     onValueChange = { viewModel.setFlightNumberSuffix(it.take(6)) },
@@ -314,40 +318,8 @@ fun FlightFormScreen(
                         }
                     } else null
                 )
-                // Portão inativado (GateFeature): Assento volta para esta linha,
-                // entre Número do voo e Buscar voo, como antes da v3.3.75.
-                if (!GateFeature.ENABLED) {
-                    AppTextField(
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                        fillHeight = true,
-                        value = form.seat,
-                        onValueChange = { viewModel.setSeat(it) },
-                        label = stringResource(R.string.flight_form_seat),
-                        placeholder = "6C",
-                        capitalization = KeyboardCapitalization.Characters
-                    )
-                }
-                FlightSearchButtonColumn(
-                    enabled = form.canLookup,
-                    onClick = { viewModel.triggerManualLookup() },
-                    modifier = Modifier.weight(1f).fillMaxHeight()
-                )
-            }
-            Spacer(Modifier.height(Space10))
-
-            // AJUSTE (Portão de embarque): Assento e Portão lado a lado, 50% cada,
-            // numa linha própria — dividir a coluna do Assento entre Número/Buscar
-            // deixaria cada campo estreito demais para digitar. Ambos opcionais.
-            // Só com o portão ativo (GateFeature).
-            if (GateFeature.ENABLED) Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(IntrinsicSize.Max),
-                verticalAlignment = Alignment.Bottom,
-                horizontalArrangement = Arrangement.spacedBy(Space8)
-            ) {
                 AppTextField(
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    modifier = Modifier.weight(if (GateFeature.ENABLED) 0.8f else 1f).fillMaxHeight(),
                     fillHeight = true,
                     value = form.seat,
                     onValueChange = { viewModel.setSeat(it) },
@@ -355,17 +327,23 @@ fun FlightFormScreen(
                     placeholder = "6C",
                     capitalization = KeyboardCapitalization.Characters
                 )
-                AppTextField(
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                    fillHeight = true,
-                    value = form.gate,
-                    onValueChange = { viewModel.setGate(it) },
-                    label = stringResource(R.string.flight_form_gate),
-                    placeholder = "N/A",
-                    capitalization = KeyboardCapitalization.Characters
+                if (GateFeature.ENABLED) {
+                    AppTextField(
+                        modifier = Modifier.weight(0.8f).fillMaxHeight(),
+                        fillHeight = true,
+                        value = form.gate,
+                        onValueChange = {},
+                        enabled = false,
+                        label = stringResource(R.string.flight_form_gate)
+                    )
+                }
+                FlightSearchButtonColumn(
+                    enabled = form.canLookup,
+                    onClick = { viewModel.triggerManualLookup() },
+                    modifier = Modifier.weight(if (GateFeature.ENABLED) 1.2f else 1f).fillMaxHeight()
                 )
             }
-            if (GateFeature.ENABLED) Spacer(Modifier.height(Space10))
+            Spacer(Modifier.height(Space10))
 
             // ── Lookup status (Loading / Found / Error) ──────────────
             LookupStatusRow(state = form.lookupState)
@@ -898,14 +876,18 @@ private fun FlightSearchButtonColumn(enabled: Boolean, onClick: () -> Unit, modi
                     enabled = enabled,
                     onClick = onClick
                 )
-                .padding(horizontal = Space12, vertical = Space12),
+                // AJUSTE (Rodada 07): com o Portão na mesma linha a coluna fica mais
+                // estreita — menos margem lateral e até 2 linhas, centralizadas, para
+                // "Look up flight"/"Buscar vuelo" não serem cortados.
+                .padding(horizontal = Space8, vertical = Space12),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = stringResource(R.string.flight_form_search_button),
                 style = AppTextStyles.settingsLabel,
                 color = MaterialTheme.colorScheme.primary,
-                maxLines = 1
+                textAlign = TextAlign.Center,
+                maxLines = 2
             )
         }
     }

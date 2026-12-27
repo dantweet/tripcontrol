@@ -32,7 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.dantweet.loungeflightcontrol.notifications.GateFeature
 import com.dantweet.loungeflightcontrol.R
-import com.dantweet.loungeflightcontrol.data.local.entity.GATE_NOT_AVAILABLE
+import com.dantweet.loungeflightcontrol.data.local.entity.normalizeGate
 import com.dantweet.loungeflightcontrol.domain.model.ExpenseCurrency
 import com.dantweet.loungeflightcontrol.domain.util.MoneyFormatter
 import com.dantweet.loungeflightcontrol.domain.util.searchAirports
@@ -182,7 +182,7 @@ fun FlightViewScreen(
                         AppTextField(
                             modifier = Modifier.weight(1f).fillMaxHeight(),
                             fillHeight = true,
-                            value = flight.gate ?: GATE_NOT_AVAILABLE,
+                            value = normalizeGate(flight.gate).orEmpty(),
                             onValueChange = {},
                             enabled = false,
                             label = stringResource(R.string.flight_form_gate)

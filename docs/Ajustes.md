@@ -2,6 +2,179 @@
 
 Registro central das rodadas de ajustes. A rodada mais nova fica no topo; as anteriores ficam abaixo como histórico.
 
+## Rodada 08 (implementada na 4.0.1; base: 4.0.0)
+
+### 1. Novos textos das notificações de embarque quando há portão
+
+**Pedido (exemplo do usuário: GOL 1405, BSB→CGH, 09:00, portão 5):**
+
+| Notificação | Título | Com portão (novo) | Sem portão |
+|---|---|---|---|
+| Hora de ir para o aeroporto | Hora de ir para o aeroporto | Portão 5 · Seu voo GOL 1405 para CGH decola às 09h. Hora de ir para o aeroporto! | Seu voo GOL 1405 para CGH decola às 09:00. Está na hora de ir pro aeroporto! |
+| Embarque aberto | Embarque aberto • 1405 | Portão 5 · Embarque aberto para o voo GOL 1405 (BSB → CGH). Dirija-se ao portão. | GOL 1405 (BSB→CGH) - Embarque aberto. Dirija-se ao portão. |
+| Embarque encerrando | Embarque encerrando • 1405 | Portão 5 · Última chamada para o voo GOL 1405 (CGH)! Embarque encerrando. Corra! | Última chamada! Voo GOL 1405 para CGH. Embarque encerrando. Corra! |
+
+**Funcionamento atual (`values*/strings.xml`, `FlightNotificationManager.boardingAlertBody`):**
+- Com portão, o número fica no fim do texto: "… Está na hora de ir pro aeroporto! Portão 5.", "… Dirija-se ao portão 5." e "… Embarque encerrando no portão 5. Corra!".
+- O horário sai como está gravado no voo (`departureTimeLocal`, "09:00").
+
+**Proposta:**
+- **Só mudam os três textos com portão** (`notif_airport_body_gate`, `notif_boarding_open_body_gate`, `notif_boarding_closing_body_gate`). O número do portão passa para o início, seguido de " · ".
+- **Não mudam:** títulos, textos sem portão, horários dos alertas e quando o portão é consultado.
+- **Horário no texto com portão:** hora cheia sai "09h"; com minutos sai "09h35". Em inglês fica "9:00"/"9:35".
+- **Inglês e espanhol**, na mesma estrutura:
+  - EN: "Gate 5 · Your flight GOL 1405 to CGH departs at 9:00. Time to head to the airport!" / "Gate 5 · Boarding open for flight GOL 1405 (BSB → CGH). Please proceed to the gate." / "Gate 5 · Last call for flight GOL 1405 (CGH)! Boarding is closing. Hurry!"
+  - ES: "Puerta 5 · Su vuelo GOL 1405 a CGH despega a las 09h. ¡Hora de ir al aeropuerto!" / "Puerta 5 · Embarque abierto para el vuelo GOL 1405 (BSB → CGH). Diríjase a la puerta." / "Puerta 5 · ¡Última llamada para el vuelo GOL 1405 (CGH)! Embarque cerrando. ¡Apúrese!"
+- **Testes:** atualizar os que conferem o texto com portão (`GateRefreshRobolectricTest` e afins).
+
+**Decisão do usuário (27/12/2026):** aprovado. Horário "09h"/"09h35"; "Dirija-se ao portão." com ponto final.
+
+### 2. Portão no verso do card do voo
+
+**Pedido:** "Quando toca no card do voo, ele vira e mostra algumas informações, incluir no mesmo padrão o numero do portao quando houver, na mesma linha do assento, só que do lado oposto."
+
+**Funcionamento atual (`ui/components/FlightCards.kt`, `FlightCardBack`):**
+- O verso tem linhas fixas: viagem, local, partida | chegada (lado a lado), período e assento (ícone + valor).
+- As linhas sempre existem, mesmo vazias, para o verso ter sempre a mesma altura.
+- Vale para os dois cards: "Próximo Voo" (fundo em degradê) e "Voos Ativos".
+
+**Proposta:**
+- A linha do assento vira uma linha com dois lados, igual à de partida | chegada: assento à esquerda, portão à direita.
+- Portão: ícone de porta + "Portão 5" (EN "Gate 5", ES "Puerta 5"), com a mesma cor e fonte do assento.
+- Sem portão (nunca consultado, vazio ou o antigo "N/A"): o lado direito fica vazio, sem ícone. A altura do verso não muda.
+- O valor vem do portão gravado no voo, o mesmo que as notificações gravam.
+- **O que não muda:** demais linhas do verso, frente do card, Detalhes do Voo e cadastro.
+- **Testes:** teste de interface do verso com e sem portão.
+
+**Decisão do usuário (27/12/2026):** aprovado, com ícone + "Portão 5".
+
+## Rodada 07 (implementada na 4.0.0; base: 3.3.85)
+
+**Versão desta rodada (decisão do usuário, 27/12/2026):** `4.0.0` (`versionCode` 190), em vez do patch habitual.
+
+### 1. Portão de embarque pela FlightAware AeroAPI
+
+**Pedido:** "Eu criei uma chave secreta com outra api para buscar portão do voo. Está em projects/655957581949/secrets/flightaware_aeroapi. Como seguimos para implementar isso no aplicativo?"
+
+**Funcionamento atual (lido no código):**
+- O portão foi feito na v3.3.75 e desligado na v3.3.76 por `GateFeature.ENABLED = false` (`notifications/GateFeature.kt`), porque a AeroDataBox não informa portão de voos que saem do Brasil.
+- O lado do app está pronto e só desligado:
+  - coluna `flights.gate`;
+  - leitura de `originGate` na resposta do servidor (`CloudRunFlightProvider`);
+  - `GateRefresher`/`GateRefreshReceiver`, que consultam 1 min antes dos alertas de embarque e atualizam o texto da notificação;
+  - campo Portão no cadastro e em Detalhes do Voo.
+- O app só fala com o servidor `lounge-flight-control-api` (Cloud Run). O servidor consulta a AeroDataBox pela RapidAPI. O código do servidor não está neste repositório.
+
+**Proposta:**
+- **Servidor (onde a chave fica):**
+  - o `lounge-flight-control-api` passa a ler o segredo `flightaware_aeroapi` do Secret Manager, montado como variável de ambiente;
+  - ao montar a resposta de `/flight`, consulta a FlightAware AeroAPI (`GET /aeroapi/flights/{companhia+número}`, cabeçalho `x-apikey`), escolhe o voo da data pedida e preenche `originGate` com `gate_origin`;
+  - a AeroDataBox continua como fonte de origem, destino e horários;
+  - se a FlightAware falhar ou não tiver o portão, `originGate` volta vazio, como hoje. A busca do voo nunca quebra por causa do portão.
+- **App:**
+  - religar com `GateFeature.ENABLED = true`;
+  - ajustar os testes que conferem o estado desligado.
+
+  Nenhuma chave vai para o app, o APK ou o Git, e o formato da resposta não muda.
+- **Antes de religar no app:** testar o servidor publicado com voos reais saindo do Brasil (G3, LA, AD, em GRU/BSB/CGH), perto do horário de embarque. Se a FlightAware também não trouxer portão para esses voos, o app fica desligado.
+- **Custo:** a AeroAPI cobra por consulta. Cada voo gera uma consulta no cadastro e uma 1 min antes de cada alerta de embarque.
+- **O que não muda:** horários dos alertas, textos, busca do voo e demais campos.
+
+**Código do servidor (recebido em `dados/Referencias/DadosBrutos/lounge-flight-control-api-main.zip`):**
+- Node 20 + Express, um único `index.js`, com `axios` e `express-rate-limit` (10 consultas/min por IP na rota `/flight`).
+- A rota `/flight` chama a AeroDataBox (`RAPID_API_KEY`) e já devolve `originGate` a partir de `departure.gate`, que vem vazio no Brasil.
+
+**Proposta detalhada no servidor:**
+- Código trazido para o projeto em `backend/flight-api/` (sem `node_modules` e sem `.env`).
+- Nova variável `FLIGHTAWARE_API_KEY`, ligada ao segredo `flightaware_aeroapi` no deploy (`--update-secrets`). Nunca no código.
+- Depois da AeroDataBox responder, a rota consulta `GET https://aeroapi.flightaware.com/aeroapi/flights/{companhia+número}?ident_type=designator&start=…&end=…` (janela do dia local de partida), com o cabeçalho `x-apikey`. Escolhe o voo com a mesma origem (IATA) e a mesma data local de partida, e usa o `gate_origin` dele.
+- Ordem do portão: FlightAware; se vier vazio, o `departure.gate` da AeroDataBox (como hoje); senão `""`.
+- Tempo máximo de 5 s na FlightAware. Erro, falta de chave ou voo não encontrado nela só deixam o portão vazio; o resto da resposta é igual ao de hoje.
+- `/config-check` passa a informar também `flightAwareConfigured` (sim/não, sem a chave).
+- Testes do servidor com respostas simuladas da FlightAware (portão encontrado, vazio, erro, voo de outra data).
+- Deploy feito por você, com o comando que vou entregar. A conta de serviço do Cloud Run precisa de acesso ao segredo.
+
+**Teste da FlightAware (feito pelo usuário em 27/12/2026, G3 1405, saída de BSB):** portão preenchido em todos os voos já realizados de 16 a 27/12 (ex.: 27/12 → portão 5) e vazio em 28 e 29/12, ainda sem portão definido. A FlightAware tem o portão de voos que saem do Brasil. Sem data, a consulta devolve cerca de 14 dias de voos; o servidor filtra pela data pedida usando `start`/`end` (dia local de partida convertido para UTC com o fuso que a AeroDataBox informa). Conferido com `start=2026-12-27T03:00:00Z&end=2026-12-28T03:00:00Z`: voltou só o voo de 27/12, portão 5.
+
+**Ponto de atenção:** o servidor aceita chamada de qualquer um que tenha a URL. O limite de 10/min por IP ajuda, mas não protege a cota paga da FlightAware. Fica registrado, fora desta rodada.
+
+**Decisão do usuário:** a API atual continua buscando os dados do voo, e a FlightAware entra exclusivamente para o portão. Proposta detalhada **aprovada** (27/12/2026).
+
+### 2. Campo Portão na mesma linha de Número do voo e Assento
+
+**Pedido:** "O campo "portão" dentro da tela de voos, deverá ser na mesma linha de "Numero do voo e assento" sem quebrar ou inserir mais uma linha. Ele deverá vir em branco/nao obrigatorio e ser preenchido somente qdo a api trouxer esse dado no cadastro do voo. Quando não trouxer, deixar em branco. Quando a notificação de ir pro aeroporto disparar com o número do portão, ele preenche automaticamente tambem"
+
+**Funcionamento atual (lido no código, layout da v3.3.75 que volta ao religar o portão):**
+- **Novo/Editar voo** (`FlightFormScreen`): linha 1 com Número do voo | Buscar voo; linha 2 (a mais) com Assento | Portão.
+- **Detalhes do voo** (`FlightViewScreen`): Número do voo | Assento | Portão já ficam numa linha só.
+- Quando a busca não traz portão, o cadastro grava e mostra `N/A` (placeholder "N/A" no formulário, "N/A" nos detalhes).
+- O portão só é atualizado sozinho pelas consultas de 1 min antes de "Embarque aberto" e "Embarque encerrando".
+- "Hora de ir para o aeroporto" não consulta nem mostra portão: "Seu voo LATAM 3456 para SDU decola às 14:30. Está na hora de ir pro aeroporto!"
+
+**Proposta:**
+- **Layout (Novo/Editar voo):** uma linha só, com quatro colunas: Número do voo | Assento | Portão | Buscar voo. Mesma altura, mesmo espaçamento; a linha extra deixa de existir. Número do voo um pouco mais largo (prefixo da companhia + número); Assento e Portão mais estreitos (2–3 caracteres).
+- **Valor do campo:** começa em branco e não é obrigatório. Na busca do voo, é preenchido só se o servidor trouxer portão; senão fica em branco. Some o "N/A" do placeholder, do cadastro gravado e dos Detalhes; voos já gravados com "N/A" passam a aparecer em branco.
+- **Atualização automática:** ao disparar uma notificação que consulta o portão, se vier um portão, ele é gravado no voo e aparece no campo.
+- **Detalhes do voo:** layout igual ao de hoje (já em uma linha), só sem o "N/A".
+- **O que não muda:** horários e textos dos alertas de embarque, a busca do voo e os outros campos.
+
+**Decisões (27/12/2026):**
+- **"Hora de ir para o aeroporto" também consulta o portão**, 1 min antes, como os alertas de embarque. Com portão, ele é gravado no voo e o texto ganha o portão no fim: "Seu voo LATAM 3456 para SDU decola às 14:30. Está na hora de ir pro aeroporto! Portão 5." (EN: "… Gate 5."). Sem portão, o texto fica como hoje. Mais uma consulta paga por voo.
+- **Campo Portão só automático:** aparece no cadastro como campo somente leitura (mesmo visual desabilitado dos Detalhes). Só a busca do voo e as consultas das notificações preenchem; quando não há portão, fica em branco.
+
+**Decisão do usuário:** aprovado com as decisões acima.
+
+### 3. Quando o portão é consultado
+
+**Pedido:** "Vamos mudar. A consulta do portão só na notificação 1 min antes de "Hora de ir para o aeroporto" (novo, item 2). E depois consulta novamente na notificação 1 min antes de "Embarque aberto". Na notificação 1 min antes de "Embarque encerrando" usa o portão ja salvo."
+
+**Muda o que foi aprovado nos itens 1 e 2 (vale este item):**
+
+| Momento | Antes (itens 1 e 2) | Agora |
+|---|---|---|
+| Buscar voo no cadastro | consultava portão | **não consulta**; campo fica em branco |
+| 1 min antes de "Hora de ir para o aeroporto" (3h nacional / 4h internacional) | consultava | **consulta**, grava e mostra no texto |
+| 1 min antes de "Embarque aberto" (50/80 min) | consultava | **consulta de novo**, grava se mudou, mostra no texto |
+| "Embarque encerrando" (30/50 min) | consultava 1 min antes | **sem consulta**; usa o portão salvo no voo |
+
+**Proposta:**
+- **Servidor:** a rota `/flight` só chama a FlightAware quando o app pede o portão, com o novo parâmetro `withGate=1`. A busca do cadastro não manda esse parâmetro, então não gasta consulta da FlightAware e volta com `originGate` vazio. Sem o parâmetro, a resposta continua igual à de hoje, inclusive para versões antigas do app.
+- **App:**
+  - o agendamento das consultas de portão passa a ser 1 min antes de "Hora de ir para o aeroporto" e 1 min antes de "Embarque aberto". A de "Embarque encerrando" deixa de existir; uma que já estivesse agendada é cancelada na reconciliação de alarmes;
+  - "Embarque encerrando" usa o portão salvo no voo: com portão, "Última chamada! Voo LATAM 3456 para SDU. Embarque encerrando no portão 5. Corra!"; sem portão, o texto sem número, como hoje;
+  - a busca do cadastro não preenche o portão: o campo só é preenchido pelas duas consultas das notificações.
+- **Custo:** no máximo 2 consultas da FlightAware por voo.
+- **O que não muda:** horários das quatro notificações, demais textos, layout e campo só leitura do item 2, e a busca do voo.
+
+**Decisão do usuário:** aprovado (27/12/2026). Confirmado que a busca do cadastro deixa de trazer o portão; só as duas consultas das notificações preenchem o campo.
+
+### 4. Catálogo de salas VIP auditado (revisão + novas salas)
+
+**Pedido:** "Fiz uma auditoria completa nas salas vip, com revisão de amenidades, horarios, programas aceitos, etc. E tambem inclusao de novas salas no brasil e exterior, todo o material está em \dados\Referencias\DadosBrutos\salasvip"
+
+**Material recebido (`dados/Referencias/DadosBrutos/salasvip/`):** `01` (catálogo 3.3.85 que gerei), `02_Catalogo_auditado.xlsx` (catálogo final + abas Validação e Alterações), `03` relatório HTML, `04` novas no Brasil, `05` novas no exterior, `06` dicionário de dados.
+
+**O que a auditoria traz (conferido na planilha 02):**
+- 264 salas em 179 aeroportos: as 127 atuais (todos os IDs mantidos) + 137 novas (37 no Brasil, 100 no exterior). Nenhum ID repetido; todos no formato do app.
+- 352 células alteradas em 109 salas atuais: localização (80), horário (66), comodidades/ducha/área infantil/Wi-Fi (82), terminal (35), nome (22), programas (19 salas), cidade/estado/aeroporto/país (27), 1 classificação (GIG Plaza → Internacional).
+- Programas e comodidades usam só os 11 programas e as 8 comodidades que o app já tem. Os "serviços verificados" extras (bebidas alcoólicas, acesso adaptado, painel de voos, sala de reuniões) não têm campo no app.
+- 12 salas marcadas para revisão: 9 sem confirmação de operação ou de unidade distinta (BEL W Premium, BSB BRB VIP Club Internacional, FOR W Premium Internacional, SDU AMBAAR, SDU Plaza, VCP W Premium, DOH Al Maha, HKG Plaza Premium, NRT ANA), 2 com encerramento indicado (JFK HelloSky, ORD Swissport) e 1 com suspensão temporária (UDI W Premium).
+- 1 aeroporto novo fora da base do app: BER (Berlim).
+
+**Conflito com decisão anterior:** a auditoria **devolve o Priority Pass a 15 salas W Premium** (BEL nacional e internacional, CGB, GRU T1, GRU The West (ex-T2 doméstico), GRU The Pier, LDB, NVT, PMW, RAO, REC Frevo e São João, FTE, REL, USH). Continuam sem PP/LK: BEL W Premium (sem sufixo), CGH, CWB, FOR ×3, GYN, MGF, POA ×2, UDI e VCP. No sentido contrário, a AMBAAR Confins Doméstico 2 (CNF) perde PP e LK, com confiança alta. Na Rodada 05 (3.3.84) você mandou tirar PP e LK das W Premium.
+
+**Proposta:**
+- `lounges_seed.json`, `lounge_programs_seed.json` e `lounge_amenities_seed.json` regenerados a partir da aba "Salas VIP" da planilha 02, mantendo o formato dos arquivos (CRLF, indentação 2). Horário vazio fica vazio (SDU AMBAAR, SDU Plaza, VCP W Premium), como o app já aceita.
+- BER incluído em `airports_tripcontrol.json`.
+- `CURRENT_LOUNGE_SEED_VERSION` 13 → 14: na próxima abertura o app atualiza as salas padrão e acrescenta as novas. Favoritas, avaliações, notas e salas criadas pelo usuário ficam intactas (mesma sincronização já usada nas rodadas 05 e 06).
+- O estado continua sendo resolvido pela base de cidades do app, como hoje.
+- Testes: contagem de salas, IDs antigos todos presentes, toda sala com aeroporto conhecido, programas/comodidades válidos, sincronização preservando favorita.
+- **O que não muda:** telas, filtros, backup e as salas criadas pelo usuário. As abas Validação/Alterações, as fontes e as condições comerciais não entram no app.
+
+**Decisão do usuário:** aprovado (27/12/2026), com:
+- **W Premium: vale a auditoria.** As 15 salas voltam a aceitar Priority Pass (LoungeKey continua fora). Lista das 15 confirmada pelo usuário em 27/12/2026. Substitui a decisão do item 2 da Rodada 05; o teste `Round05WPremiumSeedRobolectricTest` é ajustado para o catálogo novo. A correção da Rodada 06 (restaurar backup não devolve programas) continua valendo.
+- **12 salas em revisão entram como na planilha**, sem remoção de nenhuma sala.
+
 ## Rodada 06 (implementada na 3.3.85; base: 3.3.84)
 
 ### 1. Restaurar backup não pode devolver programas removidos das salas padrão

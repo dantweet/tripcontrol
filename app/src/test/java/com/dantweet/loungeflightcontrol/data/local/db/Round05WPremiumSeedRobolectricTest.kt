@@ -17,19 +17,31 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Rodada 05, item 2 (docs/Ajustes.md): as salas W Premium Lounge deixaram de
- * aceitar Priority Pass e LoungeKey — só Dragon Pass; as 4 que também aceitam
- * Amex Global Lounge Collection mantêm o Amex.
+ * Rodada 05, item 2: as salas W Premium Lounge deixaram de aceitar Priority Pass e
+ * LoungeKey. Rodada 07, item 4 (catálogo auditado, decisão do usuário): 15 delas voltam
+ * a aceitar Priority Pass; nenhuma aceita LoungeKey.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = android.app.Application::class)
 class Round05WPremiumSeedRobolectricTest {
 
-    private val amexKept = setOf(
-        "seed_for_w_premium_lounge_fortaleza_internacional",
-        "seed_poa_w_premium_lounge_porto_alegre",
+    /** As 15 W Premium com Priority Pass, confirmadas pelo usuário na Rodada 07. */
+    private val withPriorityPass = setOf(
+        "seed_bel_w_premium_lounge_belem_internacional",
+        "seed_bel_w_premium_lounge_belem_nacional",
+        "seed_cgb_w_premium_lounge_cuiaba",
+        "seed_gru_w_premium_t1",
+        "seed_gru_w_premium_t2_dom",
+        "seed_gru_w_premium_lounge_guarulhos_t3_the_pier",
+        "seed_ldb_w_premium_lounge_londrina",
+        "seed_nvt_w_premium_lounge_navegantes",
+        "seed_pmw_w_premium_lounge_palmas",
+        "seed_rao_w_premium",
         "seed_rec_w_premium_lounge_recife_frevo",
-        "seed_gru_w_premium_lounge_guarulhos_t3_the_pier"
+        "seed_rec_w_premium_sao_joao",
+        "seed_fte_w_premium_lounge_el_calafate",
+        "seed_rel_w_premium_lounge_trelew_rel",
+        "seed_ush_w_premium_lounge_ushuaia"
     )
 
     private lateinit var context: Context
@@ -68,18 +80,16 @@ class Round05WPremiumSeedRobolectricTest {
     private fun wPremiumIds(): Set<String> =
         loader.loadLounges().filter { it.name.contains("W Premium", ignoreCase = true) }.map { it.id }.toSet()
 
-    private fun expectedPrograms(id: String): Set<String> =
-        if (id in amexKept) setOf(SeedData.DP, "amex_global_lounge_collection") else setOf(SeedData.DP)
+    private fun catalogPrograms(id: String): Set<String> =
+        loader.loadLoungePrograms().filter { it.loungeId == id }.map { it.programId }.toSet()
 
     @Test
-    fun `seed real - todas as 26 W Premium aceitam so Dragon Pass, mais Amex nas 4`() {
+    fun `seed real - so as 15 confirmadas aceitam Priority Pass e nenhuma aceita LoungeKey`() {
         val ids = wPremiumIds()
-        assertEquals(26, ids.size)
-        assertTrue(amexKept.all { it in ids })
-        val programs = loader.loadLoungePrograms()
-        ids.forEach { id ->
-            assertEquals(id, expectedPrograms(id), programs.filter { it.loungeId == id }.map { it.programId }.toSet())
-        }
+        assertTrue(withPriorityPass.all { it in ids })
+        assertEquals(withPriorityPass, ids.filter { SeedData.PP in catalogPrograms(it) }.toSet())
+        assertTrue(ids.none { "loungekey" in catalogPrograms(it) })
+        withPriorityPass.forEach { assertTrue(it, SeedData.DP in catalogPrograms(it)) }
     }
 
     @Test
@@ -91,15 +101,15 @@ class Round05WPremiumSeedRobolectricTest {
     }
 
     @Test
-    fun `instalacao existente na versao 11 perde Priority Pass e LoungeKey das W Premium`() = runBlocking {
+    fun `instalacao existente na versao 11 fica igual ao catalogo auditado`() = runBlocking {
         userPreferences.setOnboarded(true)
         userPreferences.setProgramsSeedVersion(SeedData.CURRENT_PROGRAM_SEED_VERSION)
         userPreferences.setSalasSeedVersion(11)
         userPreferences.setSalaCidadeEstadoLoungeSeedVersionProcessed(11)
         userPreferences.setCitiesSeedVersion(0)
         db.programDao().insertAll(SeedData.programs)
-        // Estado da v11: a sala tinha Priority Pass e LoungeKey além do Dragon Pass.
-        val sample = "seed_gru_w_premium_t1"
+        // Estado da v11: CWB tinha Priority Pass e LoungeKey além do Dragon Pass.
+        val sample = "seed_cwb_w_premium_lounge_curitiba"
         val lounge = loader.loadLounges().first { it.id == sample }
         db.salaVipDao().insertSala(
             com.dantweet.loungeflightcontrol.data.local.entity.SalaVipEntity(
@@ -113,16 +123,17 @@ class Round05WPremiumSeedRobolectricTest {
         seeder.seedIfNeeded()
 
         val crossRefs = db.salaVipDao().getAllCrossRefs()
+        assertEquals(setOf(SeedData.DP), crossRefs.filter { it.salaVipId == sample }.map { it.programaId }.toSet())
         wPremiumIds().forEach { id ->
-            assertEquals(id, expectedPrograms(id), crossRefs.filter { it.salaVipId == id }.map { it.programaId }.toSet())
+            assertEquals(id, catalogPrograms(id), crossRefs.filter { it.salaVipId == id }.map { it.programaId }.toSet())
         }
     }
 
-    /** Rodada 06: quem restaurou um backup antigo na 3.3.84 ficou com PP/LK de volta e o
-     *  catálogo marcado como 12; a versão 13 força uma nova sincronização que corrige. */
+    /** Rodada 06: quem restaurou um backup antigo na 3.3.84 ficou com PP/LK de volta; a
+     *  sincronização seguinte (agora a 14, da Rodada 07) deixa a sala igual ao catálogo. */
     @Test
     fun `instalacao na versao 12 com PP e LK devolvidos por restauracao e corrigida`() = runBlocking {
-        assertEquals(13, SeedData.CURRENT_LOUNGE_SEED_VERSION)
+        assertEquals(14, SeedData.CURRENT_LOUNGE_SEED_VERSION)
         userPreferences.setOnboarded(true)
         userPreferences.setProgramsSeedVersion(SeedData.CURRENT_PROGRAM_SEED_VERSION)
         userPreferences.setSalasSeedVersion(12)
@@ -143,7 +154,7 @@ class Round05WPremiumSeedRobolectricTest {
         seeder.seedIfNeeded()
 
         assertEquals(
-            setOf(SeedData.DP, "amex_global_lounge_collection"),
+            setOf(SeedData.PP, SeedData.DP, "amex_global_lounge_collection"),
             db.salaVipDao().getAllCrossRefs().filter { it.salaVipId == sample }.map { it.programaId }.toSet()
         )
         assertTrue("favorita é do usuário e não muda", db.salaVipDao().getSalaById(sample)!!.isFavorita)

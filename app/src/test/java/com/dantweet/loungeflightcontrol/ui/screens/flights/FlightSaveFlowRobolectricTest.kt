@@ -351,19 +351,29 @@ class FlightSaveFlowRobolectricTest {
         assertEquals("expense-1", emitted.linkedExpenseId)
     }
 
+    // AJUSTE (Rodada 07): Portão só automático — novo voo sai sem portão, "N/A" antigo
+    // aparece em branco e salvar o formulário mantém o portão que as notificações gravaram.
     @Test
-    fun `gate left blank is saved as N A, a typed gate is saved and reloaded for editing`() = runBlocking {
+    fun `gate starts blank, legacy N A shows blank and editing keeps the stored gate`() = runBlocking {
         fillOutboundForm()
         viewModel.saveFlight(SaveFlightAction.EXIT)
         viewModel.uiState.first { it.form.selectedAirlineIata.isBlank() }
-        val blank = flightRepository.getAllList().single()
-        assertEquals("N/A", blank.gate)
+        val saved = flightRepository.getAllList().single()
+        assertEquals(null, saved.gate)
 
-        viewModel.openEditForm(blank)
-        assertEquals("N/A", viewModel.uiState.first { it.form.editingFlightId == blank.id }.form.gate)
-        viewModel.setGate("b-12x!")
+        flightRepository.updateGate(saved.id, "N/A")
+        viewModel.openEditForm(flightRepository.getById(saved.id)!!)
+        assertEquals("", viewModel.uiState.first { it.form.editingFlightId == saved.id }.form.gate)
         viewModel.saveFlight(SaveFlightAction.EXIT)
         viewModel.uiState.first { it.form.editingFlightId == null }
-        assertEquals("B-12X", flightRepository.getById(blank.id)!!.gate)
+        assertEquals("N/A legado passa a ser vazio", null, flightRepository.getById(saved.id)!!.gate)
+
+        viewModel.openEditForm(flightRepository.getById(saved.id)!!)
+        viewModel.uiState.first { it.form.editingFlightId == saved.id }
+        // Consulta da notificação grava o portão enquanto o formulário está aberto.
+        flightRepository.updateGate(saved.id, "12")
+        viewModel.saveFlight(SaveFlightAction.EXIT)
+        viewModel.uiState.first { it.form.editingFlightId == null }
+        assertEquals("12", flightRepository.getById(saved.id)!!.gate)
     }
 }

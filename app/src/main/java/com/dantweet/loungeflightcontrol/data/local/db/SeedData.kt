@@ -29,8 +29,11 @@ object SeedData {
     // every W Premium Lounge dropped Priority Pass/LoungeKey (Dragon Pass only;
     // the 4 that also take Amex Global Lounge Collection keep it); 13 = Rodada 06:
     // no catalog change — forces one re-sync to undo programs a backup restore
-    // had put back on standard lounges (restore no longer does that).
-    const val CURRENT_LOUNGE_SEED_VERSION = 13
+    // had put back on standard lounges (restore no longer does that); 14 = Rodada 07
+    // (v4.0.0): audited catalog — 127 lounges revised (hours, location, terminal,
+    // amenities, programs; 15 W Premium take Priority Pass again) + 137 new ones
+    // (37 Brazil, 100 abroad) = 264. Every previous ID kept.
+    const val CURRENT_LOUNGE_SEED_VERSION = 14
 
     // Bump when a new cities.json is shipped so DatabaseSeeder re-runs the
     // (append-only) import. 1 = initial catalog (IBGE + GeoNames, ~26,829 cities).

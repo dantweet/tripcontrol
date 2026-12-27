@@ -345,7 +345,8 @@ class BackupManagerRestoreRobolectricTest {
     fun `an old backup of a W Premium lounge with Priority Pass and LoungeKey restores only Dragon Pass`() = runBlocking {
         db.programDao().insertAll(SeedData.programs)
         val loader = LoungeSeedLoader(ApplicationProvider.getApplicationContext(), Json { ignoreUnknownKeys = true })
-        val wPremium = loader.loadLounges().first { it.id == "seed_gru_w_premium_t1" }
+        // AJUSTE (Rodada 07): GRU T1 voltou a aceitar PP no catálogo auditado; Curitiba segue só com DP.
+        val wPremium = loader.loadLounges().first { it.id == "seed_cwb_w_premium_lounge_curitiba" }
         db.salaVipDao().insertSala(wPremium.toEntity())
         db.salaVipDao().insertCrossRefs(
             loader.loadLoungePrograms().filter { it.loungeId == wPremium.id }.map { SalaVipProgramaCrossRef(it.loungeId, it.programId) }

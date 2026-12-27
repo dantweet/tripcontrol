@@ -23,6 +23,85 @@ O versionamento segue o padrão [Semantic Versioning](https://semver.org/):
 
 > **Nota de lacuna documental (adicionada nesta rodada):** entre a v3.3.23 (`versionCode` 127) e o início desta rodada, o ícone do Lock de backup foi renomeado de ❄️/"Freeze" para 🔒/"Lock" em código e documentação (sem build/versão própria, a pedido explícito) — a entrada abaixo já reflete a nomenclatura "Lock" desde o início.
 
+## [4.0.1] — 2026-12-27
+
+Rodada 08 (`docs/Ajustes.md`). `versionCode` 191.
+
+### Alterado
+
+- **Notificações com portão:** o número do portão passa para o início do texto, seguido de " · ". Só mudam os textos com portão; títulos, textos sem portão, horários dos alertas e momentos da consulta continuam iguais.
+  - Hora de ir para o aeroporto: "Portão 5 · Seu voo GOL 1405 para CGH decola às 09h. Hora de ir para o aeroporto!"
+  - Embarque aberto: "Portão 5 · Embarque aberto para o voo GOL 1405 (BSB → CGH). Dirija-se ao portão."
+  - Embarque encerrando: "Portão 5 · Última chamada para o voo GOL 1405 (CGH)! Embarque encerrando. Corra!"
+  - No texto de "Hora de ir para o aeroporto" com portão, o horário sai "09h" em hora cheia e "09h35" com minutos (EN "9:00"/"9:35"). O texto sem portão segue com "09:00".
+  - Inglês e espanhol seguem a mesma estrutura ("Gate 5 · …", "Puerta 5 · …").
+
+### Adicionado
+
+- **Portão no verso do card do voo** ("Próximo Voo" e "Voos Ativos"): na linha do assento, do lado oposto, com ícone de porta e "Portão 5" (EN "Gate 5", ES "Puerta 5"). Sem portão gravado (vazio ou o antigo `N/A`), o lado direito fica vazio e a altura do verso não muda.
+
+### Servidor
+
+- O `lounge-flight-control-api` com o portão da FlightAware foi publicado no Cloud Run (revisão `00014`), com o segredo `flightaware_aeroapi` liberado só para a conta de serviço do serviço. O README de `backend/flight-api/` passou a indicar o ID do projeto (`lounge-flight-control`) e a conta de serviço correta. Sem mudança de código no servidor.
+
+### Testes
+
+- `GateRefreshRobolectricTest`: textos novos com portão, horário com minutos, sem portão inalterado, e inglês/espanhol (14 testes).
+- Novo `Round08FlightCardBackRobolectricTest` (3): assento e portão na mesma linha em lados opostos, lado direito vazio sem portão ou com `N/A`, mesma altura com e sem portão. Para isso, `androidx.compose.ui:ui-test-junit4` entrou como dependência **só de teste** (`testImplementation`).
+
+## [4.0.0] — 2026-12-27
+
+Rodada 07 (`docs/Ajustes.md`). Versão major por decisão do usuário. `versionCode` 190.
+
+### Voos: portão de embarque religado, agora pela FlightAware
+
+- **Servidor (`backend/flight-api/`, código do `lounge-flight-control-api` trazido para o projeto):**
+  - nova chave `FLIGHTAWARE_API_KEY`, ligada no deploy ao segredo `flightaware_aeroapi` do Secret Manager;
+  - com `/flight?withGate=1`, o servidor consulta a FlightAware AeroAPI, numa janela de 12 h em volta do horário previsto pela AeroDataBox, escolhe o voo da mesma origem e usa o `gate_origin` dele;
+  - o portão segue esta ordem: FlightAware, depois o da AeroDataBox, senão vazio;
+  - a FlightAware tem no máximo 5 s; erro ou falta de chave só deixam o portão vazio;
+  - sem o parâmetro, a resposta é igual à de antes, também para versões antigas do app;
+  - `/config-check` informa também `flightAwareConfigured`;
+  - 7 testes (`npm test`) e README com os comandos de permissão e deploy.
+- **Quando o app consulta:**
+  - 1 min antes de **"Hora de ir para o aeroporto"** (3h01 antes, nacional; 4h01, internacional);
+  - de novo 1 min antes de **"Embarque aberto"** (51 / 81 min);
+  - **"Embarque encerrando" não consulta** e usa o portão salvo; a consulta dele, agendada por versões antigas, é substituída ou ignorada;
+  - a busca do cadastro **não** traz portão;
+  - são no máximo 2 consultas da FlightAware por voo.
+- **Notificações:**
+  - "Hora de ir para o aeroporto" ganha o portão no fim quando ele é conhecido: "... Está na hora de ir pro aeroporto! Portão 5." (PT/EN/ES);
+  - quando uma consulta traz um portão diferente do salvo, ele é gravado no voo e os alertas seguintes daquele voo são reescritos com ele;
+  - "Embarque encerrando" passa a mostrar o portão salvo ("... Embarque encerrando no portão 5. Corra!").
+- **Cadastro do voo:**
+  - Número do voo | Assento | Portão | Buscar voo ficam numa linha só; a linha extra deixou de existir;
+  - o botão Buscar voo aceita 2 linhas centralizadas, para "Look up flight" e "Buscar vuelo" não serem cortados;
+  - o Portão é **só leitura**: começa em branco e só as consultas automáticas o preenchem;
+  - salvar o formulário mantém o portão já gravado;
+  - `N/A` deixa de existir: voos antigos com `N/A` aparecem em branco no cadastro e nos Detalhes, e ao salvar o valor vira vazio.
+- `GateFeature.ENABLED = true`.
+
+### Salas VIP: catálogo auditado
+
+- O catálogo foi gerado da planilha `dados/Referencias/DadosBrutos/salasvip/02_Catalogo_auditado.xlsx`, aba "Salas VIP". O resultado são **264 salas** em 179 aeroportos: as 127 anteriores, com todos os IDs mantidos, e **137 novas**, 37 no Brasil e 100 no exterior.
+- Nas 127 salas anteriores, 352 campos foram corrigidos em 109 delas. Os campos alterados foram localização, horário, comodidades (ducha, área infantil, Wi-Fi), terminal, nome, programas, cidade, estado, aeroporto e país, além de uma classificação (GIG Plaza passou a Internacional).
+- **15 salas W Premium voltam a aceitar Priority Pass**, por decisão do usuário: BEL nacional e internacional, CGB, GRU T1, The West e The Pier, LDB, NVT, PMW, RAO, REC Frevo e São João, FTE, REL e USH. Nenhuma W Premium aceita LoungeKey. A AMBAAR Confins Doméstico 2 perde PP e LK.
+- As 12 salas que a auditoria marcou para revisão entram como estão na planilha. São 9 sem confirmação de operação ou de unidade distinta, 2 com indicação de encerramento (JFK HelloSky, ORD Swissport) e 1 com suspensão temporária (UDI W Premium). Nenhuma sala foi removida.
+- Novo aeroporto BER (Berlin Brandenburg) em `airports_tripcontrol.json`.
+- `CURRENT_LOUNGE_SEED_VERSION` passou de 13 para 14. Na primeira abertura, o app atualiza as salas padrão e acrescenta as novas. Favoritas, avaliações, notas e salas criadas pelo usuário ficam intactas.
+- O que não entra no app: condições comerciais, contatos, fontes e serviços extras, porque o app não tem esses campos.
+
+### Testes
+
+- Total: 446 testes, 0 falhas, 2 ignorados.
+- Novo: `Round07LoungeCatalogRobolectricTest` (5 testes).
+- Reescrito para as regras novas: `GateRefreshRobolectricTest` (11 testes).
+- Ajustados à 4.0.0:
+  - `FlightAlarmSchedulingRobolectricTest`: agora são 6 alarmes por voo;
+  - `FlightSaveFlowRobolectricTest`: Portão só leitura;
+  - `Round05WPremiumSeedRobolectricTest`: as 15 com PP;
+  - `Round04LoungesSeedRobolectricTest`, `BrtLoungePortoSeguroSeedRobolectricTest`, `NomadAmexSeedRobolectricTest` e `BackupManagerRestoreRobolectricTest`: valores do catálogo auditado.
+
 ## [3.3.85] — 2026-12-26
 
 ### Restaurar backup não devolve programas removidos das salas padrão
