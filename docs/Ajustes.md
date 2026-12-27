@@ -2,6 +2,59 @@
 
 Registro central das rodadas de ajustes. A rodada mais nova fica no topo; as anteriores ficam abaixo como histórico.
 
+## Rodada 09 (implementada na 4.0.2; base: 4.0.1)
+
+### 1. Texto mais curto em "Hora de ir para o aeroporto"
+
+**Pedido (exemplo do usuário: GOL 1405, BSB→CGH, 09:00, portão 5):**
+- Com portão: "Portão 5 · Seu voo GOL 1405 para CGH decola às 09h."
+- Sem portão: "Seu voo GOL 1405 para CGH decola às 09:00."
+- Título "Hora de ir para o aeroporto", "Embarque aberto • 1405" e "Embarque encerrando • 1405" e os textos de "Embarque aberto" e "Embarque encerrando" foram reenviados iguais aos atuais.
+
+**Funcionamento atual (v4.0.1, `notif_airport_body_gate` / `notif_airport_body`):**
+- Com portão: "Portão 5 · Seu voo GOL 1405 para CGH decola às 09h. Hora de ir para o aeroporto!"
+- Sem portão: "Seu voo GOL 1405 para CGH decola às 09:00. Está na hora de ir pro aeroporto!"
+
+**Proposta:**
+- Tirar a frase final dos dois textos de "Hora de ir para o aeroporto"; o título já diz "Hora de ir para o aeroporto".
+- Horário continua como hoje: "09h"/"09h35" com portão, "09:00" sem portão.
+- Inglês: "Gate 5 · Your flight GOL 1405 to CGH departs at 9:00." / "Your flight GOL 1405 to CGH departs at 09:00."
+- Espanhol: "Puerta 5 · Su vuelo GOL 1405 a CGH despega a las 09h." / "Su vuelo GOL 1405 a CGH despega a las 09:00."
+- **O que não muda:** títulos, textos de "Embarque aberto" e "Embarque encerrando", horários dos alertas e consulta do portão.
+- **Testes:** atualizar os que conferem esses textos (`GateRefreshRobolectricTest`).
+
+**Decisão do usuário (27/12/2026):** aprovado como enviado.
+
+### 2. Vibração e som de avião nas notificações de voo (canal único)
+
+**Pedido:** "Quando acontecer essas 3 notificações, vibrar o celular, e se nao estiver no silencioso, tocar o som airplane.ogg. De acordo com as regras do android."
+
+**Funcionamento atual:**
+- Todas as notificações de voo (check-in, "Hora de ir para o aeroporto", "Embarque aberto" e "Embarque encerrando") usam um único canal, `flight_alerts` ("Alertas de Voo"), de importância alta, com o som e a vibração padrão do sistema (`FlightNotificationManager.createChannel`, `FlightAlarmReceiver`).
+- O som `app/src/main/res/raw/airplane.ogg` (1,85 s) já existe no app e hoje só toca no minigame e na retrospectiva. O caminho em `app/build/intermediates/...` é a cópia gerada pelo build da mesma origem.
+
+**Regras do Android que mandam aqui (minSdk 26):**
+- Desde o Android 8, som e vibração ficam no **canal** da notificação, não em cada notificação. Depois de criado, o app não consegue mais mudar o som nem a vibração de um canal; só o usuário, nas configurações do sistema.
+- Quem decide tocar ou não é o sistema, pelo modo do celular:
+  - **Som normal:** toca o som e vibra.
+  - **Vibrar:** só vibra.
+  - **Silencioso ou Não perturbe:** o sistema segura som e vibração (o app não pode furar isso sem pedir acesso especial ao "Não perturbe").
+
+**Proposta (revisada a pedido do usuário: "E se usassemos esse som pro checkin tb? ficando tudo um unico canal?"):**
+- **Um único canal para as 4 notificações de voo** (check-in, "Hora de ir para o aeroporto", "Embarque aberto" e "Embarque encerrando"), com o som `airplane.ogg` (uso de notificação), vibração ligada e importância alta.
+- Como o Android não deixa trocar o som de um canal já criado, o canal novo tem outro ID (`flight_alerts_v2`), mas o mesmo nome para o usuário: "Alertas de Voo" (EN "Flight alerts", ES "Alertas de vuelo", como hoje).
+- O canal antigo `flight_alerts` é apagado ao abrir o app (`deleteNotificationChannel`), para não ficar sobrando. O Android passa a mostrar "1 categoria excluída" nas configurações de notificação do app; é o comportamento padrão do sistema.
+- Ajustes que o usuário tenha feito no canal antigo pelas configurações do Android (ex.: som desligado) não passam para o novo: ele começa com o som do avião e vibração.
+- Ao atualizar o app, os alarmes já marcados são refeitos (`MY_PACKAGE_REPLACED`) e as próximas notificações já saem no canal novo.
+- Permissão `VIBRATE` no manifesto (permissão comum, sem pedido ao usuário), para a vibração funcionar em todos os aparelhos.
+- Som e vibração seguem o modo do celular, decidido pelo sistema: normal = som + vibração; vibrar = só vibração; silencioso ou Não perturbe = nada.
+- O usuário pode trocar som e vibração do canal nas configurações de notificação do Android, como em qualquer app.
+- **O que não muda:** textos, horários, consulta do portão e a notificação da retrospectiva (canal próprio).
+- **Testes:** canal novo criado com som e vibração; canal antigo apagado; as 4 notificações saem no canal novo.
+- **Não dá para testar sem o celular:** se o som toca e se vibra em cada modo (normal, vibrar, silencioso).
+
+**Decisão do usuário (27/12/2026):** aprovado, canal único com as 4 notificações de voo.
+
 ## Rodada 08 (implementada na 4.0.1; base: 4.0.0)
 
 ### 1. Novos textos das notificações de embarque quando há portão

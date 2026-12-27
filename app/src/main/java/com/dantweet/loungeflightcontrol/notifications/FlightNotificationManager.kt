@@ -6,6 +6,8 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.net.Uri
 import android.os.Build
 import android.util.Log
 import com.dantweet.loungeflightcontrol.BuildConfig
@@ -51,6 +53,13 @@ class FlightNotificationManager internal constructor(
     private val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
     private val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
+    /**
+     * AJUSTE (Rodada 09): canal único das 4 notificações de voo (check-in, ir para
+     * o aeroporto, embarque aberto e encerrando) com o som do avião e vibração.
+     * O Android não deixa mudar o som de um canal já criado, por isso o ID novo
+     * ([CHANNEL_ID]) e a remoção do antigo ([LEGACY_CHANNEL_ID]). Se toca ou vibra
+     * é o sistema que decide, pelo modo do celular (normal, vibrar, silencioso/Não perturbe).
+     */
     fun createChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
@@ -58,8 +67,17 @@ class FlightNotificationManager internal constructor(
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
             description = context.getString(R.string.notif_channel_desc)
+            setSound(
+                airplaneSoundUri(context),
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            enableVibration(true)
         }
         notificationManager.createNotificationChannel(channel)
+        notificationManager.deleteNotificationChannel(LEGACY_CHANNEL_ID)
     }
 
     /**
@@ -312,7 +330,13 @@ class FlightNotificationManager internal constructor(
     }
 
     companion object {
-        const val CHANNEL_ID = "flight_alerts"
+        /** AJUSTE (Rodada 09): canal com o som do avião; substitui [LEGACY_CHANNEL_ID]. */
+        const val CHANNEL_ID = "flight_alerts_v2"
+        /** Canal até a v4.0.1 (som padrão do sistema), apagado em [createChannel]. */
+        const val LEGACY_CHANNEL_ID = "flight_alerts"
+
+        fun airplaneSoundUri(context: Context): Uri =
+            Uri.parse("android.resource://${context.packageName}/${R.raw.airplane}")
         /** AJUSTE (Portão de embarque): a consulta acontece 1 minuto antes do alerta. */
         const val GATE_REFRESH_LEAD_MS = 60_000L
         private const val TAG = "FlightNotificationManager"

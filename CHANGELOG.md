@@ -23,6 +23,28 @@ O versionamento segue o padrão [Semantic Versioning](https://semver.org/):
 
 > **Nota de lacuna documental (adicionada nesta rodada):** entre a v3.3.23 (`versionCode` 127) e o início desta rodada, o ícone do Lock de backup foi renomeado de ❄️/"Freeze" para 🔒/"Lock" em código e documentação (sem build/versão própria, a pedido explícito) — a entrada abaixo já reflete a nomenclatura "Lock" desde o início.
 
+## [4.0.2] — 2026-12-27
+
+Rodada 09 (`docs/Ajustes.md`). `versionCode` 192.
+
+### Alterado
+
+- **"Hora de ir para o aeroporto" mais curta:** sai a frase final, que repetia o título.
+  - Com portão: "Portão 5 · Seu voo GOL 1405 para CGH decola às 09h."
+  - Sem portão: "Seu voo GOL 1405 para CGH decola às 09:00."
+  - Inglês e espanhol com o mesmo corte. Títulos e os textos de "Embarque aberto" e "Embarque encerrando" não mudam.
+- **Som do avião e vibração nas notificações de voo:** check-in, "Hora de ir para o aeroporto", "Embarque aberto" e "Embarque encerrando" passam a sair num canal único "Alertas de Voo" (`flight_alerts_v2`), com o som `airplane.ogg` e vibração.
+  - O sistema decide pelo modo do celular: normal toca e vibra; vibrar só vibra; silencioso ou Não perturbe, nada.
+  - Como o Android não deixa mudar o som de um canal já criado, o canal antigo (`flight_alerts`) é apagado ao abrir o app. Ajustes que o usuário tinha feito nele pelas configurações do Android não passam para o novo.
+  - Nova permissão `VIBRATE` (comum, sem pedido ao usuário).
+  - Os alarmes já marcados são refeitos na atualização (`MY_PACKAGE_REPLACED`) e saem no canal novo.
+
+### Testes
+
+- `GateRefreshRobolectricTest` (14) com os textos curtos.
+- Novo `Round09FlightChannelRobolectricTest` (3): canal com som, vibração e importância alta; canal antigo apagado; criar de novo não duplica.
+- `FlightNotificationIconRobolectricTest` confirma as 4 notificações no canal novo.
+
 ## [4.0.1] — 2026-12-27
 
 Rodada 08 (`docs/Ajustes.md`). `versionCode` 191.

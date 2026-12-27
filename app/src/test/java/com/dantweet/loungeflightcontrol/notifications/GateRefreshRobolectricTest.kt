@@ -95,7 +95,7 @@ class GateRefreshRobolectricTest {
     private fun openAt(f: FlightEntity) = f.departureInstantMillis()!! - 50 * 60_000L
     private fun closingAt(f: FlightEntity) = f.departureInstantMillis()!! - 30 * 60_000L
 
-    private val airportSemPortao = "Seu voo LATAM LA3456 para SDU decola às 10:00. Está na hora de ir pro aeroporto!"
+    private val airportSemPortao = "Seu voo LATAM LA3456 para SDU decola às 10:00."
     private val openSemPortao = "LATAM LA3456 (GRU→SDU) - Embarque aberto. Dirija-se ao portão."
     private val closingSemPortao = "Última chamada! Voo LATAM LA3456 para SDU. Embarque encerrando. Corra!"
 
@@ -154,7 +154,7 @@ class GateRefreshRobolectricTest {
     fun `textos com o portao salvo, inclusive no embarque encerrando`() {
         val f = flight(gate = "12")
         notificationManager.scheduleAlertsForFlight(f, airline)
-        assertEquals("Portão 12 · Seu voo LATAM LA3456 para SDU decola às 10h. Hora de ir para o aeroporto!", bodyAt(airportAt(f)))
+        assertEquals("Portão 12 · Seu voo LATAM LA3456 para SDU decola às 10h.", bodyAt(airportAt(f)))
         assertEquals("Portão 12 · Embarque aberto para o voo LATAM LA3456 (GRU → SDU). Dirija-se ao portão.", bodyAt(openAt(f)))
         assertEquals("Portão 12 · Última chamada para o voo LATAM LA3456 (SDU)! Embarque encerrando. Corra!", bodyAt(closingAt(f)))
 
@@ -170,12 +170,12 @@ class GateRefreshRobolectricTest {
     fun `rodada 08 - horario com minutos no texto com portao e sem portao inalterado`() {
         val f = flight(gate = "5", departure = "09:35")
         notificationManager.scheduleAlertsForFlight(f, airline)
-        assertEquals("Portão 5 · Seu voo LATAM LA3456 para SDU decola às 09h35. Hora de ir para o aeroporto!", bodyAt(airportAt(f)))
+        assertEquals("Portão 5 · Seu voo LATAM LA3456 para SDU decola às 09h35.", bodyAt(airportAt(f)))
 
         notificationManager.cancelAlertsForFlight(f.id)
         val semPortao = flight(departure = "09:35")
         notificationManager.scheduleAlertsForFlight(semPortao, airline)
-        assertEquals("Seu voo LATAM LA3456 para SDU decola às 09:35. Está na hora de ir pro aeroporto!", bodyAt(airportAt(semPortao)))
+        assertEquals("Seu voo LATAM LA3456 para SDU decola às 09:35.", bodyAt(airportAt(semPortao)))
     }
 
     @Test
@@ -183,7 +183,7 @@ class GateRefreshRobolectricTest {
     fun `rodada 08 - textos com portao em ingles`() {
         val f = flight(gate = "5", departure = "09:00")
         notificationManager.scheduleAlertsForFlight(f, airline)
-        assertEquals("Gate 5 · Your flight LATAM LA3456 to SDU departs at 9:00. Time to head to the airport!", bodyAt(airportAt(f)))
+        assertEquals("Gate 5 · Your flight LATAM LA3456 to SDU departs at 9:00.", bodyAt(airportAt(f)))
         assertEquals("Gate 5 · Boarding open for flight LATAM LA3456 (GRU → SDU). Please proceed to the gate.", bodyAt(openAt(f)))
         assertEquals("Gate 5 · Last call for flight LATAM LA3456 (SDU)! Boarding is closing. Hurry!", bodyAt(closingAt(f)))
     }
@@ -193,7 +193,7 @@ class GateRefreshRobolectricTest {
     fun `rodada 08 - textos com portao em espanhol`() {
         val f = flight(gate = "5", departure = "09:35")
         notificationManager.scheduleAlertsForFlight(f, airline)
-        assertEquals("Puerta 5 · Su vuelo LATAM LA3456 a SDU despega a las 09h35. ¡Hora de ir al aeropuerto!", bodyAt(airportAt(f)))
+        assertEquals("Puerta 5 · Su vuelo LATAM LA3456 a SDU despega a las 09h35.", bodyAt(airportAt(f)))
         assertEquals("Puerta 5 · Embarque abierto para el vuelo LATAM LA3456 (GRU → SDU). Diríjase a la puerta.", bodyAt(openAt(f)))
         assertEquals("Puerta 5 · ¡Última llamada para el vuelo LATAM LA3456 (SDU)! Embarque cerrando. ¡Apúrese!", bodyAt(closingAt(f)))
     }
@@ -222,7 +222,7 @@ class GateRefreshRobolectricTest {
 
         assertEquals(1, api.calls)
         assertEquals("5", db.flightDao().getById(f.id)!!.gate)
-        assertEquals("Portão 5 · Seu voo LATAM LA3456 para SDU decola às 10h. Hora de ir para o aeroporto!", bodyAt(airportAt(f)))
+        assertEquals("Portão 5 · Seu voo LATAM LA3456 para SDU decola às 10h.", bodyAt(airportAt(f)))
         assertEquals("Portão 5 · Embarque aberto para o voo LATAM LA3456 (GRU → SDU). Dirija-se ao portão.", bodyAt(openAt(f)))
         assertEquals("Portão 5 · Última chamada para o voo LATAM LA3456 (SDU)! Embarque encerrando. Corra!", bodyAt(closingAt(f)))
         assertEquals("os alertas continuam únicos e nos mesmos horários", 6, alarms().size)

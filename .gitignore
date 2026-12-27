@@ -18,7 +18,26 @@ local.properties
 **/Cliente OAuth*.txt
 .env
 .env.*
+!.env.example
 *.secrets
+keystore.properties
+signing.properties
+# Credenciais de Google Cloud / Firebase / contas de serviço
+google-services.json
+GoogleService-Info.plist
+**/service-account*.json
+**/*credentials*.json
+**/*-sa-key*.json
+application_default_credentials.json
+.gcloud/
+# Credenciais e tokens de ferramentas (npm, git)
+.npmrc
+.git-credentials
+.netrc
+
+# Backups reais do app (contêm dados pessoais de viagens, voos e despesas)
+tripcontrol-backup*.json
+lfc-backup*.json
 
 # ---------------------------------------------------------------------
 # Builds e artefatos
@@ -100,11 +119,19 @@ temp/
 # ---------------------------------------------------------------------
 # Cópia da pasta .git antiga, de antes da reinicialização do repositório
 .git_backup_antes_reinicializacao/
+# Qualquer outra cópia de .git (nunca versionar um repositório dentro do outro)
+.git_backup*/
+*.git.bak/
+
+# Dependências de Node (backend/flight-api) — reinstaladas com `npm ci`
+node_modules/
 # Análises e materiais de apoio mantidos só na máquina
 export_settings_ui/
 consultamilhas/
 # Saída de exportações feitas durante os testes
 exports/
+# Artefatos copiados para entrega
+artifacts/
 
 # ---------------------------------------------------------------------
 # Material de trabalho mantido só na máquina (repositório público)

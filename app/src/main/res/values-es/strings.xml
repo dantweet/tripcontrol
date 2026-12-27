@@ -899,8 +899,8 @@
     <string name="notif_checkin_open_title">Check-in abierto • %1$s</string>
     <string name="notif_checkin_open_body">El check-in del vuelo %1$s %2$s (%3$s→%4$s) abrió. ¡Hágalo ahora!</string>
     <string name="notif_airport_title">Hora de ir al aeropuerto</string>
-    <string name="notif_airport_body">Su vuelo %1$s %2$s a %3$s despega a las %4$s. ¡Es hora de ir al aeropuerto!</string>
-    <string name="notif_airport_body_gate">Puerta %5$s · Su vuelo %1$s %2$s a %3$s despega a las %4$s. ¡Hora de ir al aeropuerto!</string>
+    <string name="notif_airport_body">Su vuelo %1$s %2$s a %3$s despega a las %4$s.</string>
+    <string name="notif_airport_body_gate">Puerta %5$s · Su vuelo %1$s %2$s a %3$s despega a las %4$s.</string>
     <string name="notif_gate_time_hour">%1$02dh</string>
     <string name="notif_gate_time_hour_minute">%1$02dh%2$02d</string>
     <string name="notif_boarding_open_title">Embarque abierto • %1$s</string>
