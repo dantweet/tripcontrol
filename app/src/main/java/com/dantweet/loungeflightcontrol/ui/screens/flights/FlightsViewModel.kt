@@ -7,6 +7,8 @@ import com.dantweet.loungeflightcontrol.R
 import com.dantweet.loungeflightcontrol.data.flight.FlightApiPreferences
 import com.dantweet.loungeflightcontrol.data.flight.FlightApiRateLimitException
 import com.dantweet.loungeflightcontrol.data.flight.FlightLookupProvider
+import com.dantweet.loungeflightcontrol.data.flight.GATE_RETRY_DELAY_MS
+import com.dantweet.loungeflightcontrol.data.flight.lookupWithGate
 import com.dantweet.loungeflightcontrol.data.flight.FlightLookupResult
 import com.dantweet.loungeflightcontrol.data.local.entity.AirlineEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.FlightEntity
@@ -384,8 +386,10 @@ class FlightsViewModel @Inject constructor(
             local.toInstant(ZoneOffset.ofTotalSeconds(it * 60)).toEpochMilli()
         } ?: local.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
         if (!FlightNotificationManager.isWithinCadastroGateWindow(departureMillis, international, System.currentTimeMillis())) return null
+        // AJUSTE (Rodada 11): espera 1,5 s depois da busca normal (a AeroDataBox recusa
+        // duas consultas no mesmo segundo) e tenta de novo uma vez se vier 429.
         val withGate = try {
-            provider.lookup(state.selectedAirlineIata, state.flightNumberSuffix, date, withGate = true)
+            provider.lookupWithGate(state.selectedAirlineIata, state.flightNumberSuffix, date, initialDelayMs = GATE_RETRY_DELAY_MS)
         } catch (e: FlightApiRateLimitException) {
             // O provedor só lança o limite de requisições; outros erros já voltam como null.
             null

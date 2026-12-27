@@ -2,6 +2,51 @@
 
 Registro central das rodadas de ajustes. A rodada mais nova fica no topo; as anteriores ficam abaixo como histórico.
 
+## Rodada 11 (implementada na 4.0.4; base: 4.0.3)
+
+### 1. Verso do card do voo: chegada e fim da viagem do lado direito
+
+**Pedido:** "Colocar o horário de chegada do lado esquerdo com o ícone de pouso do voo. Isso já existia antes. Pôr a data de fim da viagem no lado direito também." (print do verso: "19:40 → 21:20" e "27/12/2026 → 29/12/2026" numa linha só, cada uma com um ícone.)
+
+**Funcionamento atual (4.0.3, Rodada 10):** a linha 3 mostra 🛫 "19:40 → 21:20" (com " +1" quando chega no dia seguinte) e a linha 4 mostra 📅 "27/12/2026 → 29/12/2026", sem viagem a data do voo. Até a 4.0.2 a linha 3 era dividida: 🛫 partida à esquerda e 🛬 chegada à direita (`Arrangement.SpaceBetween`), igual à linha do assento e do portão.
+
+**Proposta:**
+- Linha 3: 🛫 "19:40" à esquerda e 🛬 "21:20" à direita, ícone de pouso (`AppIcons.FlightLand`), como era até a 4.0.2. Chegada no dia seguinte: "06:40 +1" do lado direito. Sem horário de chegada: o lado direito fica vazio.
+- Linha 4: 📅 "27/12/2026" (início) à esquerda e a data de fim da viagem à direita, sem a seta. Sem viagem: só a data do voo à esquerda, direita vazia.
+- Mesmo padrão da linha assento/portão; a altura do card não muda.
+
+**O que não muda:** linhas 1, 2 e 5, cores, tamanhos, divisores e a regra do "+1".
+
+**Decisão do usuário:** aprovado. Chegada à direita, como até a 4.0.2. A data de fim leva o mesmo ícone de calendário (📅 27/12/2026 à esquerda, 📅 29/12/2026 à direita).
+
+### 2. Portão não veio no cadastro do LA3335 (perto da partida) nem nas notificações
+
+**Pedido:** "Adicionei um voo faltando menos de 1h que o portão já tá disponível e não adicionou o portão, mesmo o portão já existindo. O LA3335 de hoje. Também nas notificações não puxou o número do portão."
+
+**Funcionamento atual / diagnóstico (log do Cloud Run, 27/12/2026, horários de Brasília):**
+- O servidor responde hoje para LA3335 (VIX → GRU, 19:40): `originGate "8"` com `withGate=1`; sem `withGate` o portão vem vazio (a AeroDataBox não tem).
+- 16:33 — busca do cadastro (3h07 antes da partida, fora da janela de 3 h): só a busca normal, sem portão, como previsto.
+- 16:39 — consulta automática de "Hora de ir para o aeroporto": resposta 200. O log não guarda o corpo, então não dá para saber se a FlightAware já tinha o portão nesse horário.
+- 18:49 — consulta automática de "Embarque aberto": resposta 200.
+- 18:55, 18:57, 18:59 e 19:00 — buscas do cadastro (menos de 1 h antes): a busca normal responde 200 e a consulta do portão, feita menos de 1 s depois, responde **429** em todas as vezes. Repeti agora as duas chamadas seguidas e o 429 se repete: o corpo é `{"error":"External API error","status":429}`, isto é, a AeroDataBox (via RapidAPI) recusa a segunda chamada no mesmo segundo. O limite do nosso servidor (10 por minuto) não foi atingido.
+- Causa no cadastro: a Rodada 10 faz duas chamadas seguidas (busca normal + busca com portão), e a segunda sempre esbarra no limite por segundo da AeroDataBox. O app trata o 429 como "sem portão", então o campo fica vazio sem erro.
+
+**Proposta:**
+- Em "Buscar voo" o horário do voo só é conhecido depois da busca normal. Por isso a ordem continua a mesma: primeiro a busca normal; se o voo cair na janela (menos de 3 h no nacional, 4 h no internacional, e ainda não decolou), o app **espera 1,5 s** e faz a consulta com portão. Assim ela não cai no mesmo segundo da primeira.
+- Enquanto isso, o botão continua em "buscando". A espera só acontece dentro da janela; fora dela a busca fica igual à de hoje.
+- Se a chamada com portão falhar por 429, tentar mais uma vez depois de 1,5 s, tanto no cadastro quanto nas consultas automáticas das notificações. Se falhar de novo, o portão fica vazio, como hoje.
+- Notificações: as duas consultas automáticas de hoje responderam 200, sem 429. O que dá para afirmar: às 16:39 a FlightAware pode ainda não ter publicado o portão, então "Hora de ir para o aeroporto" saiu sem ele, como previsto. O card mostra "Portão 8", que só pode ter vindo da consulta das 18:49, então "Embarque aberto" deveria ter saído com o portão. Falta confirmar qual notificação chegou sem ele.
+
+**O que não muda:** horários das notificações e das consultas, textos, servidor, limite de 10 por minuto e campo de portão somente leitura.
+
+**Resposta do usuário sobre as notificações:** "Nenhum trouxe o portão. Mesmo eu adicionando o voo faltando 20 min pro embarque."
+
+**Leitura do código para essa resposta:**
+- Cada "Adicionar voo" cria um voo novo (id novo), com alarmes próprios. Adicionado às 18:55, o voo já tinha passado das consultas de 16:39 e 18:49, então só "Embarque encerrando" (19:10) foi agendado. Essa notificação usa o portão salvo, que estava vazio por causa do 429. Por isso saiu sem portão. Com a correção, o portão passa a vir no cadastro e essa notificação sai com ele.
+- O voo cadastrado às 16:33 teve as duas consultas automáticas respondidas (16:39 e 18:49), e o "Portão 8" do card só pode ter vindo delas. O código de agendamento e regravação está correto e coberto por testes (`GateRefreshRobolectricTest`). O motivo exato de "Embarque aberto" (18:50) ter saído sem portão não se confirma sem o celular conectado, porque o app de release não registra essas consultas e o servidor não guarda o corpo da resposta. Fica para conferir no próximo voo, no aparelho.
+
+**Decisão do usuário:** aprovado. Depois da busca normal, esperar 1,5 s antes da consulta do portão (só dentro da janela) e repetir uma vez depois de 1,5 s em caso de 429, no cadastro e nas consultas automáticas das notificações.
+
 ## Rodada 10 (implementada na 4.0.3; base: 4.0.2)
 
 ### 1. Verso do card do voo mais útil

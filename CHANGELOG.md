@@ -23,6 +23,22 @@ O versionamento segue o padrão [Semantic Versioning](https://semver.org/):
 
 > **Nota de lacuna documental (adicionada nesta rodada):** entre a v3.3.23 (`versionCode` 127) e o início desta rodada, o ícone do Lock de backup foi renomeado de ❄️/"Freeze" para 🔒/"Lock" em código e documentação (sem build/versão própria, a pedido explícito) — a entrada abaixo já reflete a nomenclatura "Lock" desde o início.
 
+## [4.0.4] — 2026-12-27
+
+Rodada 11 (`docs/Ajustes.md`). `versionCode` 194.
+
+### Corrigido
+
+- **Portão no cadastro perto da partida vinha vazio na maioria das vezes.** O serviço de dados de voo (AeroDataBox) recusa (erro 429) uma segunda consulta no mesmo segundo, e a consulta do portão saía menos de 1 s depois da busca normal. Agora o app espera 1,5 s antes de pedir o portão e, se ainda vier 429, tenta mais uma vez depois de 1,5 s. As consultas automáticas das notificações também ganharam essa nova tentativa.
+
+### Alterado
+
+- **Verso do card do voo:** a chegada volta para o lado direito, com o ícone de pouso (🛫 19:40 à esquerda, 🛬 21:20 à direita; "+1" junto da chegada), e o fim da viagem vai para o lado direito da linha do calendário (📅 27/12/2026 à esquerda, 📅 29/12/2026 à direita). Sem chegada ou sem viagem, o lado direito fica vazio. A altura do card não muda.
+
+### Testes
+
+- Novos: `Round11GateLookupTest` (3), `Round11FlightCardBackRobolectricTest` (1). `Round10FlightCardBackRobolectricTest` ajustado ao novo layout.
+
 ## [4.0.3] — 2026-12-27
 
 Rodada 10 (`docs/Ajustes.md`). `versionCode` 193.

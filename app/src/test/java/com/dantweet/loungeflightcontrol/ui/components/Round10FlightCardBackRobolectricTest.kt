@@ -21,7 +21,10 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** AJUSTE (Rodada 10, item 1): verso do card do voo com viagem·local, cidades, partida → chegada e "+1". */
+/**
+ * AJUSTE (Rodada 10, item 1): verso do card do voo com viagem·local, cidades e "+1".
+ * Rodada 11: partida/chegada e início/fim da viagem em lados opostos da linha.
+ */
 @RunWith(RobolectricTestRunner::class)
 // "pt" não tem pasta própria: cai em values/ (português), igual ao app em pt-BR.
 @Config(sdk = [34], application = android.app.Application::class, qualifiers = "pt")
@@ -51,9 +54,11 @@ class Round10FlightCardBackRobolectricTest {
         compose.setContent { FlightCardBack(flight = flight(), travel = travel, onGradient = true) }
         compose.onNodeWithText("Férias · São Paulo, SP, Brasil").assertIsDisplayed()
         compose.onNodeWithText("Brasília → Porto Alegre").assertIsDisplayed()
-        compose.onNodeWithText("06:05 → 08:40").assertIsDisplayed()
-        compose.onNodeWithText("27/12/2026 → 03/01/2027").assertIsDisplayed()
-        assertFalse("partida não aparece sozinha", hasText("06:05"))
+        compose.onNodeWithText("06:05").assertIsDisplayed()
+        compose.onNodeWithText("08:40").assertIsDisplayed()
+        compose.onNodeWithText("27/12/2026").assertIsDisplayed()
+        compose.onNodeWithText("03/01/2027").assertIsDisplayed()
+        assertFalse("sem a seta da Rodada 10", hasText("06:05 → 08:40"))
     }
 
     @Test
@@ -67,12 +72,12 @@ class Round10FlightCardBackRobolectricTest {
     fun `chegada no dia seguinte ganha +1 e sem chegada fica so a partida`() {
         var f by mutableStateOf(flight(departure = "23:10", arrival = "06:40"))
         compose.setContent { FlightCardBack(flight = f, travel = travel, onGradient = true) }
-        compose.onNodeWithText("23:10 → 06:40 +1").assertIsDisplayed()
+        compose.onNodeWithText("06:40 +1").assertIsDisplayed()
 
         f = flight(departure = "06:05", arrival = null)
         compose.waitForIdle()
         compose.onNodeWithText("06:05").assertIsDisplayed()
-        assertFalse(hasText("06:05 →"))
+        assertFalse("sem chegada, nada do lado direito", hasText("08:40"))
     }
 
     @Test

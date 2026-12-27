@@ -522,8 +522,9 @@ private fun TripDetail(icon: androidx.compose.ui.graphics.vector.ImageVector, te
  * Back face of a flight card — AJUSTE (Rodada 10), 5 linhas:
  * 1. viagem vinculada "Nome · Cidade, Estado, País" (ou "Sem viagem vinculada");
  * 2. cidade de origem → cidade de destino;
- * 3. partida → chegada, com "+1" quando chega no dia seguinte;
- * 4. período da viagem (sem viagem, a data do voo);
+ * 3. partida à esquerda e chegada à direita (Rodada 11), com "+1" na chegada
+ *    quando chega no dia seguinte;
+ * 4. início da viagem à esquerda e fim à direita (Rodada 11); sem viagem, a data do voo;
  * 5. assento e portão.
  * Todos os valores já existem no app (voo + viagem vinculada), nada novo é gravado.
  * Linhas 1 e 2 cortam com reticências para nunca quebrar em duas.
@@ -567,18 +568,26 @@ fun FlightCardBack(flight: FlightEntity, travel: TravelEntity?, onGradient: Bool
         BackRow(icon = AppIcons.LocationOn, text = route, color = subColor)
         HorizontalDivider(thickness = BorderThin, color = dividerColor)
 
+        // AJUSTE (Rodada 11): partida à esquerda e chegada à direita, como até a
+        // 4.0.2; sem horário de chegada o lado direito fica vazio (a altura não muda).
         val dateTimeFormat = LocalDateTimeFormat.current
-        val departure = dateTimeFormat.time(flight.departureTimeLocal)
-        val times = flight.arrivalTimeLocal?.takeIf { it.isNotBlank() }?.let { arrival ->
-            val nextDay = if (arrivesNextDay(flight.departureTimeLocal, arrival)) " +1" else ""
-            "$departure → ${dateTimeFormat.time(arrival)}$nextDay"
-        } ?: departure
-        BackRow(icon = AppIcons.FlightTakeoff, text = times, color = titleColor)
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            BackRow(icon = AppIcons.FlightTakeoff, text = dateTimeFormat.time(flight.departureTimeLocal), color = titleColor)
+            flight.arrivalTimeLocal?.takeIf { it.isNotBlank() }?.let { arrival ->
+                val nextDay = if (arrivesNextDay(flight.departureTimeLocal, arrival)) " +1" else ""
+                BackRow(icon = AppIcons.FlightLand, text = "${dateTimeFormat.time(arrival)}$nextDay", color = titleColor)
+            }
+        }
 
         HorizontalDivider(thickness = BorderThin, color = dividerColor)
-        val period = travel?.let { "${dateTimeFormat.date(it.startDate)} → ${dateTimeFormat.date(it.endDate)}" }
-            ?: dateTimeFormat.date(flight.date)
-        BackRow(icon = AppIcons.CalendarToday, text = period, color = subColor)
+        // AJUSTE (Rodada 11): início da viagem à esquerda e fim à direita, cada um
+        // com o ícone de calendário; sem viagem, só a data do voo à esquerda.
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            BackRow(icon = AppIcons.CalendarToday, text = dateTimeFormat.date(travel?.startDate ?: flight.date), color = subColor)
+            travel?.let {
+                BackRow(icon = AppIcons.CalendarToday, text = dateTimeFormat.date(it.endDate), color = subColor)
+            }
+        }
         // AJUSTE (Rodada 08): assento à esquerda e portão à direita, na mesma
         // linha. Sem portão gravado (vazio ou "N/A" antigo) o lado direito
         // fica vazio — a linha existe sempre, então a altura não muda.

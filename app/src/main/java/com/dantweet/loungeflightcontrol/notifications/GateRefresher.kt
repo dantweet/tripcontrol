@@ -4,6 +4,7 @@ import android.util.Log
 import com.dantweet.loungeflightcontrol.BuildConfig
 import com.dantweet.loungeflightcontrol.data.flight.FlightApiPreferences
 import com.dantweet.loungeflightcontrol.data.flight.FlightLookupProvider
+import com.dantweet.loungeflightcontrol.data.flight.lookupWithGate
 import com.dantweet.loungeflightcontrol.data.local.entity.FlightEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.normalizeGate
 import com.dantweet.loungeflightcontrol.data.repository.AirlineRepository
@@ -81,7 +82,8 @@ class GateRefresher @Inject constructor(
     private suspend fun fetchGate(provider: FlightLookupProvider, flight: FlightEntity): String? {
         val date = runCatching { LocalDate.parse(flight.date) }.getOrNull() ?: return null
         val result = runCatching {
-            provider.lookup(flight.airlineIata, flight.flightNumber.removePrefix(flight.airlineIata), date, withGate = true)
+            // AJUSTE (Rodada 11): um 429 ganha mais uma tentativa depois de 1,5 s.
+            provider.lookupWithGate(flight.airlineIata, flight.flightNumber.removePrefix(flight.airlineIata), date)
         }.getOrNull()
         return normalizeGate(result?.gate)
     }
