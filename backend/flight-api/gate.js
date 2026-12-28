@@ -61,12 +61,15 @@ export async function fetchFlightAwareGate({ http, apiKey, ident, originIata, sc
         end: isoUtc(departureMillis + WINDOW_MS)
       },
       headers: { "x-apikey": apiKey },
-      timeout: FLIGHTAWARE_TIMEOUT_MS
+      timeout: FLIGHTAWARE_TIMEOUT_MS,
+      // AJUSTE (Rodada 12, auditoria S02): nunca segue redirecionamento (a chave iria junto).
+      maxRedirects: 0
     });
     const flight = pickFlight(response?.data?.flights, originIata, departureMillis);
     return String(flight?.gate_origin ?? "").trim();
   } catch (error) {
-    console.error("FlightAware gate lookup error:", error.response?.status ?? error.message);
+    // AJUSTE (Rodada 12, auditoria S09): só o tipo do erro e o status.
+    console.error("FlightAware gate lookup error:", error?.name ?? "Error", error?.response?.status ?? "-");
     return "";
   }
 }

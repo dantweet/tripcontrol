@@ -15,14 +15,16 @@ suspend fun FlightLookupProvider.lookupWithGate(
     airlineCode: String,
     flightNumber: String,
     date: LocalDate,
-    initialDelayMs: Long = 0L
+    initialDelayMs: Long = 0L,
+    // AJUSTE (Rodada 12, auditoria B14): trecho que sai deste aeroporto.
+    origin: String? = null
 ): FlightLookupResult? {
     if (initialDelayMs > 0) delay(initialDelayMs)
     return try {
-        lookup(airlineCode, flightNumber, date, withGate = true)
+        lookup(airlineCode, flightNumber, date, withGate = true, origin = origin)
     } catch (e: FlightApiRateLimitException) {
         delay(GATE_RETRY_DELAY_MS)
-        lookup(airlineCode, flightNumber, date, withGate = true)
+        lookup(airlineCode, flightNumber, date, withGate = true, origin = origin)
     }
 }
 

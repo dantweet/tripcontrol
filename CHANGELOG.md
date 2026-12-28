@@ -23,6 +23,65 @@ O versionamento segue o padrão [Semantic Versioning](https://semver.org/):
 
 > **Nota de lacuna documental (adicionada nesta rodada):** entre a v3.3.23 (`versionCode` 127) e o início desta rodada, o ícone do Lock de backup foi renomeado de ❄️/"Freeze" para 🔒/"Lock" em código e documentação (sem build/versão própria, a pedido explícito) — a entrada abaixo já reflete a nomenclatura "Lock" desde o início.
 
+## [4.0.5] — 2026-12-28
+
+Rodada 12 (`docs/Ajustes.md`): item 1 e os 40 achados da auditoria técnica externa de 28/12/2026 (itens 2 a 41). `versionCode` 195. Versão PATCH: são correções; os novos avisos (confirmação ao restaurar viagens, aviso de privacidade ao exportar) fazem parte delas.
+
+### Corrigido
+
+**Valores e rateio**
+- Editar um voo, hospedagem, aluguel ou transporte de R$ 1.000 ou mais travava o Salvar: o campo vinha com ponto de milhar e era lido como inválido.
+- "12.34" digitado ou colado com ponto virava 1234; agora é 12,34. Valores acima de 12 dígitos inteiros são recusados (sem estouro de conta).
+- Rateio personalizado exigia só quem tinha valor; agora todas as pessoas marcadas precisam ter valor ("Preencha o valor de: …"). O repositório repete a regra na gravação (parcelas positivas, uma por pessoa, somando o total).
+- Voos de uma operação em moedas diferentes viravam uma despesa só, na moeda do primeiro. Agora é uma despesa por moeda, oferecida uma de cada vez.
+- O vínculo voo/hospedagem/aluguel/transporte ↔ despesa só é gravado quando a despesa é salva, na mesma transação (antes, cancelar o formulário deixava o vínculo).
+- Registrar visita e editar visita no histórico não deixam passar do saldo do benefício; toque duplo em Confirmar não registra duas vezes.
+
+**Backup e restauração**
+- Arquivo `{}`, sem `version`, ilegível ou de versão mais nova do app é recusado sem mudar nada. Uma seção que não existe no arquivo não apaga os dados locais dela.
+- Restaurar viagens que apagariam viagens locais mostra a lista (com o número de despesas) e pede confirmação, no backup local e no da nuvem.
+- Visitas cujo benefício não existe mais são mantidas no histórico (sem o benefício), em vez de descartadas.
+- Etapas depois da gravação (salas, voos, configurações, pessoas, companhias) que falham agora avisam "restaurado em parte" em vez de sucesso.
+- Alarmes de voos e viagens removidos pela restauração são cancelados, e uma notificação cujo voo ou viagem já não existe não é mostrada (alarmes criados antes da 4.0.5 continuam aparecendo como antes).
+- Exportação lida numa transação (cópia consistente). Arquivos acima de 50 MB são recusados.
+- Google Drive: listagem paginada e retenção pela data de criação do Drive; falha ao apagar backups antigos não derruba o envio.
+- Uma alteração feita durante o envio para a nuvem mantém o backup pendente (contador de revisão).
+- Modo viagem: o envio agendado confere de novo a opção e o login antes de enviar, tenta de novo até 5 vezes e é cancelado ao desligar a opção ou sair da conta.
+- Sem dados locais, falha ao listar a nuvem volta como erro (e deixa pendente), não como "nada para restaurar".
+
+**Voos**
+- Busca de voo antiga não sobrescreve mais a nova: mudar companhia, número ou data cancela a busca em andamento.
+- "Alterações não salvas" compara todos os campos gravados (inclusive assento, valor, milhas) com o que o formulário tinha ao abrir — também nos formulários de volta e conexão pré-preenchidos.
+- Horário impossível ("25:90") e fuso fora de −12 h…+14 h não são mais aceitos. Resposta da API sem origem, destino ou horário é tratada como "não encontrado".
+- Consulta do portão envia a origem do voo (vários trechos com o mesmo número); a atualização automática do portão confere se o voo não mudou nem foi apagado durante a consulta e respeita um limite de 8 s.
+
+**Outros**
+- Link de check-in: só abre `https://`; companhias do catálogo usam sempre o link do catálogo; sem navegador, mostra um aviso em vez de fechar.
+- Salvar viagem e salvar cartão gravam tudo numa transação e ignoram o toque duplo; alarmes são reagendados depois.
+- Exportar para o Split2U lê as parcelas da viagem de uma vez (antes, uma consulta por despesa).
+- Botões de mais/menos anunciam papel, nome do campo e valor no leitor de tela.
+- Abrir o formulário de voo sem a tela de origem na pilha volta em vez de fechar o app.
+- Login Google sem conta no aparelho mostra "Nenhuma conta Google neste aparelho" (com opção de continuar sem login); cancelar não mostra erro.
+- O idioma do app é lido de um cache local ao abrir (sem esperar o disco); falha de leitura usa o idioma do aparelho.
+- Pessoas: a seção "Ativas" mostra o número, contando o "Você" (item 1).
+
+### Alterado
+- Removidas as permissões `READ_EXTERNAL_STORAGE` e `WRITE_EXTERNAL_STORAGE` (sem uso; backup usa o seletor de arquivos do sistema).
+- Exportar backup mostra um aviso de privacidade (o arquivo traz dados pessoais e de viagem).
+- Logs e "último erro" do backup em nuvem guardam só uma categoria (sem rede, sem permissão, arquivo inválido…), nunca a mensagem da exceção.
+- AAB entrega todos os idiomas (o idioma é escolhido dentro do app). `windowLayoutInDisplayCutoutMode` foi para `values-v28`.
+- Gradle Wrapper 8.11.1 regenerado com o JAR oficial e `distributionSha256Sum` conferido em gradle.org.
+
+### Servidor (`backend/flight-api`, publicado em 28/12/2026 — revisão `00015-2m7`, máximo de 1 instância; alerta de orçamento de R$ 10/mês no projeto)
+- Sem `express.json()` (API só de GET); `trust proxy` ligado; Express 5.3.0, axios 1.23.0 e dependências atualizadas (`npm audit`: 0).
+- Parâmetros validados (400 sem chamar o provedor); partes da URL codificadas; sem seguir redirecionamentos.
+- Vários trechos: escolhe o da data pedida e, se enviada, o da origem; registros incompletos viram 404. Horário "Z" reconhecido como UTC.
+- Log só com tipo do erro e status.
+
+### Testes
+- Novos: `Round12PureRobolectricTest`, `Round12BackupRobolectricTest`, `Round12FlightFormRobolectricTest`; backend com 8 testes novos (`node --test`).
+- `FlightSaveFlowRobolectricTest` com limpeza robusta (Q06).
+
 ## [4.0.4] — 2026-12-27
 
 Rodada 11 (`docs/Ajustes.md`). `versionCode` 194.

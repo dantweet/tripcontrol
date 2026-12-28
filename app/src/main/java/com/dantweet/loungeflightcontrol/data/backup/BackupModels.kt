@@ -78,6 +78,50 @@ enum class BackupSection(val key: String, @StringRes val labelResId: Int, val si
 class BackupDependencyException(val required: Set<BackupSection>) :
     IllegalStateException("restauração exige também: ${required.joinToString { it.key }}")
 
+/** AJUSTE (Rodada 12, auditoria B01): o arquivo não é um backup do app — nada é gravado. */
+class InvalidBackupException(reason: String) : IllegalArgumentException("backup inválido: $reason")
+
+/** AJUSTE (Rodada 12, auditoria B01): backup de um formato mais novo que este app — nada é gravado. */
+class NewerBackupVersionException(val fileVersion: Int) :
+    IllegalStateException("backup de versão mais nova: $fileVersion")
+
+/** AJUSTE (Rodada 12, auditoria B03): viagem do aparelho que não está no arquivo e seria apagada. */
+data class TripRemovedByRestore(val tripId: String, val label: String, val expenseCount: Int)
+
+/**
+ * AJUSTE (Rodada 12, auditoria B03): restaurar Viagens apagaria as [trips] do aparelho que não
+ * estão no arquivo (e as despesas delas). Nada é gravado até o usuário confirmar.
+ */
+class TripRemovalNotConfirmedException(val trips: List<TripRemovedByRestore>) :
+    IllegalStateException("restauração apagaria ${trips.size} viagem(ns) sem confirmação")
+
+/**
+ * AJUSTE (Rodada 12, auditoria B06): o banco foi restaurado, mas [failedSteps] (preferências,
+ * nomes, etc.) não puderam ser aplicados. Diferente de uma falha antes da troca do banco.
+ */
+class BackupPartiallyRestoredException(val failedSteps: List<String>) :
+    IllegalStateException("dados restaurados, mas falharam: ${failedSteps.joinToString()}")
+
+/**
+ * AJUSTE (Rodada 12, auditoria B01): chaves do arquivo que carregam os dados de cada categoria.
+ * Uma categoria sem nenhuma dessas chaves no arquivo não está no arquivo — nunca é tratada como
+ * "lista vazia para substituir".
+ */
+internal val BackupSection.fileKeys: Set<String>
+    get() = when (this) {
+        BackupSection.SETTINGS -> setOf("nomeUsuario", "accentColor", "themeDark", "appLanguage")
+        BackupSection.SALAS -> setOf("salas", "loungeOverrides")
+        BackupSection.CARDS -> setOf("cards")
+        BackupSection.PROGRAMS -> setOf("programs")
+        BackupSection.HISTORY -> setOf("utilizacoes")
+        BackupSection.FLIGHTS -> setOf("flights")
+        BackupSection.AIRLINES -> setOf("airlines")
+        BackupSection.TRAVELS -> setOf("travels")
+        BackupSection.PEOPLE -> setOf("people")
+        BackupSection.EXPENSES -> setOf("expenses")
+        BackupSection.GUIDE -> setOf("travelGuideEntries")
+    }
+
 // Only the fields that are genuinely the user's own personalization of a
 // standard (seed) lounge. Everything structural — name, IATA, terminal,
 // localizacaoFisica, amenidades, etc. — belongs to the bundled base padrão
@@ -222,7 +266,7 @@ data class FlightSettingsBackup(
  *   Viagens está no arquivo E o campo do módulo estava presente (ausente != lista vazia).
  * - Em qualquer versão, uma categoria cujo campo de dados é nulo nunca é considerada presente.
  */
-fun BackupData.availableSections(): Set<BackupSection> {
+fun BackupData.availableSections(presentKeys: Set<String>? = null): Set<BackupSection> {
     fun listed(section: BackupSection) = includedSections.isEmpty() || section.key in includedSections
     fun hasModuleData(section: BackupSection): Boolean = when (section) {
         BackupSection.PEOPLE -> people != null
@@ -232,6 +276,8 @@ fun BackupData.availableSections(): Set<BackupSection> {
     }
     return BackupSection.entries.filter { section ->
         val carried = if (section.sinceVersion > version) listed(BackupSection.TRAVELS) else listed(section)
-        carried && hasModuleData(section)
+        // [presentKeys] nulo = chamada sem o JSON original (só o modelo): sem a checagem de chaves.
+        val inFile = presentKeys == null || section.fileKeys.any { it in presentKeys }
+        carried && inFile && hasModuleData(section)
     }.toSet()
 }

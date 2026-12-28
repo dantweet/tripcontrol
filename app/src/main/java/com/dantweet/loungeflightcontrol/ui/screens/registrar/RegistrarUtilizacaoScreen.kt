@@ -269,7 +269,8 @@ private fun StepAcompanhantes(
             value = acompanhantes + 1,
             onChange = { onAcompanhantes(it - 1) },
             min = 1,
-            max = maxAcompanhantes + 1
+            max = maxAcompanhantes + 1,
+            label = stringResource(R.string.stepper_label_visits)
         )
         Text(
             text = pluralStringResource(R.plurals.total_consumption_accesses, consumoTotal, consumoTotal),

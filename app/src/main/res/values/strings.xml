@@ -57,6 +57,10 @@
     <string name="label_howToGetThere">Como Chegar</string>
     <string name="label_opening_hours">Horário de Funcionamento</string>
     <string name="label_companions">Acompanhantes</string>
+    <string name="stepper_decrease">Diminuir %1$s. Valor atual: %2$d</string>
+    <string name="stepper_increase">Aumentar %1$s. Valor atual: %2$d</string>
+    <string name="stepper_label_visits">visitas</string>
+    <string name="stepper_label_companions">acompanhantes</string>
     <string name="register_companions_label">Quantas visitas deseja registrar?</string>
     <string name="label_access_rules">Anotações do Usuário</string>
     <string name="label_flight_number">Número do Voo</string>
@@ -213,6 +217,7 @@
     <string name="expense_error_date_required">Selecione uma data.</string>
     <string name="expense_error_payer_required">Selecione quem pagou.</string>
     <string name="expense_error_custom_split_mismatch">O valor distribuído deve ser igual ao valor da despesa. A diferença é de %1$s.</string>
+    <string name="expense_error_custom_split_missing">Preencha o valor de: %1$s.</string>
 
     <string name="expense_detail_title">Despesa</string>
     <string name="expense_detail_paid_by">Pago por:</string>
@@ -640,6 +645,7 @@
     <string name="cloud_login_success">Conta Google conectada</string>
     <string name="cloud_login_cancelled">Login cancelado</string>
     <string name="cloud_login_error">Falha no login Google</string>
+    <string name="google_no_account">Nenhuma conta Google neste aparelho. Adicione uma conta nas configurações do Android ou continue sem login.</string>
     <string name="cloud_logout_success">Conta Google desconectada</string>
     <string name="cloud_backup_success">Backup enviado para a nuvem</string>
     <string name="cloud_backup_error">Falha no backup na nuvem</string>
@@ -766,7 +772,20 @@
     <string name="settings_export_success">Backup exportado com sucesso.</string>
     <string name="settings_export_error">Falha ao exportar backup.</string>
     <string name="settings_import_success">Backup importado com sucesso.</string>
-    <string name="settings_import_error">Arquivo inválido ou corrompido.</string>
+    <string name="settings_import_error">Arquivo inválido ou corrompido. Nada foi alterado.</string>
+    <string name="backup_restore_partial">Dados restaurados, mas parte das configurações não foi aplicada. Confira em Configurações.</string>
+    <string name="settings_import_newer_version">Este backup é de uma versão mais nova do Trip Control. Atualize o app para restaurá-lo. Nada foi alterado.</string>
+    <string name="settings_import_too_large">Arquivo grande demais para ser um backup (limite de 50 MB). Nada foi alterado.</string>
+    <string name="settings_export_privacy_warning">O arquivo não é criptografado. Ele contém suas viagens, pessoas, localizadores, valores e o final dos cartões. Guarde-o em local seguro e não o compartilhe.</string>
+    <string name="restore_trip_removal_title">Viagens que serão apagadas</string>
+    <string name="restore_trip_removal_body">Estas viagens do aparelho não estão no backup e serão apagadas junto com as despesas delas:</string>
+    <string name="restore_trip_removal_confirm">Apagar e restaurar</string>
+    <string name="restore_trip_removal_cancelled">Restauração cancelada. Nada foi alterado.</string>
+    <plurals name="restore_trip_removal_item">
+        <item quantity="one">%1$s · %2$d despesa</item>
+        <item quantity="many">%1$s · %2$d despesas</item>
+        <item quantity="other">%1$s · %2$d despesas</item>
+    </plurals>
     <string name="settings_import_file_error">Não foi possível ler o arquivo.</string>
     <string name="settings_export_dialog_title">Exportar backup</string>
     <string name="settings_export_dialog_subtitle">Selecione as categorias a exportar</string>
@@ -883,7 +902,8 @@
     <string name="flight_settings_checkin_nac_label">Check-in Nac (h)</string>
     <string name="flight_settings_checkin_int_label">Check-in Int (h)</string>
     <string name="flight_settings_checkin_url_label">Link Check-in (Opcional)</string>
-    <string name="flight_settings_url_error">Informe uma URL válida (http:// ou https://)</string>
+    <string name="flight_settings_url_error">Informe uma URL válida, começando com https://</string>
+    <string name="checkin_no_browser">Nenhum navegador encontrado para abrir o check-in.</string>
 
     <!-- ── Edição de Sala VIP ─────────────────────────────── -->
     <string name="sala_edit_title_edit">Editar Sala VIP</string>
@@ -1031,7 +1051,7 @@
     <string name="settings_people_label">Pessoas</string>
     <string name="settings_people_sub">Cadastrar, editar e inativar pessoas</string>
     <string name="people_title">Pessoas</string>
-    <string name="people_section_active">Ativas</string>
+    <string name="people_section_active">Ativas (%1$d)</string>
     <string name="people_section_inactive">Inativas (%1$d)</string>
     <string name="people_add">Adicionar pessoa</string>
     <string name="people_owner_hint">Seu nome é gerenciado em Configurações</string>

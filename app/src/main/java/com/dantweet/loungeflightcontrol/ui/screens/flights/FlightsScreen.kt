@@ -47,6 +47,7 @@ import androidx.compose.ui.res.stringResource
 import com.dantweet.loungeflightcontrol.R
 import com.dantweet.loungeflightcontrol.data.local.entity.FlightEntity
 import com.dantweet.loungeflightcontrol.ui.components.AppIcons
+import com.dantweet.loungeflightcontrol.ui.components.CheckinLink
 import com.dantweet.loungeflightcontrol.ui.components.AppTopBar
 import com.dantweet.loungeflightcontrol.ui.components.FlightCardBack
 import com.dantweet.loungeflightcontrol.ui.components.FlipCard
@@ -329,7 +330,9 @@ private fun FlightRow(
                                     style = AppTextStyles.statValue,
                                     color = White
                                 )
-                                if (!airline?.checkinUrl.isNullOrBlank() && isCheckinOpen(flight, airline!!)) {
+                                // AJUSTE (Rodada 12, auditoria S07): só link https:// (catálogo pelo catálogo).
+                                val checkinUrl = airline?.let { CheckinLink.resolve(it) }
+                                if (checkinUrl != null && isCheckinOpen(flight, airline)) {
                                     val ctx = LocalContext.current
                                     Box(
                                         modifier = Modifier
@@ -339,7 +342,7 @@ private fun FlightRow(
                                                 interactionSource = remember { MutableInteractionSource() },
                                                 indication = null
                                             ) {
-                                                ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(airline!!.checkinUrl)))
+                                                CheckinLink.open(ctx, checkinUrl)
                                             }
                                             .padding(horizontal = Space8, vertical = Space4)
                                     ) {

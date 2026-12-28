@@ -1,5 +1,7 @@
 package com.dantweet.loungeflightcontrol.data.cloud
 
+import kotlinx.coroutines.flow.first
+import androidx.work.WorkManager
 import android.content.Context
 import android.util.Log
 import androidx.hilt.work.HiltWorker
@@ -31,21 +33,48 @@ import dagger.assisted.AssistedInject
 class TravelModeBackupWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted params: WorkerParameters,
-    private val cloudBackupManager: CloudBackupManager
+    private val cloudBackupManager: CloudBackupManager,
+    private val prefs: CloudBackupPreferences
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
+        // AJUSTE (Rodada 12, auditoria S06): a opção e a conta são conferidas de novo na hora do
+        // envio — desligar o modo viagem ou sair da conta depois do agendamento não envia nada.
+        if (!prefs.travelModeBackupEnabled.first() || prefs.signedInEmail.first().isBlank()) {
+            Log.i(TAG, "Travel-mode backup skipped: option off or signed out")
+            return Result.success()
+        }
         return try {
-            cloudBackupManager.backupNow(BackupOrigin.TRAVEL_MODE)
-            Result.success()
+            when (cloudBackupManager.backupNow(BackupOrigin.TRAVEL_MODE)) {
+                // Sem rede ou falha passageira: tenta de novo (o WorkManager espaça as tentativas).
+                is CloudSyncResult.Offline, is CloudSyncResult.Error ->
+                    if (runAttemptCount < MAX_ATTEMPTS) Result.retry() else Result.failure()
+                else -> Result.success()
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
-            Log.e(TAG, "Travel-mode debounced backup failed", e)
-            Result.retry()
+            Log.e(TAG, "Travel-mode debounced backup failed (${e.javaClass.simpleName})")
+            if (runAttemptCount < MAX_ATTEMPTS) Result.retry() else Result.failure()
         }
     }
 
     companion object {
         const val WORK_NAME = "travel_mode_backup_debounce"
         private const val TAG = "CloudBackup"
+        private const val MAX_ATTEMPTS = 5
+
+        /**
+         * AJUSTE (Rodada 12, auditoria S06): cancela o envio agendado do modo viagem (opção
+         * desligada ou saída da conta). Sem WorkManager inicializado (só em testes sem
+         * WorkManagerTestInitHelper) não há trabalho a cancelar.
+         */
+        fun cancelPending(context: Context) {
+            try {
+                WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
+            } catch (e: IllegalStateException) {
+                Log.d(TAG, "cancelPending: WorkManager não inicializado")
+            }
+        }
     }
 }

@@ -48,4 +48,8 @@ interface FlightDao {
 
     @Query("DELETE FROM flights")
     suspend fun clear()
+
+    /** AJUSTE (Rodada 12, auditoria B18): grava só o vínculo, sem reescrever a linha inteira. */
+    @Query("UPDATE flights SET linkedExpenseId = :expenseId WHERE id IN (:ids)")
+    suspend fun setLinkedExpense(ids: List<String>, expenseId: String)
 }

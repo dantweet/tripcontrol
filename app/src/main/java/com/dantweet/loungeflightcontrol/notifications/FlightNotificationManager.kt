@@ -106,6 +106,7 @@ class FlightNotificationManager internal constructor(
             // não a Timeline da viagem.
             deepLinkUri = "loungeflightcontrol://home",
             expiresAtMillis = departureMillis,
+            ownerFlightId = flight.id,
         )
         // AJUSTE (Rodada 07): "Hora de ir para o aeroporto", "Embarque aberto" e
         // "Embarque encerrando" saem com o portão salvo no voo, se houver; as
@@ -195,6 +196,7 @@ class FlightNotificationManager internal constructor(
             body = boardingAlertBody(flight, alert, gate),
             deepLinkUri = deepLinkUri,
             expiresAtMillis = departureMillis,
+            ownerFlightId = flight.id,
         )
     }
 
@@ -271,7 +273,8 @@ class FlightNotificationManager internal constructor(
             triggerAtMillis = triggerAtMillis,
             title = context.getString(R.string.notif_bags_title),
             body = context.getString(R.string.notif_bags_body, mainDestination),
-            deepLinkUri = "loungeflightcontrol://travel/${travel.id}"
+            deepLinkUri = "loungeflightcontrol://travel/${travel.id}",
+            ownerTravelId = travel.id
         )
     }
 
@@ -296,7 +299,10 @@ class FlightNotificationManager internal constructor(
         /** When set, [FlightAlarmReceiver] discards the notification instead of showing
          *  it if it ends up firing after this instant (e.g. Doze/battery-optimization
          *  delay pushed a boarding alert past the flight's own departure time). */
-        expiresAtMillis: Long? = null
+        expiresAtMillis: Long? = null,
+        // AJUSTE (Rodada 12, auditoria B16): de quem é o alarme — o receptor confere se ainda existe.
+        ownerFlightId: String? = null,
+        ownerTravelId: String? = null
     ) {
         val now = System.currentTimeMillis()
         if (triggerAtMillis <= now) {
@@ -310,6 +316,8 @@ class FlightNotificationManager internal constructor(
             putExtra(FlightAlarmReceiver.EXTRA_NOTIF_ID, requestCode)
             putExtra(FlightAlarmReceiver.EXTRA_DEEP_LINK_URI, deepLinkUri)
             if (expiresAtMillis != null) putExtra(FlightAlarmReceiver.EXTRA_EXPIRES_AT_MILLIS, expiresAtMillis)
+            if (ownerFlightId != null) putExtra(FlightAlarmReceiver.EXTRA_FLIGHT_ID, ownerFlightId)
+            if (ownerTravelId != null) putExtra(FlightAlarmReceiver.EXTRA_TRAVEL_ID, ownerTravelId)
         }
         val pi = PendingIntent.getBroadcast(
             context, requestCode, intent,

@@ -9,7 +9,10 @@ interface FlightLookupProvider {
         date: LocalDate,
         /** AJUSTE (Rodada 07): true só nas consultas de portão das notificações
          *  (o servidor então consulta a FlightAware); a busca do cadastro usa false. */
-        withGate: Boolean = false
+        withGate: Boolean = false,
+        /** AJUSTE (Rodada 12, auditoria B14): aeroporto de saída do trecho desejado (voo com
+         *  mais de um trecho no dia); null = o servidor escolhe o primeiro trecho válido. */
+        origin: String? = null
     ): FlightLookupResult?
 }
 

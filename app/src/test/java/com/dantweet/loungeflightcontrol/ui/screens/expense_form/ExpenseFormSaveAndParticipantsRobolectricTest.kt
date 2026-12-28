@@ -65,7 +65,7 @@ class ExpenseFormSaveAndParticipantsRobolectricTest {
         appContext = ApplicationProvider.getApplicationContext()
         db = Room.inMemoryDatabaseBuilder(appContext, AppDatabase::class.java).allowMainThreadQueries().build()
         travelRepository = TravelRepository(db.travelDao())
-        expenseRepository = ExpenseRepository(db, db.expenseDao(), db.expenseShareDao(), db.settlementDao())
+        expenseRepository = ExpenseRepository(db, db.expenseDao(), db.expenseShareDao(), db.settlementDao(), db.flightDao(), db.travelLodgingDao(), db.travelCarRentalDao(), db.travelOtherTransportDao())
         tripParticipantRepository = TripParticipantRepository(db.tripParticipantDao())
 
         travelRepository.save(travel(tripA))
@@ -123,7 +123,8 @@ class ExpenseFormSaveAndParticipantsRobolectricTest {
         val id = "e${clock}"
         expenseRepository.save(
             ExpenseEntity(
-                id = id, tripId = tripId, description = "Despesa $clock", amountMinor = 1_000L, currency = "BRL",
+                // Rodada 12 (B10): o total precisa ser a soma das parcelas (1 centavo por pessoa).
+                id = id, tripId = tripId, description = "Despesa $clock", amountMinor = participants.size.toLong(), currency = "BRL",
                 date = "2020-01-02", paidByParticipantId = payer, paidByName = payer, createdAt = clock++
             ),
             participants.map { p -> ExpenseShareEntity(id = "$id-$p", expenseId = id, participantId = p, participantName = p, amountMinor = 1L) }

@@ -1,5 +1,10 @@
 package com.dantweet.loungeflightcontrol.ui.components
 
+import com.dantweet.loungeflightcontrol.R
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -31,14 +36,20 @@ fun Stepper(
     onChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
     min: Int = 0,
-    max: Int = 10
+    max: Int = 10,
+    // AJUSTE (Rodada 12, auditoria Q03): nome do campo, lido pelo leitor de tela nos botões.
+    label: String = ""
 ) {
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space16)
     ) {
-        StepButton(icon = AppIcons.Remove, enabled = value > min) {
+        StepButton(
+            icon = AppIcons.Remove,
+            enabled = value > min,
+            description = stringResource(R.string.stepper_decrease, label, value)
+        ) {
             if (value > min) onChange(value - 1)
         }
         Text(
@@ -48,7 +59,11 @@ fun Stepper(
             textAlign = TextAlign.Center,
             modifier = Modifier.widthIn(min = Space40)
         )
-        StepButton(icon = AppIcons.Add, enabled = value < max) {
+        StepButton(
+            icon = AppIcons.Add,
+            enabled = value < max,
+            description = stringResource(R.string.stepper_increase, label, value)
+        ) {
             if (value < max) onChange(value + 1)
         }
     }
@@ -58,6 +73,7 @@ fun Stepper(
 private fun StepButton(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     enabled: Boolean,
+    description: String,
     onClick: () -> Unit
 ) {
     Box(
@@ -69,8 +85,12 @@ private fun StepButton(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 enabled = enabled,
+                // AJUSTE (Rodada 12, auditoria Q03): papel de botão, rótulo e "desativado" anunciados.
+                role = Role.Button,
+                onClickLabel = description,
                 onClick = onClick
-            ),
+            )
+            .semantics { contentDescription = description },
         contentAlignment = Alignment.Center
     ) {
         Icon(

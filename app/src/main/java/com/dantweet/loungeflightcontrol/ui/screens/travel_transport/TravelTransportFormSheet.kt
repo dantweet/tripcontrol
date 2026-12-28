@@ -50,7 +50,6 @@ import com.dantweet.loungeflightcontrol.R
 import com.dantweet.loungeflightcontrol.data.local.entity.TravelOtherTransportEntity
 import com.dantweet.loungeflightcontrol.domain.model.AutocompleteCategory
 import com.dantweet.loungeflightcontrol.domain.model.ExpenseCurrency
-import com.dantweet.loungeflightcontrol.domain.util.MoneyFormatter
 import com.dantweet.loungeflightcontrol.domain.util.MoneyInput
 import com.dantweet.loungeflightcontrol.ui.components.AppChip
 import com.dantweet.loungeflightcontrol.ui.components.AppChipVariant
@@ -288,7 +287,7 @@ private fun TransportForm(
     // tem contraparte a pagar). Independentes de qualquer despesa
     // eventualmente criada a partir deles (ver TravelDetailScreen).
     var paidAmountRawText by remember {
-        mutableStateOf(editing?.paidAmountMinor?.let { MoneyFormatter.formatAmount(it) } ?: "")
+        mutableStateOf(editing?.paidAmountMinor?.let { MoneyInput.fromMinor(it) } ?: "")
     }
     var paidCurrency by remember { mutableStateOf(editing?.paidCurrency?.let { ExpenseCurrency.fromCode(it) } ?: ExpenseCurrency.BRL) }
     var confirmationCode by remember { mutableStateOf(editing?.confirmationCode ?: "") }

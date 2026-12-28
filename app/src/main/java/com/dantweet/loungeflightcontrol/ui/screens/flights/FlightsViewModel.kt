@@ -19,7 +19,6 @@ import com.dantweet.loungeflightcontrol.data.repository.AirlineRepository
 import com.dantweet.loungeflightcontrol.data.repository.FlightRepository
 import com.dantweet.loungeflightcontrol.data.repository.TravelRepository
 import com.dantweet.loungeflightcontrol.domain.model.ExpenseCurrency
-import com.dantweet.loungeflightcontrol.domain.util.MoneyFormatter
 import com.dantweet.loungeflightcontrol.domain.util.MoneyInput
 import com.dantweet.loungeflightcontrol.notifications.FlightNotificationManager
 import com.dantweet.loungeflightcontrol.notifications.GateFeature
@@ -34,6 +33,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -109,7 +109,9 @@ data class FlightFormState(
     val departureUtcOffsetMinutes: Int? = null,
     val lookupState: LookupState = LookupState.Idle,
     val isSaving: Boolean = false,
-    val dirty: Boolean = false,
+    // AJUSTE (Rodada 12, auditoria B20): foto dos campos gravados no momento em que o formulário
+    // abriu (já com o que veio preenchido, como na volta e na conexão). Null = formulário vazio.
+    val initialSnapshot: List<Any?>? = null,
     // Set only when the form was opened from within a trip — constrains the
     // flight's date to the trip's period. Null outside that context (e.g.
     // "Voos Ativos"), where past/future dates remain freely selectable.
@@ -128,20 +130,32 @@ data class FlightFormState(
     val canSave: Boolean
         get() = selectedAirlineIata.isNotBlank() && date.isNotBlank() &&
             originIata.isNotBlank() &&
-            destinationIata.isNotBlank() && isValidTime(departureTime) && !isSaving && dateInTravelRange
+            destinationIata.isNotBlank() && isValidTime(departureTime) &&
+            (arrivalTime.isBlank() || isValidTime(arrivalTime.trim())) && !isSaving && dateInTravelRange
 
+    // AJUSTE (Rodada 12, auditoria B20): qualquer campo gravado diferente da foto inicial —
+    // inclusive assento, valor, moeda, milhas, portão, tipo e internacional.
     val hasUnsavedChanges: Boolean
-        get() = if (editingFlightId == null) {
-            selectedAirlineIata.isNotBlank() || date.isNotBlank() ||
-            flightNumberSuffix.isNotBlank() || locator.isNotBlank() ||
-            originIata.isNotBlank() || destinationIata.isNotBlank() ||
-            departureTime.isNotBlank() || arrivalTime.isNotBlank()
-        } else {
-            dirty
-        }
+        get() = persistedFields() != (initialSnapshot ?: EMPTY_SNAPSHOT)
 
+    /** Todos os campos que o salvamento grava no voo, na mesma ordem sempre. */
+    fun persistedFields(): List<Any?> = listOf(
+        selectedAirlineIata, date, flightNumberSuffix, locator, cashAmountRawText, cashCurrency,
+        milesRawText, seat, gate, originIata, destinationIata, departureTime, arrivalTime,
+        isInternational, flightType, departureUtcOffsetMinutes
+    )
+
+    /** Mesmo estado, com a foto inicial tirada agora. */
+    fun withSnapshot(): FlightFormState = copy(initialSnapshot = persistedFields())
+
+    private companion object {
+        val EMPTY_SNAPSHOT: List<Any?> = FlightFormState().persistedFields()
+    }
+
+    // AJUSTE (Rodada 12, auditoria B15): "25:90" tinha o formato certo e passava; agora o horário
+    // precisa existir de verdade.
     private fun isValidTime(t: String): Boolean =
-        t.matches(Regex("\\d{2}:\\d{2}"))
+        t.matches(Regex("\\d{2}:\\d{2}")) && runCatching { LocalTime.parse(t) }.isSuccess
 }
 
 data class FlightsUiState(
@@ -214,11 +228,13 @@ class FlightsViewModel @Inject constructor(
         // do zero — qualquer resíduo de uma operação anterior não finalizada
         // (ex.: usuário saiu sem "Salvar e sair") é descartado aqui.
         operationFlights.clear()
-        _form.update { FlightFormState(date = initialDate.orEmpty(), travelStartDate = travelStartDate, travelEndDate = travelEndDate) }
+        cancelLookup()
+        _form.update { FlightFormState(date = initialDate.orEmpty(), travelStartDate = travelStartDate, travelEndDate = travelEndDate).withSnapshot() }
     }
 
     fun openEditForm(flight: FlightEntity, travelStartDate: String? = null, travelEndDate: String? = null) {
         operationFlights.clear()
+        cancelLookup()
         _form.update {
             FlightFormState(
                 editingFlightId = flight.id,
@@ -226,7 +242,7 @@ class FlightsViewModel @Inject constructor(
                 date = flight.date,
                 flightNumberSuffix = flight.flightNumber.removePrefix(flight.airlineIata),
                 locator = flight.locator ?: "",
-                cashAmountRawText = flight.cashAmountMinor?.let { MoneyFormatter.formatAmount(it) } ?: "",
+                cashAmountRawText = flight.cashAmountMinor?.let { MoneyInput.fromMinor(it) } ?: "",
                 cashCurrency = flight.cashCurrency?.let { ExpenseCurrency.fromCode(it) } ?: ExpenseCurrency.BRL,
                 milesRawText = flight.milesAmount?.toString() ?: "",
                 seat = flight.seat ?: "",
@@ -240,96 +256,115 @@ class FlightsViewModel @Inject constructor(
                 departureUtcOffsetMinutes = flight.departureUtcOffsetMinutes,
                 travelStartDate = travelStartDate,
                 travelEndDate = travelEndDate
-            )
+            ).withSnapshot()
         }
     }
 
     fun dismissForm() {
+        cancelLookup()
         _form.update { FlightFormState() }
+    }
+
+    // ── AJUSTE (Rodada 12, auditoria B13): só a busca mais recente pode preencher o formulário ──
+    private var lookupJob: Job? = null
+    private var lookupGeneration = 0L
+
+    /** Cancela a busca em andamento; uma resposta atrasada dela não é mais aplicada. */
+    private fun cancelLookup() {
+        lookupGeneration++
+        lookupJob?.cancel()
+        lookupJob = null
     }
 
     // ── Form field updates ───────────────────────────────────────
 
     fun setAirline(iata: String) {
-        _form.update { it.copy(selectedAirlineIata = iata, lookupState = LookupState.Idle, dirty = true) }
+        cancelLookup()
+        _form.update { it.copy(selectedAirlineIata = iata, lookupState = LookupState.Idle) }
     }
 
     fun setDate(date: String) {
+        cancelLookup()
         // Changing the date invalidates a lookup-derived offset (DST boundaries)
-        _form.update { it.copy(date = date, departureUtcOffsetMinutes = null, lookupState = LookupState.Idle, dirty = true) }
+        _form.update { it.copy(date = date, departureUtcOffsetMinutes = null, lookupState = LookupState.Idle) }
     }
 
     fun setFlightNumberSuffix(suffix: String) {
-        _form.update { it.copy(flightNumberSuffix = suffix, lookupState = LookupState.Idle, dirty = true) }
+        cancelLookup()
+        _form.update { it.copy(flightNumberSuffix = suffix, lookupState = LookupState.Idle) }
     }
 
     fun setLocator(value: String) {
-        _form.update { it.copy(locator = value.uppercase().take(16), dirty = true) }
+        _form.update { it.copy(locator = value.uppercase().take(16)) }
     }
 
     fun setCashAmountRawText(value: String) {
-        _form.update { it.copy(cashAmountRawText = MoneyInput.sanitize(value), dirty = true) }
+        _form.update { it.copy(cashAmountRawText = MoneyInput.sanitize(value)) }
     }
 
     fun setCashCurrency(value: ExpenseCurrency) {
-        _form.update { it.copy(cashCurrency = value, dirty = true) }
+        _form.update { it.copy(cashCurrency = value) }
     }
 
     /** AJUSTE (Valor pago em milhas): somente dígitos, sempre inteiro — nunca decimal, nunca moeda. */
     fun setMilesRawText(value: String) {
-        _form.update { it.copy(milesRawText = value.filter { c -> c.isDigit() }.take(9), dirty = true) }
+        _form.update { it.copy(milesRawText = value.filter { c -> c.isDigit() }.take(9)) }
     }
 
     fun setSeat(value: String) {
         val filtered = value.uppercase().filter { it.isLetterOrDigit() }.take(6)
-        _form.update { it.copy(seat = filtered, dirty = true) }
+        _form.update { it.copy(seat = filtered) }
     }
 
     fun triggerManualLookup() {
         val state = _form.value
         if (!state.canLookup) return
-        if (state.lookupState is LookupState.Loading) return
-        viewModelScope.launch { performLookup() }
+        // Nova busca substitui a anterior (que é cancelada).
+        cancelLookup()
+        val generation = lookupGeneration
+        lookupJob = viewModelScope.launch { performLookup(generation) }
     }
 
     fun setOrigin(iata: String) {
         // Changing the origin airport invalidates a lookup-derived offset
-        _form.update { it.copy(originIata = iata.uppercase().take(4), departureUtcOffsetMinutes = null, dirty = true) }
+        _form.update { it.copy(originIata = iata.uppercase().take(4), departureUtcOffsetMinutes = null) }
     }
 
     fun setDestination(iata: String) {
-        _form.update { it.copy(destinationIata = iata.uppercase().take(4), dirty = true) }
+        _form.update { it.copy(destinationIata = iata.uppercase().take(4)) }
     }
 
     fun setDepartureTime(time: String) {
-        _form.update { it.copy(departureTime = time, dirty = true) }
+        _form.update { it.copy(departureTime = time) }
     }
 
     fun setArrivalTime(time: String) {
-        _form.update { it.copy(arrivalTime = time, dirty = true) }
+        _form.update { it.copy(arrivalTime = time) }
     }
 
     fun setInternational(value: Boolean) {
-        _form.update { it.copy(isInternational = value, dirty = true) }
+        _form.update { it.copy(isInternational = value) }
     }
 
     fun setFlightType(type: FlightType) {
-        _form.update { it.copy(flightType = type, dirty = true) }
+        _form.update { it.copy(flightType = type) }
     }
 
     // ── API Lookup (manual-only) ─────────────────────────────────
 
-    private suspend fun performLookup() {
+    private suspend fun performLookup(generation: Long) {
         val state = _form.value
-        _form.update { it.copy(lookupState = LookupState.Loading) }
+        // Só aplica se esta ainda é a busca atual (nada mudou em companhia, número ou data).
+        fun isCurrent() = generation == lookupGeneration
+        if (isCurrent()) _form.update { it.copy(lookupState = LookupState.Loading) }
         val provider = flightApiPreferences.resolveProvider()
         if (provider == null) {
-            _form.update { it.copy(lookupState = LookupState.NotFound) }
+            if (isCurrent()) _form.update { it.copy(lookupState = LookupState.NotFound) }
             return
         }
         val date = runCatching { LocalDate.parse(state.date) }.getOrNull()
         if (date == null) {
-            _form.update { it.copy(lookupState = LookupState.NotFound) }
+            if (isCurrent()) _form.update { it.copy(lookupState = LookupState.NotFound) }
             return
         }
         // AJUSTE (mensagem amigável no limite de requisições): 429 tratado à
@@ -338,8 +373,10 @@ class FlightsViewModel @Inject constructor(
         val result: FlightLookupResult? = try {
             provider.lookup(state.selectedAirlineIata, state.flightNumberSuffix, date)
         } catch (e: FlightApiRateLimitException) {
-            _form.update { it.copy(lookupState = LookupState.RateLimited) }
+            if (isCurrent()) _form.update { it.copy(lookupState = LookupState.RateLimited) }
             return
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             null
         }
@@ -347,7 +384,7 @@ class FlightsViewModel @Inject constructor(
         if (result != null) {
             val international = result.originCountryCode != result.destinationCountryCode
             val apiGate = fetchGateIfNearDeparture(provider, state, date, result, international)
-            _form.update {
+            if (isCurrent()) _form.update {
                 it.copy(
                     lookupState = LookupState.Found,
                     originIata = result.originIata,
@@ -362,7 +399,7 @@ class FlightsViewModel @Inject constructor(
                 )
             }
         } else {
-            _form.update { it.copy(lookupState = LookupState.NotFound) }
+            if (isCurrent()) _form.update { it.copy(lookupState = LookupState.NotFound) }
         }
     }
 
@@ -389,7 +426,11 @@ class FlightsViewModel @Inject constructor(
         // AJUSTE (Rodada 11): espera 1,5 s depois da busca normal (a AeroDataBox recusa
         // duas consultas no mesmo segundo) e tenta de novo uma vez se vier 429.
         val withGate = try {
-            provider.lookupWithGate(state.selectedAirlineIata, state.flightNumberSuffix, date, initialDelayMs = GATE_RETRY_DELAY_MS)
+            provider.lookupWithGate(
+                state.selectedAirlineIata, state.flightNumberSuffix, date,
+                initialDelayMs = GATE_RETRY_DELAY_MS,
+                origin = result.originIata
+            )
         } catch (e: FlightApiRateLimitException) {
             // O provedor só lança o limite de requisições; outros erros já voltam como null.
             null
@@ -422,7 +463,8 @@ class FlightsViewModel @Inject constructor(
                 flightType = state.flightType.name,
                 locator = state.locator.trim().ifBlank { null },
                 createdAt = existing?.createdAt ?: System.currentTimeMillis(),
-                departureUtcOffsetMinutes = state.departureUtcOffsetMinutes,
+                // AJUSTE (Rodada 12, auditoria B15): fuso fora de −12 h…+14 h é descartado.
+                departureUtcOffsetMinutes = state.departureUtcOffsetMinutes?.takeIf { it in -720..840 },
                 hiddenFromActive = existing?.hiddenFromActive ?: false,
                 linkedExpenseId = existing?.linkedExpenseId,
                 arrivalTimeLocal = state.arrivalTime.trim().ifBlank { null },
@@ -497,6 +539,7 @@ class FlightsViewModel @Inject constructor(
         swapOriginDestination: Boolean,
         copyDate: Boolean = false
     ) {
+        cancelLookup()
         _form.update {
             FlightFormState(
                 selectedAirlineIata = previous.airlineIata,
@@ -507,7 +550,7 @@ class FlightsViewModel @Inject constructor(
                 flightType = type,
                 travelStartDate = previousState.travelStartDate,
                 travelEndDate = previousState.travelEndDate
-            )
+            ).withSnapshot()
         }
     }
 

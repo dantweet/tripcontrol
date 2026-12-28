@@ -68,6 +68,25 @@ class AlarmReconciler @Inject constructor(
         }
     }
 
+    /** AJUSTE (Rodada 12, auditoria B16): ids de voos e viagens que podem ter alarme agendado. */
+    data class ScheduledIds(val flightIds: Set<String>, val travelIds: Set<String>)
+
+    suspend fun snapshotIds(): ScheduledIds = ScheduledIds(
+        flightIds = flightRepository.getAllList().map { it.id }.toSet(),
+        travelIds = travelRepository.getAllList().map { it.id }.toSet()
+    )
+
+    /**
+     * AJUSTE (Rodada 12, auditoria B16): depois de uma restauração, cancela os alarmes dos voos e
+     * viagens que existiam antes ([before]) e deixaram de existir; em seguida reafirma os atuais.
+     */
+    suspend fun reconcileAfterRestore(before: ScheduledIds) {
+        val now = snapshotIds()
+        (before.flightIds - now.flightIds).forEach { notificationManager.cancelAlertsForFlight(it) }
+        (before.travelIds - now.travelIds).forEach { notificationManager.cancelBagsAlertForTravel(it) }
+        rescheduleAll()
+    }
+
     private companion object {
         const val TAG = "AlarmReconciler"
     }

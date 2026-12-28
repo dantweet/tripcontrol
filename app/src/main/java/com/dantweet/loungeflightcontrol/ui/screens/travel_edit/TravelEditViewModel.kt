@@ -1,5 +1,8 @@
 package com.dantweet.loungeflightcontrol.ui.screens.travel_edit
 
+import java.util.concurrent.atomic.AtomicBoolean
+import com.dantweet.loungeflightcontrol.data.local.db.AppDatabase
+import androidx.room.withTransaction
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -93,8 +96,12 @@ class TravelEditViewModel @Inject constructor(
     private val tripParticipantRepository: TripParticipantRepository,
     private val personRepository: PersonRepository,
     private val userPreferences: UserPreferences,
-    private val notificationManager: FlightNotificationManager
+    private val notificationManager: FlightNotificationManager,
+    private val db: AppDatabase
 ) : ViewModel() {
+
+    // AJUSTE (Rodada 12, auditoria Q01): um salvamento por vez (toque duplo não cria duas viagens).
+    private val saving = AtomicBoolean(false)
 
     private val travelId: String? = savedStateHandle.get<String>(Screen.TravelEdit.ARG)
     // AJUSTE (Duplicar viagem): só é lido quando travelId é nulo — a tela nunca
@@ -343,7 +350,9 @@ class TravelEditViewModel @Inject constructor(
     fun save(onSaved: (String) -> Unit) {
         val state = _uiState.value
         if (!state.canSave) return
+        if (!saving.compareAndSet(false, true)) return
         viewModelScope.launch {
+          try {
             val id = existing?.id ?: UUID.randomUUID().toString()
             val entity = TravelEntity(
                 id = id,
@@ -358,44 +367,49 @@ class TravelEditViewModel @Inject constructor(
                 createdAt = existing?.createdAt ?: System.currentTimeMillis(),
                 categories = state.categories.toTravelCategoriesString()
             )
-            if (existing != null) {
-                travelRepository.update(entity)
-            } else {
-                travelRepository.save(entity)
-            }
-            travelDestinationRepository.replaceForTravel(
-                id,
-                state.extraDestinations
-                    .filter { it.city.isNotBlank() }
-                    .mapIndexed { index, d ->
-                        TravelDestinationEntity(
-                            id = d.localId,
-                            travelId = id,
-                            city = d.city.trim(),
-                            stateCountry = d.stateCountry.trim().ifBlank { null },
-                            state = d.state,
-                            countryCode = d.countryCode,
-                            order = index
-                        )
-                    }
-            )
-            // AJUSTE (Viajantes): mesmo padrão de replace-on-save já usado acima para
-            // extraDestinations. A guarda contra remover o proprietário existe em
-            // dois níveis: aqui (removeParticipant nunca tira isOwner=true do draft)
-            // e na própria query de dados (TripParticipantDao.deleteRemoved só apaga
-            // isOwner = 0), então mesmo um estado inconsistente nunca apagaria o
-            // proprietário no banco.
-            tripParticipantRepository.replaceForTravel(
-                id,
-                state.participants.map { p ->
-                    // O vínculo espelha o nome atual da pessoa global (snapshots de Despesas
-                    // não são tocados); legado sem pessoa mantém o nome que já tinha.
-                    val currentName = state.people.firstOrNull { it.id == p.personId }?.name ?: p.name.trim()
-                    TripParticipantEntity(id = p.localId, tripId = id, name = currentName, isOwner = p.isOwner, personId = p.personId)
+            // AJUSTE (Rodada 12, auditoria Q01): viagem, destinos e viajantes numa única transação.
+            val wasExisting = existing != null
+            db.withTransaction {
+                if (wasExisting) {
+                    travelRepository.update(entity)
+                } else {
+                    travelRepository.save(entity)
                 }
-            )
+                travelDestinationRepository.replaceForTravel(
+                    id,
+                    state.extraDestinations
+                        .filter { it.city.isNotBlank() }
+                        .mapIndexed { index, d ->
+                            TravelDestinationEntity(
+                                id = d.localId,
+                                travelId = id,
+                                city = d.city.trim(),
+                                stateCountry = d.stateCountry.trim().ifBlank { null },
+                                state = d.state,
+                                countryCode = d.countryCode,
+                                order = index
+                            )
+                        }
+                )
+                // AJUSTE (Viajantes): mesmo padrão de replace-on-save já usado acima para
+                // extraDestinations. A guarda contra remover o proprietário existe em
+                // dois níveis: aqui (removeParticipant nunca tira isOwner=true do draft)
+                // e na própria query de dados (TripParticipantDao.deleteRemoved só apaga
+                // isOwner = 0), então mesmo um estado inconsistente nunca apagaria o
+                // proprietário no banco.
+                tripParticipantRepository.replaceForTravel(
+                    id,
+                    state.participants.map { p ->
+                        // O vínculo espelha o nome atual da pessoa global (snapshots de Despesas
+                        // não são tocados); legado sem pessoa mantém o nome que já tinha.
+                        val currentName = state.people.firstOrNull { it.id == p.personId }?.name ?: p.name.trim()
+                        TripParticipantEntity(id = p.localId, tripId = id, name = currentName, isOwner = p.isOwner, personId = p.personId)
+                    }
+                )
+            }
             existing = entity
 
+            // Alarmes só depois do commit (AJUSTE Rodada 12, Q01).
             // "Prepare as malas": always cancel + reschedule against the just-saved
             // dates/destination — covers both a brand-new trip and an edited one
             // (date/destination change) with a single code path, same pattern
@@ -407,6 +421,9 @@ class TravelEditViewModel @Inject constructor(
             notificationManager.scheduleBagsAlertForTravel(entity, mainDestination)
 
             onSaved(id)
+          } finally {
+            saving.set(false)
+          }
         }
     }
 }

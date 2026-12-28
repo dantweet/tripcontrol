@@ -48,7 +48,7 @@ class ExpensesFlowRobolectricTest {
             .allowMainThreadQueries()
             .build()
 
-        expenseRepository = ExpenseRepository(db, db.expenseDao(), db.expenseShareDao(), db.settlementDao())
+        expenseRepository = ExpenseRepository(db, db.expenseDao(), db.expenseShareDao(), db.settlementDao(), db.flightDao(), db.travelLodgingDao(), db.travelCarRentalDao(), db.travelOtherTransportDao())
         settlementRepository = SettlementRepository(db, db.settlementDao(), db.expenseClosureDao(), db.expenseDao(), db.expenseShareDao())
         tripParticipantRepository = TripParticipantRepository(db.tripParticipantDao())
         travelRepository = TravelRepository(db.travelDao())

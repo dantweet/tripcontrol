@@ -1,5 +1,6 @@
 package com.dantweet.loungeflightcontrol.ui.screens.manage_cloud_backups
 
+import com.dantweet.loungeflightcontrol.ui.screens.backup_local.TripRemovalConfirmDialog
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -342,6 +343,16 @@ fun ManageCloudBackupsScreen(
                 settingsViewModel.restoreSelectedBackup(fileId, sections)
             },
             onDismiss = { restoreConfirmTarget = null }
+        )
+    }
+
+    // AJUSTE (Rodada 12, auditoria B03): restaurar apagaria viagens do aparelho — pede confirmação.
+    val tripRemovalPrompt by settingsViewModel.tripRemovalPrompt.collectAsStateWithLifecycle()
+    tripRemovalPrompt?.let { pending ->
+        TripRemovalConfirmDialog(
+            trips = pending.trips,
+            onConfirm = settingsViewModel::confirmTripRemoval,
+            onDismiss = settingsViewModel::declineTripRemoval
         )
     }
 }

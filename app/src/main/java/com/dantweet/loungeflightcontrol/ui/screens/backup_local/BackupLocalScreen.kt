@@ -1,5 +1,13 @@
 package com.dantweet.loungeflightcontrol.ui.screens.backup_local
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.res.pluralStringResource
+import com.dantweet.loungeflightcontrol.data.backup.TripRemovedByRestore
+import com.dantweet.loungeflightcontrol.data.backup.TripRemovalNotConfirmedException
+import com.dantweet.loungeflightcontrol.data.backup.NewerBackupVersionException
+import com.dantweet.loungeflightcontrol.data.backup.BackupPartiallyRestoredException
+import com.dantweet.loungeflightcontrol.data.backup.BackupFileIo
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -85,16 +93,41 @@ fun BackupLocalScreen(
     // Categorias que o arquivo escolhido realmente contém — só elas são oferecidas na importação.
     var pendingImportAvailable by remember { mutableStateOf(BackupSection.entries.toSet()) }
     var showImportConfirmDialog by remember { mutableStateOf(false) }
+    // AJUSTE (Rodada 12, auditoria B03): viagens locais que a restauração apagaria — pede confirmação.
+    var pendingTripRemoval by remember { mutableStateOf<List<TripRemovedByRestore>?>(null) }
+
+    // AJUSTE (Rodada 12, auditorias B03/B06): mensagem do resultado da importação.
+    fun importMessage(result: Result<Unit>): String? {
+        val failure = result.exceptionOrNull()
+        return when {
+            result.isSuccess -> context.getString(R.string.settings_import_success)
+            failure is TripRemovalNotConfirmedException -> null
+            failure is BackupPartiallyRestoredException -> context.getString(R.string.backup_restore_partial)
+            failure is NewerBackupVersionException -> context.getString(R.string.settings_import_newer_version)
+            failure is BackupDependencyException -> context.getString(
+                R.string.settings_import_dependency_error,
+                failure.required.joinToString(", ") { context.getString(it.labelResId) }
+            )
+            else -> context.getString(R.string.settings_import_error)
+        }
+    }
 
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
     ) { uri ->
         if (uri != null) {
             scope.launch {
-                val json = viewModel.exportJson(pendingExportSections)
-                val ok = runCatching {
-                    context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) }
-                }.isSuccess
+                // AJUSTE (Rodada 12, auditoria B07): geração e gravação no mesmo tratamento de falha,
+                // fora da thread principal; provedor que não abre o arquivo é falha, nunca sucesso.
+                val ok = try {
+                    val json = viewModel.exportJson(pendingExportSections)
+                    BackupFileIo.writeTo(context.contentResolver, uri, json)
+                    true
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    false
+                }
                 snackbarHostState.showSnackbar(
                     if (ok) context.getString(R.string.settings_export_success) else context.getString(R.string.settings_export_error)
                 )
@@ -106,16 +139,33 @@ fun BackupLocalScreen(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
         if (uri != null) {
-            val content = runCatching {
-                context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-            }.getOrNull()
-            if (content.isNullOrBlank()) {
-                scope.launch { snackbarHostState.showSnackbar(context.getString(R.string.settings_import_file_error)) }
-            } else {
-                scope.launch {
-                    val available = viewModel.inspectBackup(content).getOrNull().orEmpty()
+            scope.launch {
+                // AJUSTE (Rodada 12, auditoria B07): leitura fora da thread principal, com limite de 50 MB.
+                val read = try {
+                    Result.success(BackupFileIo.readFrom(context.contentResolver, uri))
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Result.failure(e)
+                }
+                val content = read.getOrNull()
+                if (content.isNullOrBlank()) {
+                    snackbarHostState.showSnackbar(
+                        context.getString(
+                            if (read.exceptionOrNull() is BackupFileIo.BackupTooLargeException) R.string.settings_import_too_large
+                            else R.string.settings_import_file_error
+                        )
+                    )
+                } else {
+                    val inspected = viewModel.inspectBackup(content)
+                    val available = inspected.getOrNull().orEmpty()
                     if (available.isEmpty()) {
-                        snackbarHostState.showSnackbar(context.getString(R.string.settings_import_error))
+                        snackbarHostState.showSnackbar(
+                            context.getString(
+                                if (inspected.exceptionOrNull() is NewerBackupVersionException) R.string.settings_import_newer_version
+                                else R.string.settings_import_error
+                            )
+                        )
                     } else {
                         pendingImportContent = content
                         pendingImportAvailable = available
@@ -173,6 +223,8 @@ fun BackupLocalScreen(
         BackupSectionDialog(
             title = stringResource(R.string.settings_export_dialog_title),
             subtitle = stringResource(R.string.settings_export_dialog_subtitle),
+            // AJUSTE (Rodada 12, auditoria S05): aviso do conteúdo do arquivo, antes de escolher onde salvar.
+            warning = stringResource(R.string.settings_export_privacy_warning),
             confirmLabel = stringResource(R.string.settings_export_dialog_confirm),
             selected = pendingExportSections,
             onToggle = { section ->
@@ -233,22 +285,43 @@ fun BackupLocalScreen(
                     scope.launch {
                         val result = viewModel.importBackup(content, sections)
                         val failure = result.exceptionOrNull()
-                        snackbarHostState.showSnackbar(
-                            when {
-                                result.isSuccess -> context.getString(R.string.settings_import_success)
-                                failure is BackupDependencyException -> context.getString(
-                                    R.string.settings_import_dependency_error,
-                                    failure.required.joinToString(", ") { context.getString(it.labelResId) }
-                                )
-                                else -> context.getString(R.string.settings_import_error)
-                            }
-                        )
+                        if (failure is TripRemovalNotConfirmedException) {
+                            // Nada foi gravado: mostra as viagens e só segue com a confirmação.
+                            pendingImportContent = content
+                            pendingImportSections = sections
+                            pendingTripRemoval = failure.trips
+                        } else {
+                            importMessage(result)?.let { snackbarHostState.showSnackbar(it) }
+                        }
                     }
                 }
             },
             onDismiss = {
                 showImportConfirmDialog = false
                 pendingImportContent = null
+            }
+        )
+    }
+
+    pendingTripRemoval?.let { trips ->
+        TripRemovalConfirmDialog(
+            trips = trips,
+            onConfirm = {
+                pendingTripRemoval = null
+                val content = pendingImportContent
+                val sections = pendingImportSections
+                pendingImportContent = null
+                if (content != null) {
+                    scope.launch {
+                        val result = viewModel.importBackup(content, sections, confirmedTripRemoval = true)
+                        importMessage(result)?.let { snackbarHostState.showSnackbar(it) }
+                    }
+                }
+            },
+            onDismiss = {
+                pendingTripRemoval = null
+                pendingImportContent = null
+                scope.launch { snackbarHostState.showSnackbar(context.getString(R.string.restore_trip_removal_cancelled)) }
             }
         )
     }
@@ -296,6 +369,58 @@ fun DestructiveRestoreConfirmDialog(
     )
 }
 
+/**
+ * AJUSTE (Rodada 12, auditoria B03): lista as viagens do aparelho que não estão no backup e
+ * seriam apagadas (com as despesas). Usado pela restauração local e pela da nuvem.
+ */
+@Composable
+fun TripRemovalConfirmDialog(
+    trips: List<TripRemovedByRestore>,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
+        title = {
+            Text(
+                stringResource(R.string.restore_trip_removal_title),
+                style = AppTextStyles.sheetTitle,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(Space4)
+            ) {
+                Text(
+                    stringResource(R.string.restore_trip_removal_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                trips.forEach { trip ->
+                    Text(
+                        "• " + pluralStringResource(R.plurals.restore_trip_removal_item, trip.expenseCount, trip.label, trip.expenseCount),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(stringResource(R.string.restore_trip_removal_confirm), color = MaterialTheme.colorScheme.error)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_cancel), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    )
+}
+
 // AJUSTE (restauração granular em nuvem): visibilidade ampliada de private
 // para internal — mesmo diálogo de seleção de categorias já usado pelo
 // Backup Local, agora também reaproveitado por ManageCloudBackupsScreen.
@@ -312,7 +437,8 @@ internal fun BackupSectionDialog(
     onConfirm: () -> Unit,
     // Importação: só as categorias que o arquivo contém, com o aviso de dependência entre elas.
     available: Set<BackupSection> = BackupSection.entries.toSet(),
-    showRequirements: Boolean = false
+    showRequirements: Boolean = false,
+    warning: String? = null
 ) {
     val noneSelected = selected.isEmpty()
 
@@ -326,7 +452,15 @@ internal fun BackupSectionDialog(
             }
         },
         text = {
-            Column {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                if (warning != null) {
+                    Text(
+                        warning,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(bottom = Space8)
+                    )
+                }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()

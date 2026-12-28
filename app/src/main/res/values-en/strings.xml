@@ -57,6 +57,10 @@
     <string name="label_howToGetThere">How to get there</string>
     <string name="label_opening_hours">Opening hours</string>
     <string name="label_companions">Guests</string>
+    <string name="stepper_decrease">Decrease %1$s. Current value: %2$d</string>
+    <string name="stepper_increase">Increase %1$s. Current value: %2$d</string>
+    <string name="stepper_label_visits">visits</string>
+    <string name="stepper_label_companions">companions</string>
     <string name="register_companions_label">How many visits do you want to register?</string>
     <string name="label_access_rules">User Notes</string>
     <string name="label_flight_number">Flight number</string>
@@ -203,6 +207,7 @@
     <string name="expense_error_date_required">Select a date.</string>
     <string name="expense_error_payer_required">Select who paid.</string>
     <string name="expense_error_custom_split_mismatch">The distributed amount must equal the expense amount. The difference is %1$s.</string>
+    <string name="expense_error_custom_split_missing">Enter the amount for: %1$s.</string>
 
     <string name="expense_detail_title">Expense</string>
     <string name="expense_detail_paid_by">Paid by:</string>
@@ -620,6 +625,7 @@
     <string name="cloud_login_success">Google account connected</string>
     <string name="cloud_login_cancelled">Sign-in cancelled</string>
     <string name="cloud_login_error">Google sign-in failed</string>
+    <string name="google_no_account">No Google account on this device. Add an account in Android settings or continue without signing in.</string>
     <string name="cloud_logout_success">Google account disconnected</string>
     <string name="cloud_backup_success">Backup uploaded to the cloud</string>
     <string name="cloud_backup_error">Cloud backup failed</string>
@@ -745,7 +751,19 @@
     <string name="settings_export_success">Backup exported successfully.</string>
     <string name="settings_export_error">Failed to export backup.</string>
     <string name="settings_import_success">Backup imported successfully.</string>
-    <string name="settings_import_error">Invalid or corrupted file.</string>
+    <string name="settings_import_error">Invalid or corrupted file. Nothing was changed.</string>
+    <string name="backup_restore_partial">Data restored, but some settings were not applied. Check them in Settings.</string>
+    <string name="settings_import_newer_version">This backup is from a newer version of Trip Control. Update the app to restore it. Nothing was changed.</string>
+    <string name="settings_import_too_large">File too large to be a backup (50 MB limit). Nothing was changed.</string>
+    <string name="settings_export_privacy_warning">The file is not encrypted. It contains your trips, people, booking codes, amounts and card endings. Keep it somewhere safe and do not share it.</string>
+    <string name="restore_trip_removal_title">Trips that will be deleted</string>
+    <string name="restore_trip_removal_body">These trips on this device are not in the backup and will be deleted along with their expenses:</string>
+    <string name="restore_trip_removal_confirm">Delete and restore</string>
+    <string name="restore_trip_removal_cancelled">Restore cancelled. Nothing was changed.</string>
+    <plurals name="restore_trip_removal_item">
+        <item quantity="one">%1$s · %2$d expense</item>
+        <item quantity="other">%1$s · %2$d expenses</item>
+    </plurals>
     <string name="settings_import_file_error">Could not read the file.</string>
     <string name="settings_export_dialog_title">Export backup</string>
     <string name="settings_export_dialog_subtitle">Select categories to export</string>
@@ -860,7 +878,8 @@
     <string name="flight_settings_checkin_nac_label">Dom check-in (h)</string>
     <string name="flight_settings_checkin_int_label">Int check-in (h)</string>
     <string name="flight_settings_checkin_url_label">Check-in link (optional)</string>
-    <string name="flight_settings_url_error">Enter a valid URL (http:// or https://)</string>
+    <string name="flight_settings_url_error">Enter a valid URL starting with https://</string>
+    <string name="checkin_no_browser">No browser found to open the check-in.</string>
 
     <!-- ── Sala Edit ──────────────────────────────────────── -->
     <string name="sala_edit_title_edit">Edit VIP Lounge</string>
@@ -1007,7 +1026,7 @@
     <string name="settings_people_label">People</string>
     <string name="settings_people_sub">Add, edit and deactivate people</string>
     <string name="people_title">People</string>
-    <string name="people_section_active">Active</string>
+    <string name="people_section_active">Active (%1$d)</string>
     <string name="people_section_inactive">Inactive (%1$d)</string>
     <string name="people_add">Add person</string>
     <string name="people_owner_hint">Your name is managed in Settings</string>

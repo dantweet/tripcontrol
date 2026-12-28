@@ -88,7 +88,7 @@ class ExpenseFormTravelModeBackupRobolectricTest {
             .build()
 
         travelRepository = TravelRepository(db.travelDao())
-        expenseRepository = ExpenseRepository(db, db.expenseDao(), db.expenseShareDao(), db.settlementDao())
+        expenseRepository = ExpenseRepository(db, db.expenseDao(), db.expenseShareDao(), db.settlementDao(), db.flightDao(), db.travelLodgingDao(), db.travelCarRentalDao(), db.travelOtherTransportDao())
         tripParticipantRepository = TripParticipantRepository(db.tripParticipantDao())
         userPreferences = UserPreferences(context)
         cloudBackupPreferences = CloudBackupPreferences(context)

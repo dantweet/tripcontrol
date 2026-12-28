@@ -15,7 +15,7 @@ class Round11GateLookupTest {
     /** Responde 429 nas [failures] primeiras chamadas e registra o horário virtual de cada uma. */
     private class Provider(private val failures: Int, private val clock: () -> Long) : FlightLookupProvider {
         val callTimes = mutableListOf<Long>()
-        override suspend fun lookup(airlineCode: String, flightNumber: String, date: LocalDate, withGate: Boolean): FlightLookupResult {
+        override suspend fun lookup(airlineCode: String, flightNumber: String, date: LocalDate, withGate: Boolean, origin: String?): FlightLookupResult {
             assertTrue(withGate)
             callTimes += clock()
             if (callTimes.size <= failures) throw FlightApiRateLimitException()

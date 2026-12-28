@@ -1,5 +1,8 @@
 package com.dantweet.loungeflightcontrol.ui.screens.flights
 
+import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.Job
+import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.dantweet.loungeflightcontrol.data.flight.FlightApiPreferences
@@ -63,10 +66,16 @@ class FlightSaveFlowRobolectricTest {
         )
     }
 
+    // AJUSTE (Rodada 12, auditoria Q06): limpeza robusta — o Main é sempre restaurado e o banco
+    // só é fechado se chegou a ser aberto; trabalhos pendentes do ViewModel são encerrados antes.
     @After
     fun tearDown() {
-        Dispatchers.resetMain()
-        db.close()
+        try {
+            if (::viewModel.isInitialized) viewModel.viewModelScope.coroutineContext[Job]?.cancelChildren()
+            if (::db.isInitialized) db.close()
+        } finally {
+            Dispatchers.resetMain()
+        }
     }
 
     /** Fills the outbound form and waits for uiState's shared combine to pick it

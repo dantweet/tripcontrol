@@ -112,3 +112,102 @@ test("pickFlight escolhe o mais perto do horário e ignora voo de outro dia", ()
   assert.equal(pickFlight(FA_FLIGHTS.flights, "BSB", dep).gate_origin, "5");
   assert.equal(pickFlight([{ scheduled_out: "2026-12-26T11:50:00Z", origin: { code_iata: "BSB" }, gate_origin: "22" }], "BSB", dep), null);
 });
+
+// ── Rodada 12 (auditoria S01, S02, S04, B14, B15) ─────────────────────────
+import { isRealDate, parseLocalTime, pickLeg, validateFlightQuery } from "../index.js";
+
+function legsHttp(legs) {
+  const calls = [];
+  return {
+    calls,
+    async get(url, options) {
+      calls.push({ url, options });
+      if (url.includes("aerodatabox")) return { data: legs };
+      if (url.includes("flightaware")) return { data: FA_FLIGHTS };
+      throw new Error(`unexpected url ${url}`);
+    }
+  };
+}
+
+const leg = (from, to, local) => ({
+  departure: { airport: { iata: from, countryCode: "BR" }, scheduledTime: { local }, gate: "" },
+  arrival: { airport: { iata: to, countryCode: "BR" }, scheduledTime: { local } }
+});
+
+test("Rodada 12: parâmetros fora do formato voltam 400 sem chamar a AeroDataBox", async () => {
+  const bad = [
+    "/flight?airlineCode=G&flightNumber=1405&date=2026-12-27",
+    "/flight?airlineCode=G3/x&flightNumber=1405&date=2026-12-27",
+    "/flight?airlineCode=G3&flightNumber=123456&date=2026-12-27",
+    "/flight?airlineCode=G3&flightNumber=14A5&date=2026-12-27",
+    "/flight?airlineCode=G3&flightNumber=1405&date=2026-02-30",
+    "/flight?airlineCode=G3&flightNumber=1405&date=27/12/2026",
+    "/flight?airlineCode=G3&flightNumber=1405&date=2026-12-27&withGate=true",
+    "/flight?airlineCode=G3&flightNumber=1405&date=2026-12-27&origin=BS"
+  ];
+  for (const path of bad) {
+    const http = fakeHttp();
+    const { status } = await request(createApp({ http, env: ENV }), path);
+    assert.equal(status, 400, path);
+    assert.equal(http.calls.length, 0, path);
+  }
+});
+
+test("Rodada 12: número com letra final é aceito e a URL vai codificada", async () => {
+  const http = fakeHttp();
+  const { status } = await request(createApp({ http, env: ENV }), "/flight?airlineCode=la&flightNumber=3335A&date=2026-12-27");
+  assert.equal(status, 200);
+  assert.equal(http.calls[0].url, "https://aerodatabox.p.rapidapi.com/flights/number/LA3335A/2026-12-27");
+  assert.equal(http.calls[0].options.maxRedirects, 0);
+});
+
+test("Rodada 12: isRealDate e validateFlightQuery", () => {
+  assert.equal(isRealDate("2028-02-29"), true);
+  assert.equal(isRealDate("2027-02-29"), false);
+  assert.equal(isRealDate("2026-13-01"), false);
+  assert.deepEqual(validateFlightQuery({ airlineCode: "G3", flightNumber: "1405", date: "2026-12-27" }), []);
+  assert.deepEqual(validateFlightQuery({ airlineCode: "G3", flightNumber: "1405", date: "2026-12-27", withGate: "1", origin: "BSB" }), []);
+});
+
+test("Rodada 12: registros incompletos são ignorados e sem trecho válido é 404", async () => {
+  const incomplete = [{ departure: { airport: { iata: "BSB" } }, arrival: { airport: { iata: "" } } }];
+  const { status } = await request(createApp({ http: legsHttp(incomplete), env: ENV }), PATH);
+  assert.equal(status, 404);
+});
+
+test("Rodada 12: voo com dois trechos — origin escolhe o trecho certo", async () => {
+  const legs = [
+    leg("GRU", "BSB", "2026-12-27 08:00-03:00"),
+    leg("BSB", "MAO", "2026-12-27 11:00-03:00")
+  ];
+  const first = await request(createApp({ http: legsHttp(legs), env: ENV }), PATH);
+  assert.equal(first.body.originIata, "GRU");
+  const second = await request(createApp({ http: legsHttp(legs), env: ENV }), `${PATH}&origin=BSB`);
+  assert.equal(second.body.originIata, "BSB");
+  assert.equal(second.body.departureTimeLocal, "11:00");
+  const none = await request(createApp({ http: legsHttp(legs), env: ENV }), `${PATH}&origin=CNF`);
+  assert.equal(none.status, 404);
+});
+
+test("Rodada 12: pickLeg prefere o trecho da data pedida", () => {
+  const legs = [leg("BSB", "GRU", "2026-12-26 23:50-03:00"), leg("BSB", "GRU", "2026-12-27 09:00-03:00")];
+  assert.equal(pickLeg(legs, "2026-12-27").departure.scheduledTime.local, "2026-12-27 09:00-03:00");
+});
+
+test("Rodada 12: horário em UTC (Z) tem deslocamento zero", () => {
+  assert.deepEqual(parseLocalTime("2026-12-27T12:00Z"), { time: "12:00", offsetMinutes: 0 });
+  assert.deepEqual(parseLocalTime("2026-12-27 09:00-03:00"), { time: "09:00", offsetMinutes: -180 });
+  assert.deepEqual(parseLocalTime("2026-12-27 09:00+05:30"), { time: "09:00", offsetMinutes: 330 });
+});
+
+test("Rodada 12: corpo JSON não é lido (rotas só GET)", async () => {
+  const app = createApp({ http: fakeHttp(), env: ENV });
+  const server = app.listen(0);
+  try {
+    const { port } = server.address();
+    const res = await fetch(`http://127.0.0.1:${port}/flight`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{\"a\":1}" });
+    assert.equal(res.status, 404);
+  } finally {
+    server.close();
+  }
+});

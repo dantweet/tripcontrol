@@ -1,5 +1,7 @@
 package com.dantweet.loungeflightcontrol.ui.screens.settings
 
+import com.dantweet.loungeflightcontrol.data.backup.BackupPartiallyRestoredException
+import com.dantweet.loungeflightcontrol.data.backup.TripRemovedByRestore
 import android.app.PendingIntent
 import android.content.Context
 import androidx.lifecycle.ViewModel
@@ -67,6 +69,13 @@ data class CloudBackupUiState(
 
 private enum class CloudAction { BACKUP, RESTORE }
 
+/** AJUSTE (Rodada 12, auditoria B03): restauração da nuvem aguardando confirmação das viagens a apagar. */
+data class PendingTripRemoval(
+    val trips: List<TripRemovedByRestore>,
+    val fileId: String,
+    val sections: Set<BackupSection>
+)
+
 private sealed interface PendingConsentAction {
     data object Backup : PendingConsentAction
     data class Restore(val fileId: String, val sections: Set<BackupSection>) : PendingConsentAction
@@ -107,6 +116,24 @@ class SettingsViewModel @Inject constructor(
     // ViewModel since BackupCloudScreen isn't part of the onboarding flow.
     private val _backupRestorePrompt = MutableStateFlow<String?>(null)
     val backupRestorePrompt: StateFlow<String?> = _backupRestorePrompt.asStateFlow()
+
+    // AJUSTE (Rodada 12, auditoria B03): não nulo = a restauração da nuvem apagaria viagens locais.
+    private val _tripRemovalPrompt = MutableStateFlow<PendingTripRemoval?>(null)
+    val tripRemovalPrompt: StateFlow<PendingTripRemoval?> = _tripRemovalPrompt.asStateFlow()
+
+    // Ids com alarme antes da restauração em curso (AJUSTE Rodada 12, auditoria B16).
+    private var alarmIdsBeforeRestore: AlarmReconciler.ScheduledIds? = null
+
+    fun confirmTripRemoval() {
+        val pending = _tripRemovalPrompt.value ?: return
+        _tripRemovalPrompt.value = null
+        restoreSelectedBackup(pending.fileId, pending.sections, confirmedTripRemoval = true)
+    }
+
+    fun declineTripRemoval() {
+        _tripRemovalPrompt.value = null
+        viewModelScope.launch { _cloudMessage.emit(R.string.restore_trip_removal_cancelled) }
+    }
 
     private val _cloudMessage = MutableSharedFlow<Int>(extraBufferCapacity = 4)
     val cloudMessage: SharedFlow<Int> = _cloudMessage.asSharedFlow()
@@ -157,6 +184,7 @@ class SettingsViewModel @Inject constructor(
                     if (!wasSignedIn) checkForBackupAfterFirstLogin()
                 }
                 is SignInResult.Cancelled -> _cloudMessage.emit(R.string.cloud_login_cancelled)
+                is SignInResult.NoAccount -> _cloudMessage.emit(R.string.google_no_account)
                 is SignInResult.Error -> _cloudMessage.emit(R.string.cloud_login_error)
             }
         }
@@ -233,12 +261,20 @@ class SettingsViewModel @Inject constructor(
      * existia em CloudBackupManager.restoreBackup (default = todas), só não
      * era exposto por aqui ainda.
      */
-    fun restoreSelectedBackup(fileId: String, sections: Set<BackupSection> = BackupSection.entries.toSet()) {
+    fun restoreSelectedBackup(
+        fileId: String,
+        sections: Set<BackupSection> = BackupSection.entries.toSet(),
+        confirmedTripRemoval: Boolean = false
+    ) {
         if (anyCloudOpBusy()) return
         viewModelScope.launch {
             _restoringFileId.update { fileId }
             try {
-                handleSyncResult(cloudBackupManager.restoreBackup(fileId, sections), CloudAction.RESTORE, fileId, sections)
+                alarmIdsBeforeRestore = alarmReconciler.snapshotIds()
+                handleSyncResult(
+                    cloudBackupManager.restoreBackup(fileId, sections, confirmedTripRemoval),
+                    CloudAction.RESTORE, fileId, sections
+                )
             } finally {
                 _restoringFileId.update { null }
             }
@@ -267,7 +303,7 @@ class SettingsViewModel @Inject constructor(
                 // A restore inserts flights/trips straight into Room, bypassing the
                 // save/edit flow where alarms are normally (re)scheduled — without this,
                 // restored items would have no alarms until the next app open/boot/periodic run.
-                if (action == CloudAction.RESTORE) alarmReconciler.rescheduleAll()
+                if (action == CloudAction.RESTORE) reconcileAlarmsAfterRestore()
                 _cloudMessage.emit(
                     if (action == CloudAction.BACKUP) R.string.cloud_backup_success
                     else R.string.cloud_restore_success
@@ -288,7 +324,19 @@ class SettingsViewModel @Inject constructor(
                 if (action == CloudAction.BACKUP) R.string.cloud_backup_error
                 else R.string.cloud_restore_error
             )
+            is CloudSyncResult.TripRemovalNeeded -> _tripRemovalPrompt.value =
+                PendingTripRemoval(result.trips, restoreFileId.orEmpty(), restoreSections)
+            is CloudSyncResult.PartiallyRestored -> {
+                reconcileAlarmsAfterRestore()
+                _cloudMessage.emit(R.string.backup_restore_partial)
+            }
         }
+    }
+
+    private suspend fun reconcileAlarmsAfterRestore() {
+        val before = alarmIdsBeforeRestore
+        alarmIdsBeforeRestore = null
+        if (before != null) alarmReconciler.reconcileAfterRestore(before) else alarmReconciler.rescheduleAll()
     }
 
     // Pre-combined so the top-level combine() below stays within the 5-flow typed overload.
@@ -365,16 +413,22 @@ class SettingsViewModel @Inject constructor(
 
     suspend fun importBackup(
         content: String,
-        sections: Set<BackupSection> = BackupSection.entries.toSet()
+        sections: Set<BackupSection> = BackupSection.entries.toSet(),
+        confirmedTripRemoval: Boolean = false
     ): Result<Unit> {
         // Mesmo mecanismo da restauração em nuvem: enquanto a importação grava no banco, as mudanças
         // não disparam o gatilho do backup automático (nunca um backup de dados parcialmente restaurados).
         cloudBackupManager.suppressAutoBackup.set(true)
         return try {
-            backupManager.importFromJson(content, sections).also { result ->
+            val before = alarmReconciler.snapshotIds()
+            backupManager.importFromJson(content, sections, confirmedTripRemoval).also { result ->
                 // Same reasoning as the cloud restore path: imported flights/trips bypass the
-                // save/edit flow, so alarms must be reconciled explicitly after a successful import.
-                if (result.isSuccess) alarmReconciler.rescheduleAll()
+                // save/edit flow, so alarms must be reconciled explicitly after the import.
+                // AJUSTE (Rodada 12, auditorias B06/B16): também na restauração parcial (o banco já
+                // foi trocado), cancelando os alarmes de voos/viagens que deixaram de existir.
+                if (result.isSuccess || result.exceptionOrNull() is BackupPartiallyRestoredException) {
+                    alarmReconciler.reconcileAfterRestore(before)
+                }
             }
         } finally {
             cloudBackupManager.suppressAutoBackup.set(false)

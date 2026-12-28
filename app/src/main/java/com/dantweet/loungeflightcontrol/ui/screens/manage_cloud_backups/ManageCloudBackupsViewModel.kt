@@ -114,7 +114,7 @@ class ManageCloudBackupsViewModel @Inject constructor(
                 is CloudSyncResult.NotSignedIn -> _message.emit(R.string.cloud_not_signed_in)
                 is CloudSyncResult.Offline -> _message.emit(R.string.cloud_offline)
                 is CloudSyncResult.Error -> _message.emit(R.string.cloud_manage_delete_error)
-                is CloudSyncResult.NoBackupFound -> Unit
+                is CloudSyncResult.NoBackupFound, is CloudSyncResult.TripRemovalNeeded, is CloudSyncResult.PartiallyRestored -> Unit
             }
         }
     }
@@ -132,7 +132,7 @@ class ManageCloudBackupsViewModel @Inject constructor(
                 is CloudSyncResult.NotSignedIn -> _message.emit(R.string.cloud_not_signed_in)
                 is CloudSyncResult.Offline -> _message.emit(R.string.cloud_offline)
                 is CloudSyncResult.Error -> _message.emit(R.string.cloud_manage_lock_error)
-                is CloudSyncResult.NoBackupFound -> Unit
+                is CloudSyncResult.NoBackupFound, is CloudSyncResult.TripRemovalNeeded, is CloudSyncResult.PartiallyRestored -> Unit
             }
         }
     }
@@ -181,7 +181,8 @@ class ManageCloudBackupsViewModel @Inject constructor(
         while (remaining.isNotEmpty()) {
             val fileId = remaining.first()
             when (val result = cloudBackupManager.deleteBackup(fileId)) {
-                is CloudSyncResult.Success, is CloudSyncResult.NoBackupFound, is CloudSyncResult.Error -> {
+                is CloudSyncResult.Success, is CloudSyncResult.NoBackupFound, is CloudSyncResult.Error,
+                is CloudSyncResult.TripRemovalNeeded, is CloudSyncResult.PartiallyRestored -> {
                     remaining = remaining.drop(1)
                     _uiState.update { it.copy(deletingAllProgress = (total - remaining.size).toFloat() / total) }
                 }

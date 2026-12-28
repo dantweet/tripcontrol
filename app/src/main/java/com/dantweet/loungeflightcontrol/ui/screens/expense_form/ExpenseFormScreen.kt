@@ -214,6 +214,11 @@ fun ExpenseFormScreen(
                                 prefix = { Text(state.currency.symbol, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                             )
                         }
+                        // AJUSTE (Rodada 12, auditoria B10): pessoa selecionada sem valor.
+                        val missing = state.participantCandidates.filter { it.id in state.customSplitMissingIds }
+                        if (missing.isNotEmpty()) {
+                            ErrorText(stringResource(R.string.expense_error_custom_split_missing, missing.joinToString(", ") { it.name }))
+                        }
                         if (!state.customSplitValid) {
                             val difference = state.customSplitDifferenceMinor
                             if (difference != null) {

@@ -302,6 +302,7 @@ class UserPreferences @Inject constructor(
 
     suspend fun setAppLanguage(language: String) {
         context.dataStore.edit { it[Keys.APP_LANGUAGE] = language }
+        AppLocaleManager.cacheLanguage(context, language)
     }
 
     suspend fun setDateFormat(value: String) {

@@ -111,7 +111,8 @@ class AutoBackupScheduler @Inject constructor(
         scope.launch {
             changes.collect {
                 if (prefs.signedInEmail.first().isNotBlank()) {
-                    prefs.setPendingBackup(true)
+                    // AJUSTE (Rodada 12, auditoria B05): revisão + pendência juntas.
+                    prefs.markChanged()
                 }
             }
         }

@@ -1,5 +1,7 @@
 package com.dantweet.loungeflightcontrol.ui.screens.history
 
+import com.dantweet.loungeflightcontrol.domain.usecase.SaldoCalculator
+import com.dantweet.loungeflightcontrol.data.repository.BeneficioRepository
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -51,7 +53,8 @@ class HistoryViewModel @Inject constructor(
     private val userPreferences: UserPreferences,
     salaRepository: SalaVipRepository,
     cardRepository: CardRepository,
-    programRepository: ProgramRepository
+    programRepository: ProgramRepository,
+    private val beneficioRepository: BeneficioRepository
 ) : ViewModel() {
 
     private var lastDeleted: UtilizacaoEntity? = null
@@ -125,13 +128,31 @@ class HistoryViewModel @Inject constructor(
     fun editUtilizacao(id: String, acompanhantes: Int, numeroVoo: String, dataHora: Long) {
         viewModelScope.launch {
             val current = utilizacaoRepository.getById(id) ?: return@launch
+            // AJUSTE (Rodada 12, auditoria B12): nunca acima do saldo do benefício (um
+            // registro antigo que já estava acima pode manter o valor que tinha).
+            val limited = maxAcompanhantes(id, dataHora)?.let { acompanhantes.coerceAtMost(maxOf(it, current.acompanhantes)) } ?: acompanhantes
             val updated = current.copy(
-                acompanhantes = acompanhantes,
-                consumoTotal = 1 + acompanhantes,
+                acompanhantes = limited,
+                consumoTotal = 1 + limited,
                 numeroVoo = numeroVoo,
                 dataHora = dataHora
             )
             utilizacaoRepository.update(updated)
         }
+    }
+
+    /**
+     * AJUSTE (Rodada 12, auditoria B12): maior número de acompanhantes que cabe no
+     * saldo do benefício deste registro, descontando o próprio registro (ele já
+     * estava contado) e usando o ciclo da data escolhida. Null = sem limite
+     * (benefício ilimitado, apagado ou registro antigo sem benefício).
+     */
+    suspend fun maxAcompanhantes(id: String, dataHora: Long? = null): Int? {
+        val current = utilizacaoRepository.getById(id) ?: return null
+        val beneficioId = current.beneficioId ?: return null
+        val beneficio = beneficioRepository.getAllList().firstOrNull { it.id == beneficioId } ?: return null
+        val others = utilizacaoRepository.getAllList().filter { it.id != id }
+        val saldo = SaldoCalculator.saldo(beneficio, others, dataHora ?: current.dataHora) ?: return null
+        return (saldo - 1).coerceAtLeast(0)
     }
 }

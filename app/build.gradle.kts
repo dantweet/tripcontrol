@@ -40,8 +40,8 @@ android {
         applicationId = "com.dantweet.loungeflightcontrol"
         minSdk = 26
         targetSdk = 36
-        versionCode = 194
-        versionName = "4.0.4"
+        versionCode = 195
+        versionName = "4.0.5"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
@@ -100,6 +100,14 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+
+    // AJUSTE (Rodada 12, auditoria Q09): o idioma é escolhido dentro do app (PT/EN/ES), então o AAB
+    // entrega todas as traduções — sem isso a Play Store instalaria só o idioma do aparelho.
+    bundle {
+        language {
+            enableSplit = false
+        }
     }
 
     packaging {

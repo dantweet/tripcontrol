@@ -321,9 +321,9 @@ private fun AirlineFormDialog(
             TextButton(
                 onClick = {
                     val trimmedUrl = checkinUrl.trim()
+                    // AJUSTE (Rodada 12, auditoria S07): só https://.
                     val urlValid = trimmedUrl.isEmpty() ||
-                        trimmedUrl.startsWith("http://") ||
-                        trimmedUrl.startsWith("https://")
+                        com.dantweet.loungeflightcontrol.ui.components.CheckinLink.isSafe(trimmedUrl)
                     if (!urlValid) {
                         urlError = true
                         return@TextButton

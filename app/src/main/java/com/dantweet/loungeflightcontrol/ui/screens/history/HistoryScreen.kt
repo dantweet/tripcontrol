@@ -1,5 +1,6 @@
 package com.dantweet.loungeflightcontrol.ui.screens.history
 
+import androidx.compose.runtime.produceState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -168,8 +169,13 @@ fun HistoryScreen(
     }
 
     editItem?.let { item ->
+        // AJUSTE (Rodada 12, auditoria B12): limite de acompanhantes pelo saldo.
+        val maxAcompanhantes by produceState<Int?>(initialValue = null, item.id) {
+            value = viewModel.maxAcompanhantes(item.id)
+        }
         EditDialog(
             item = item,
+            maxAcompanhantes = maxAcompanhantes,
             onDismiss = { editItem = null },
             onSave = { acompanhantes, voo, dataHora ->
                 viewModel.editUtilizacao(item.id, acompanhantes, voo, dataHora)
@@ -350,6 +356,7 @@ private fun EmptyHistory(modifier: Modifier = Modifier) {
 @Composable
 private fun EditDialog(
     item: HistoryUiItem,
+    maxAcompanhantes: Int?,
     onDismiss: () -> Unit,
     onSave: (Int, String, Long) -> Unit
 ) {
@@ -386,7 +393,13 @@ private fun EditDialog(
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(Space8)) {
                     Text(stringResource(R.string.label_companions), style = AppTextStyles.fieldLabel, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Stepper(value = acompanhantes, onChange = { acompanhantes = it })
+                    Stepper(
+                        value = acompanhantes,
+                        onChange = { acompanhantes = it },
+                        // Nunca abaixo do valor já gravado: um registro antigo acima do saldo continua editável.
+                        max = maxOf(maxAcompanhantes ?: 10, item.acompanhantes),
+                        label = stringResource(R.string.stepper_label_companions)
+                    )
                     Text(
                         text = stringResource(R.string.history_total_consumption, 1 + acompanhantes),
                         style = AppTextStyles.settingsSub,

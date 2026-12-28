@@ -82,7 +82,7 @@ class TravelDetailDeleteAndReopenRobolectricTest {
             lodgingRepository, carRentalRepository, otherTransportRepository
         )
         val notificationManager = FlightNotificationManager(context)
-        expenseRepository = ExpenseRepository(db, db.expenseDao(), db.expenseShareDao(), db.settlementDao())
+        expenseRepository = ExpenseRepository(db, db.expenseDao(), db.expenseShareDao(), db.settlementDao(), db.flightDao(), db.travelLodgingDao(), db.travelCarRentalDao(), db.travelOtherTransportDao())
 
         travelRepository.save(
             TravelEntity(id = tripId, destinationCity = "Bonito", destinationState = "MS", startDate = "2026-11-01", endDate = "2026-11-05", createdAt = 0L)

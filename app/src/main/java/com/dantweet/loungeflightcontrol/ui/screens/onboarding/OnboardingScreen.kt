@@ -1,5 +1,6 @@
 package com.dantweet.loungeflightcontrol.ui.screens.onboarding
 
+import com.dantweet.loungeflightcontrol.ui.screens.backup_local.TripRemovalConfirmDialog
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -356,7 +357,9 @@ private fun GoogleStep(state: OnboardingUiState, viewModel: OnboardingViewModel)
             onSecondary = viewModel::skipGoogle,
             extraContent = if (state.signInFailed) {
                 { Text(
-                    text = stringResource(R.string.onboarding_google_error),
+                    text = stringResource(
+                        if (state.signInNoAccount) R.string.google_no_account else R.string.onboarding_google_error
+                    ),
                     style = AppTextStyles.linkAction,
                     color = MaterialTheme.colorScheme.error,
                     textAlign = TextAlign.Center
@@ -436,7 +439,8 @@ private fun BackupRestoring(fileId: String, settingsViewModel: SettingsViewModel
     }
     LaunchedEffect(settingsViewModel) {
         settingsViewModel.cloudMessage.collect { resId ->
-            if (resId == R.string.cloud_restore_success) {
+            // AJUSTE (Rodada 12, auditoria B06): restauração parcial também já trocou os dados.
+            if (resId == R.string.cloud_restore_success || resId == R.string.backup_restore_partial) {
                 viewModel.onBackupRestored()
             } else {
                 viewModel.onBackupRestoreFailed()
@@ -446,6 +450,16 @@ private fun BackupRestoring(fileId: String, settingsViewModel: SettingsViewModel
     LaunchedEffect(fileId) {
         settingsViewModel.restoreSelectedBackup(fileId)
     }
+    // AJUSTE (Rodada 12, auditoria B03): restaurar apagaria viagens do aparelho — pede confirmação.
+    val tripRemovalPrompt by settingsViewModel.tripRemovalPrompt.collectAsStateWithLifecycle()
+    tripRemovalPrompt?.let { pending ->
+        TripRemovalConfirmDialog(
+            trips = pending.trips,
+            onConfirm = settingsViewModel::confirmTripRemoval,
+            onDismiss = settingsViewModel::declineTripRemoval
+        )
+    }
+
     Box(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.Center

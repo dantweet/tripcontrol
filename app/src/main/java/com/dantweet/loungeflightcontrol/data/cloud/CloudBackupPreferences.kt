@@ -33,6 +33,35 @@ class CloudBackupPreferences @Inject constructor(
         val AUTO_BACKUP_ENABLED = booleanPreferencesKey("auto_backup_enabled")
         val AUTO_BACKUP_ACTIVATED_DATE = stringPreferencesKey("auto_backup_activated_date")
         val TRAVEL_MODE_BACKUP_ENABLED = booleanPreferencesKey("travel_mode_backup_enabled")
+        val CHANGE_REVISION = longPreferencesKey("change_revision")
+        val UPLOADED_REVISION = longPreferencesKey("uploaded_revision")
+    }
+
+    /**
+     * AJUSTE (Rodada 12, auditoria B05): contador de alterações. Sobe a cada mudança que entra no
+     * backup; o envio guarda a revisão que capturou e só limpa a pendência se nada mudou depois.
+     */
+    val changeRevision: Flow<Long> =
+        context.cloudBackupDataStore.data.map { it[Keys.CHANGE_REVISION] ?: 0L }
+
+    /** Marca uma alteração: revisão + 1 e backup pendente, numa única gravação. */
+    suspend fun markChanged() {
+        context.cloudBackupDataStore.edit {
+            it[Keys.CHANGE_REVISION] = (it[Keys.CHANGE_REVISION] ?: 0L) + 1
+            it[Keys.PENDING_BACKUP] = true
+        }
+    }
+
+    /**
+     * Registra o envio da cópia capturada na revisão [revision]. A pendência só é limpa se
+     * nenhuma alteração aconteceu depois da captura (atualização atômica).
+     */
+    suspend fun markUploaded(revision: Long) {
+        context.cloudBackupDataStore.edit {
+            val uploaded = maxOf(it[Keys.UPLOADED_REVISION] ?: 0L, revision)
+            it[Keys.UPLOADED_REVISION] = uploaded
+            it[Keys.PENDING_BACKUP] = (it[Keys.CHANGE_REVISION] ?: 0L) > uploaded
+        }
     }
 
     val signedInEmail: Flow<String> =
@@ -99,6 +128,8 @@ class CloudBackupPreferences @Inject constructor(
 
     suspend fun setTravelModeBackupEnabled(enabled: Boolean) {
         context.cloudBackupDataStore.edit { it[Keys.TRAVEL_MODE_BACKUP_ENABLED] = enabled }
+        // AJUSTE (Rodada 12, auditoria S06): desligar cancela o envio já agendado.
+        if (!enabled) TravelModeBackupWorker.cancelPending(context)
     }
 
     suspend fun clearAll() {

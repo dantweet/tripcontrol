@@ -428,7 +428,8 @@ private fun TripCardContent(info: NextFlightInfo) {
 @Composable
 private fun CheckinBadge(info: NextFlightInfo) {
     val airline = info.airline ?: return
-    if (airline.checkinUrl.isNullOrBlank()) return
+    // AJUSTE (Rodada 12, auditoria S07): só link https:// (catálogo sempre pelo catálogo).
+    val checkinUrl = CheckinLink.resolve(airline) ?: return
 
     // Re-evaluated every 30s so the badge appears/disappears on its own as the
     // check-in window opens and closes, without requiring any user interaction.
@@ -450,7 +451,7 @@ private fun CheckinBadge(info: NextFlightInfo) {
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null
-            ) { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(airline.checkinUrl))) }
+            ) { CheckinLink.open(ctx, checkinUrl) }
             .padding(horizontal = Space8, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp)

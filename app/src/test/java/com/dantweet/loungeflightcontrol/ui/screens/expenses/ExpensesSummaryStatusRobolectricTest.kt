@@ -56,7 +56,7 @@ class ExpensesSummaryStatusRobolectricTest {
             .allowMainThreadQueries()
             .build()
 
-        expenseRepository = ExpenseRepository(db, db.expenseDao(), db.expenseShareDao(), db.settlementDao())
+        expenseRepository = ExpenseRepository(db, db.expenseDao(), db.expenseShareDao(), db.settlementDao(), db.flightDao(), db.travelLodgingDao(), db.travelCarRentalDao(), db.travelOtherTransportDao())
         tripParticipantRepository = TripParticipantRepository(db.tripParticipantDao())
 
         db.travelDao().insert(

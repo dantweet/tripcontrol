@@ -2,6 +2,193 @@
 
 Registro central das rodadas de ajustes. A rodada mais nova fica no topo; as anteriores ficam abaixo como histórico.
 
+## Rodada 12 (implementada na 4.0.5; base: 4.0.4)
+
+### 1. Lista de pessoas: número de ativas no título da seção
+
+**Pedido:** "Na lista de pessoas, mostra o número de inativas mas não mostra o número de ativas."
+
+**Funcionamento atual:** em Configurações → Pessoas (`ui/screens/people/PeopleScreen.kt`), a seção de cima tem o título "Ativas", sem número (`people_section_active`). Ela lista primeiro o dono do app ("Você", `state.owner`) e depois as pessoas ativas (`state.active`). A seção de baixo, recolhível, mostra "Inativas (3)" (`people_section_inactive`, com `state.inactive.size`) e só aparece quando há alguma inativa.
+
+**Proposta:**
+- Título da seção de cima com o número, no mesmo formato da de baixo:
+  - PT "Ativas (%1$d)";
+  - EN "Active (%1$d)";
+  - ES "Activas (%1$d)".
+- O número conta todas as pessoas que aparecem na seção, incluindo "Você".
+- Sem nenhuma pessoa além de "Você", mostra "Ativas (1)".
+- O número muda na hora ao inativar, reativar, adicionar ou excluir uma pessoa, porque vem da mesma lista da tela.
+
+**O que não muda:** a seção "Inativas (n)", a ordem das pessoas, as ações de cada linha e o botão "Adicionar pessoa", que não entra na contagem.
+
+**Decisão do usuário:** aprovado. O "Você" entra na contagem: o número é igual ao de linhas da seção.
+
+### Itens 2 a 41 — achados da auditoria técnica de 28/12/2026
+
+**Pedido:** o usuário enviou o código da 4.0.4 para uma auditoria externa (`temp/RELATORIO_AUDITORIA.md`, 40 achados: 11 altos, 22 médios, 6 baixos, 1 informativo). Ele pediu que todos os grupos entrem nesta rodada, como itens para aprovar. Os IDs entre colchetes são os do relatório. O relatório traz, para cada achado, os arquivos, as linhas e o teste de aceite.
+
+**Conferência no código (antes de anotar):**
+- Confirmados lendo o código: B01 (`listed()` trata `includedSections` vazio como "tudo"), B02 (`filter` descarta visitas com benefício ausente), B08 (4 formulários preenchem o campo editável com `MoneyFormatter.formatAmount`, que põe ponto de milhar; `MoneyInput.parseToMinor` devolve null), B09 (`sanitize` descarta o ponto, "12.34" vira 1234; `whole * 100` sem checagem de estouro), B10 (`parsedCustomAmounts` usa `mapNotNull` e a validação só olha quem tem valor), B11 (`flightsExpensePrefill` soma todos os trechos e usa a moeda do primeiro), B20 (`hasUnsavedChanges` na criação ignora assento, dinheiro e milhas), S01 (`app.use(express.json())` em API só de GET), S08 (READ/WRITE_EXTERNAL_STORAGE, os dois alarmes exatos e o pedido de exceção de bateria no manifesto), Q04 (wrapper sem `distributionSha256Sum`), Q08 (`windowLayoutInDisplayCutoutMode` em `values/themes.xml`, sem `values-v28`).
+- Os demais: anotados conforme o relatório e conferidos durante a implementação. Se algum não se confirmar no código, fica registrado como "não procede", sem mudança.
+- Diferença com a nossa suíte: a auditoria viu 2 falhas intermitentes em `FlightSaveFlowRobolectricTest` (Q06). Aqui a suíte completa passa (472 testes, 0 falhas) no Windows.
+
+#### Bloco A — Valores e rateio
+
+**2. [B08] Valor de 1.000 ou mais apagado ao editar voo, hospedagem, locação ou transporte (alto).**
+- Hoje: ao abrir um item com valor ≥ 1.000, o campo mostra "1.000,00". Ao salvar sem mexer, o valor e a moeda viram vazio.
+- Proposta: preencher o campo com `MoneyInput.fromMinor` (sem ponto de milhar) nos 4 formulários. A conversão só acontece ao salvar. Item que não teve o valor editado mantém o valor gravado. Valores já perdidos não são reconstruídos.
+
+**3. [B09] Ponto decimal multiplica o valor por 100 e número gigante vira valor pequeno (alto).**
+- Hoje: colar "12.34" grava 1.234,00. Um número de 18 dígitos estoura e vira poucos centavos.
+- Proposta: no campo de valor, um único ponto seguido de 1 ou 2 dígitos no fim (ex.: "12.34") é aceito como decimal e convertido para "12,34". Qualquer outro uso do ponto é descartado como hoje. Limite de 12 dígitos inteiros (até 999.999.999.999,99) e conta com `Math.multiplyExact`/`addExact`. Estouro vira campo inválido, sem gravar.
+
+**4. [B10] Rateio personalizado aceita pessoa selecionada sem valor (alto).**
+- Hoje: A e B selecionados, A com 100,00 e B em branco, total 100,00: o app deixa salvar e grava só A.
+- Proposta: o rateio só é válido quando todas as pessoas selecionadas têm valor positivo e a soma bate com o total. O campo vazio fica marcado. Mesma verificação repetida ao gravar.
+
+**5. [B11] Voos em moedas diferentes viram uma só despesa com a soma errada (alto).**
+- Hoje: ida USD 100 e volta BRL 500 geram a sugestão "USD 600".
+- Proposta: ver decisão (uma despesa por moeda ou bloquear a sugestão).
+
+**6. [B12] Consumo de benefício maior que o saldo (médio).**
+- Hoje: voltar da escolha de acompanhantes, trocar o benefício e confirmar permite consumir 3 com saldo 1. Toque duplo pode gravar duas vezes.
+- Proposta: ao trocar o benefício, os acompanhantes são limitados ao novo saldo. A confirmação só é liberada com consumo ≤ saldo, e benefício ilimitado continua sem limite. O botão fica bloqueado depois do primeiro toque. Na edição pelo histórico, o limite desconta o próprio registro.
+
+#### Bloco B — Backup e restauração
+
+**7. [B01] Arquivo JSON vazio aceito como backup de 8 categorias (alto).**
+- Proposta: a leitura do backup rejeita arquivo sem `version` ou sem nenhuma seção presente, e também versão maior que a do app ("backup de versão mais nova"). Uma seção ausente no arquivo não é tratada como "seção vazia para substituir". Backups antigos válidos continuam abrindo, com testes usando arquivos das versões anteriores.
+
+**8. [B02] Restaurar cartões apaga visitas de benefício que não voltam (alto).**
+- Proposta: a visita cujo benefício não existe mais é mantida com o benefício vazio e o nome guardado no histórico, como já acontece com sala VIP.
+
+**9. [B03] Restaurar viagens apaga despesas de viagens que não estão no arquivo (alto).**
+- Proposta: ver decisão.
+
+**10. [B04] Limpeza do Drive pode apagar cópia recente ou protegida (alto).**
+- Proposta:
+  - Listar todas as páginas do Drive.
+  - Ordenar pela data de criação do servidor.
+  - Escolher as cópias para apagar na mesma listagem: só as desbloqueadas além das 10 mais novas.
+  - Se a listagem vier incompleta ou com erro, não apagar nada.
+
+**11. [B05] Edição feita durante o envio fica sem backup pendente (alto).**
+- Proposta: um contador de revisão é incrementado a cada alteração. O envio guarda a revisão que mandou e só limpa a pendência se nada mudou depois. A cópia é lida numa única transação.
+
+**12. [B06] Importação avisa falha depois de já ter trocado o banco (médio).**
+- Proposta: validar as preferências antes de mexer no banco. Depois da troca do banco, preferências e alarmes são finalizados mesmo se uma etapa falhar. A mensagem diferencia "nada foi alterado" de "dados restaurados, mas X falhou".
+
+**13. [B07] Exportação local pode dizer "sucesso" sem gravar, e trava a tela (médio).**
+- Proposta: leitura e escrita do arquivo fora da thread principal. Arquivo que não abre é tratado como erro. Leitura de backup limitada a 50 MB.
+
+**14. [B16] Restaurar não cancela os alarmes de voos que saíram (médio).**
+- Proposta: antes de restaurar, anotar os voos que existem. Depois da troca, cancelar os alarmes dos que sumiram. O alarme, ao disparar, confere se o voo ainda existe e, se não existir, não mostra nada.
+
+**15. [B19] Backup diz "feito" sem enviar quando só há dados de pessoas ou do guia (médio).**
+- Proposta: a verificação de "tem dados" passa a considerar todas as seções exportáveis. Falha ao listar o Drive vira erro, não "nada a enviar".
+
+**16. [S05] Backup legível com dados pessoais (médio).**
+- Proposta: ver decisão.
+
+**17. [S06] Backup do modo viagem roda mesmo depois de desligar a opção (médio).**
+- Proposta: desligar a opção, ou sair da conta, cancela o envio pendente. O trabalho relê a opção antes de enviar. Offline ou erro passam a contar como "tentar de novo", e não como sucesso.
+
+#### Bloco C — Servidor (backend/flight-api, exige novo deploy no Cloud Run)
+
+**18. [S01] Parser de JSON vulnerável ativo em uma API só de GET (alto).**
+- Proposta: remover `app.use(express.json())` e atualizar o Express, para que `body-parser` fique na 2.4.0 ou mais nova.
+
+**19. [S02] Cinco pacotes com avisos de segurança (médio).**
+- Proposta: atualizar axios (≥ 1.22.0), follow-redirects (≥ 1.16.2), proxy-addr (≥ 2.0.8), ip-address (≥ 10.7.4) e qs (≥ 6.16.1) pelos pacotes-pai, sem `--force`. Desligar redirecionamentos nas chamadas aos dois provedores, que respondem direto. Rodar `npm audit` sem avisos e os testes do backend.
+
+**20. [S03] Limite de uso só vale dentro de uma instância (alto).**
+- Proposta: ver decisão.
+
+**21. [S04] Parâmetros chegam ao provedor sem validação (médio).**
+- Proposta: `airlineCode` com 2 ou 3 letras ou números; `flightNumber` com 1 a 5 dígitos e letra final opcional; `date` com data real no formato AAAA-MM-DD; `withGate` aceito só como `1`. Fora disso, o servidor responde 400 sem chamar o provedor. Cada parte da URL é codificada.
+
+**22. [B14] Voo com vários trechos: a API pega o primeiro da lista, e resposta incompleta vira sucesso (médio).**
+- Proposta: a API ignora registros sem origem, destino e horário. Sem nenhum registro válido, responde 404. Com vários trechos, escolhe o que sai na data pedida e, quando o app manda a origem (`origin=` opcional, usado na consulta do portão), o que sai dessa origem. No app, um resultado com origem, destino ou horário vazio é tratado como "não encontrado".
+
+**23. [B15] Horário em UTC ("Z") perde o fuso, e o formulário aceita "25:90" (médio).**
+- Proposta: o servidor reconhece "Z" como deslocamento 0. O app valida o horário com `LocalTime.parse` e o deslocamento entre −12 h e +14 h antes de gravar.
+
+**24. [S09] Mensagens de erro completas no log (baixo).**
+- Proposta: o servidor registra só o tipo do erro e o status. O app grava no log e na última mensagem de erro do backup apenas uma categoria fechada ("sem rede", "sem permissão", "arquivo inválido"…), sem o texto da exceção.
+
+#### Bloco D — Demais achados
+
+**25. [B13] Resposta atrasada de uma busca preenche outro voo (médio).**
+- Proposta: cada busca recebe um número. Uma nova busca, ou a troca de companhia, número ou data, cancela a anterior. A resposta só é aplicada se o número ainda for o atual.
+
+**26. [B17] Prazos da consulta do portão maiores que o tempo do alarme (médio).**
+- Proposta:
+  - A consulta inteira, incluindo a nova tentativa após 429, tem um limite de 8 s dentro do receptor e é cancelada ao estourar.
+  - A conexão usa timeout de 4 s e a leitura, de 6 s.
+  - Antes de gravar, o voo é relido pelo id.
+  - A notificação já agendada continua valendo como reserva.
+
+**27. [B18] A despesa sugerida já vincula os voos antes de ser salva (médio).**
+- Proposta: o vínculo com os voos só é gravado quando a despesa é salva, na mesma transação, atualizando só a coluna `linkedExpenseId`. Desistir do formulário não deixa vínculo.
+
+**28. [B20] Sair do cadastro de voo sem aviso depois de preencher assento, valor ou milhas (baixo).**
+- Proposta: o aviso de alterações compara todos os campos gravados com o estado inicial do formulário, incluindo volta e conexão pré-preenchidas.
+
+**29. [S07] O link de check-in pode vir de um backup (médio).**
+- Proposta: o app só abre link `https://`. Para companhias do catálogo do app, usa sempre o link do catálogo. Sem navegador disponível, mostra uma mensagem em vez de falhar.
+
+**30. [S08] Permissões a revisar (médio).**
+- Proposta: ver decisão.
+
+**31. [Q01] Salvar viagem e cartão em várias gravações separadas (médio).**
+- Proposta: cada salvamento (viagem com destinos e participantes; cartão com benefícios) numa única transação `withTransaction`. O botão fica bloqueado durante o salvamento. Alarmes são reagendados depois da gravação.
+
+**32. [Q02] Exportação Split2U faz uma consulta por despesa (baixo).**
+- Proposta: uma consulta por viagem (`getByTripList`) agrupada por despesa.
+
+**33. [Q03] Botões de "+" e "−" sem nome para leitor de tela (médio).**
+- Proposta: o componente `Stepper` ganha papel de botão e rótulos localizados (PT/EN/ES): "Aumentar"/"Diminuir" com o nome do campo e o valor atual. O estado desabilitado é anunciado.
+
+**34. [Q04] Gradle Wrapper sem verificação de integridade (baixo).**
+- Proposta: regerar o wrapper da 8.11.1 a partir da distribuição oficial e fixar `distributionSha256Sum`, conferido no site oficial do Gradle.
+
+**35. [Q05] Esquema da versão 22 do banco ausente (informativo).**
+- Proposta: recuperar o JSON do esquema 22 do histórico do Git, se existir. Se não existir, registrar a lacuna em KNOWN_ISSUES. Nenhuma migração muda.
+
+**36. [Q06] Teste de voos instável na troca do dispatcher (médio).**
+- Proposta: o `FlightSaveFlowRobolectricTest` passa a usar uma regra de dispatcher com `resetMain` no `finally`, aguardar os trabalhos pendentes e fechar o banco só se ele foi aberto.
+
+**37. [Q07] Navegação busca a tela pai a cada recomposição (médio, erro do Lint).**
+- Proposta: `remember(backStackEntry) { navController.getBackStackEntry(rotaPai) }` nas duas telas apontadas. Sem a tela pai na pilha, a tela volta.
+
+**38. [Q08] Atributo de recorte de tela em API sem suporte (médio, erro do Lint).**
+- Proposta: tirar o atributo de `values/themes.xml` e criar `values-v28/themes.xml` herdando o tema com o atributo.
+
+**39. [Q09] Troca de idioma pode faltar textos no AAB da loja (médio).**
+- Proposta: incluir os 3 idiomas no módulo base do AAB (`bundle { language { enableSplit = false } }`). O tamanho cresce pouco, porque só há 3 arquivos de textos.
+
+**40. [Q10] Leitura do idioma bloqueia a abertura do app (baixo).**
+- Proposta: manter a leitura síncrona, que é necessária antes de montar a tela, mas com cópia em cache em SharedPreferences: leitura instantânea, com o DataStore como fonte. Falha de leitura usa o idioma do aparelho em vez de fechar o app.
+
+**41. [Q11] "Sem conta Google no aparelho" aparece como erro genérico (baixo).**
+- Proposta: tratar `NoCredentialException` à parte, com a mensagem "Nenhuma conta Google neste aparelho" (PT/EN/ES) e a opção de continuar sem login. Cancelamento pelo usuário não mostra erro.
+
+**O que não muda em toda a rodada:** regras de produto, telas e textos fora dos itens acima, formato do backup (os arquivos antigos continuam abrindo) e o limite de 10 consultas por minuto do servidor, salvo a decisão do item 20.
+
+**Decisão do usuário:** aprovados todos os grupos (A, B, C e D), com as propostas acima. Escolhas:
+- **Item 5 [B11]:** uma despesa por moeda. Com USD 100 na ida e BRL 500 na volta, o app sugere "USD 100" e depois "BRL 500", cada uma vinculada só aos trechos daquela moeda.
+- **Item 9 [B03]:** avisar e pedir confirmação. Antes de restaurar Viagens, o app lista as viagens do celular que não estão no arquivo e quantas despesas cada uma tem, e só segue se o usuário confirmar. Sem confirmação, nada é alterado.
+- **Item 16 [S05]:** aviso ao exportar. O formato não muda. Ao exportar o arquivo local, o app mostra que ele contém viagens, pessoas, localizadores, valores e o final dos cartões, e recomenda guardá-lo em local seguro (PT/EN/ES).
+- **Item 20 [S03]:** Cloud Run com no máximo 1 instância (`--max-instances=1`), para o limite de 10 por minuto valer para todos; `trust proxy` configurado para o balanceador do Google; alerta de orçamento no projeto. O deploy e as mudanças no Google Cloud só serão feitos com nova confirmação no momento.
+- **Item 30 [S08]:** remover `READ_EXTERNAL_STORAGE` e `WRITE_EXTERNAL_STORAGE` depois de confirmar que nenhum código usa. Os dois alarmes exatos e o pedido de exceção de bateria ficam como estão.
+
+**Implementação (4.0.5, 28/12/2026):** itens 1 a 41 implementados, com estas observações:
+- Item 20 [S03]: `trust proxy` no código. Com confirmação do usuário (28/12/2026), servidor publicado (revisão `00015-2m7`, itens 18 a 24) com no máximo 1 instância, e criado o orçamento "Trip Control - limite mensal" de R$ 10/mês (avisos em 50%, 90% e 100%).
+- Item 34 [Q04]: o `gradle-wrapper.jar` do projeto não era o oficial da 8.11.1 (SHA-256 diferente). O wrapper foi regenerado; JAR e `distributionSha256Sum` conferidos com gradle.org/release-checksums.
+- Item 35 [Q05]: o schema 22 nunca entrou no Git e não pôde ser recuperado. Ficou registrado em KNOWN_ISSUES (ISSUE-014).
+- Item 23 [B15]: além da resposta da API, o formulário de voo passou a recusar horário impossível ("25:90") na partida e na chegada.
+- Testes: 487, 0 falhas. Backend: 15/15, `npm audit` 0.
+
 ## Rodada 11 (implementada na 4.0.4; base: 4.0.3)
 
 ### 1. Verso do card do voo: chegada e fim da viagem do lado direito

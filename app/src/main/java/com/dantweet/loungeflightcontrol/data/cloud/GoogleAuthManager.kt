@@ -1,5 +1,6 @@
 package com.dantweet.loungeflightcontrol.data.cloud
 
+import androidx.credentials.exceptions.NoCredentialException
 import android.app.PendingIntent
 import android.content.Context
 import android.util.Log
@@ -27,6 +28,8 @@ sealed interface AuthTokenResult {
 sealed interface SignInResult {
     data class Success(val email: String) : SignInResult
     data object Cancelled : SignInResult
+    /** AJUSTE (Rodada 12, auditoria Q11): nenhuma conta Google disponível neste aparelho. */
+    data object NoAccount : SignInResult
     data class Error(val message: String) : SignInResult
 }
 
@@ -63,6 +66,13 @@ class GoogleAuthManager @Inject constructor(
         } catch (e: GetCredentialCancellationException) {
             Log.i(TAG, "Sign-in cancelled by user")
             SignInResult.Cancelled
+        } catch (e: NoCredentialException) {
+            // AJUSTE (Rodada 12, auditoria Q11): sem conta no aparelho não é falha técnica.
+            Log.i(TAG, "No Google account available")
+            SignInResult.NoAccount
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            // Cancelamento da corrotina (tela fechada) não vira erro de login.
+            throw e
         } catch (e: Exception) {
             Log.w(TAG, "Sign-in failed", e)
             SignInResult.Error(e.message ?: "sign-in failed")
@@ -75,6 +85,8 @@ class GoogleAuthManager @Inject constructor(
                 .clearCredentialState(ClearCredentialStateRequest())
         }.onFailure { Log.w(TAG, "clearCredentialState failed", it) }
         prefs.clearAll()
+        // AJUSTE (Rodada 12, auditoria S06): sair da conta cancela o envio agendado do modo viagem.
+        TravelModeBackupWorker.cancelPending(context)
         Log.i(TAG, "Signed out")
     }
 

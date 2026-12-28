@@ -1,5 +1,6 @@
 package com.dantweet.loungeflightcontrol.notifications
 
+import kotlinx.coroutines.withTimeoutOrNull
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -11,7 +12,7 @@ import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
+
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -19,9 +20,9 @@ import java.util.concurrent.atomic.AtomicBoolean
  * AJUSTE (Portão de embarque): alarme disparado 1 minuto antes de "Hora de ir para o
  * aeroporto" e de "Embarque aberto" (Rodada 07). Delega a [GateRefresher] (consulta à API + atualização do
  * cadastro + novo texto do alerta). O broadcast é liberado em no máximo
- * [FINISH_DEADLINE_MS] para não estourar o limite do Android; se a API demorar mais
- * que isso, a consulta segue em segundo plano e o alerta sai com o que já se sabe
- * caso ela não termine antes do horário.
+ * [REFRESH_BUDGET_MS] (Rodada 12) para não estourar o limite do Android; se a API demorar mais
+ * que isso, a consulta é cancelada e o alerta sai com o que já se sabe
+ * (o alerta pré-agendado continua valendo).
  */
 class GateRefreshReceiver : BroadcastReceiver() {
 
@@ -49,18 +50,19 @@ class GateRefreshReceiver : BroadcastReceiver() {
         val finished = AtomicBoolean(false)
         val finish = { if (finished.compareAndSet(false, true)) pending.finish() }
 
+        // AJUSTE (Rodada 12, auditoria B17): orçamento total de 8 s. Estourou, a consulta é
+        // CANCELADA (não segue solta) e o alerta já agendado sai com o que se sabe.
         scope.launch {
             try {
-                refresher.refresh(flightId, alert)
+                withTimeoutOrNull(REFRESH_BUDGET_MS) { refresher.refresh(flightId, alert) }
+                    ?: Log.w(TAG, "gate refresh timed out for $alert")
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
-                Log.w(TAG, "gate refresh failed for $flightId/$alert", e)
+                Log.w(TAG, "gate refresh failed for $alert (${e.javaClass.simpleName})")
             } finally {
                 finish()
             }
-        }
-        scope.launch {
-            delay(FINISH_DEADLINE_MS)
-            finish()
         }
     }
 
@@ -68,7 +70,7 @@ class GateRefreshReceiver : BroadcastReceiver() {
         const val EXTRA_FLIGHT_ID = "gate_refresh_flight_id"
         const val EXTRA_ALERT = "gate_refresh_alert"
         const val EXTRA_DISPLAY_AT_MILLIS = "gate_refresh_display_at_millis"
-        private const val FINISH_DEADLINE_MS = 9_000L
+        internal const val REFRESH_BUDGET_MS = 8_000L
         private const val TAG = "GateRefreshReceiver"
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     }

@@ -13,6 +13,7 @@ import com.dantweet.loungeflightcontrol.data.local.entity.ExpenseEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.ExpenseShareEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.TripParticipantEntity
 import com.dantweet.loungeflightcontrol.data.preferences.UserPreferences
+import com.dantweet.loungeflightcontrol.data.repository.ExpenseLinkTarget
 import com.dantweet.loungeflightcontrol.data.repository.ExpenseRepository
 import com.dantweet.loungeflightcontrol.data.repository.TravelRepository
 import com.dantweet.loungeflightcontrol.data.repository.TripParticipantRepository
@@ -115,7 +116,17 @@ data class ExpenseFormUiState(
         get() {
             if (splitMode != ExpenseEntity.CUSTOM || !showsSplitModeToggle) return true
             val total = amountMinor ?: return false
-            return ExpenseSplitCalculator.isValidCustomSplit(total, parsedCustomAmounts())
+            val parts = parsedCustomAmounts()
+            // AJUSTE (Rodada 12, auditoria B10): toda pessoa selecionada precisa ter
+            // valor — antes, quem ficava em branco sumia do rateio sem aviso.
+            return parts.keys == selectedParticipantIds && ExpenseSplitCalculator.isValidCustomSplit(total, parts)
+        }
+
+    /** AJUSTE (Rodada 12, auditoria B10): pessoas selecionadas sem valor válido no rateio personalizado. */
+    val customSplitMissingIds: Set<String>
+        get() {
+            if (splitMode != ExpenseEntity.CUSTOM || !showsSplitModeToggle) return emptySet()
+            return selectedParticipantIds - parsedCustomAmounts().keys
         }
 
     val canSave: Boolean
@@ -152,7 +163,10 @@ data class ExpensePrefill(
     // name a pré-selecionar — só usado no caminho de CRIAÇÃO (ver
     // ExpenseFormViewModel.init); no caminho de ATUALIZAÇÃO a categoria já
     // salva na despesa é sempre preservada, nunca sobrescrita por aqui.
-    val category: String? = null
+    val category: String? = null,
+    // AJUSTE (Rodada 12, auditoria B18): registros de origem a vincular quando
+    // (e somente se) a despesa nova for salva — ver ExpenseRepository.save.
+    val linkTarget: ExpenseLinkTarget? = null
 )
 
 @HiltViewModel
@@ -181,6 +195,8 @@ class ExpenseFormViewModel @Inject constructor(
     // Id da despesa NOVA, sorteado uma vez por formulário: mesmo que duas gravações escapassem da
     // trava, a segunda atualizaria o mesmo registro em vez de criar outro.
     private val newExpenseId: String = UUID.randomUUID().toString()
+    // AJUSTE (Rodada 12, auditoria B18): só no caminho de criação vindo de uma sugestão.
+    private var linkTarget: ExpenseLinkTarget? = null
 
     private val _uiState = MutableStateFlow(ExpenseFormUiState(isEditing = expenseId != null))
     val uiState: StateFlow<ExpenseFormUiState> = _uiState.asStateFlow()
@@ -195,6 +211,7 @@ class ExpenseFormViewModel @Inject constructor(
             val prefill = pendingPrefill
             pendingPrefill = null
             val existing = expenseId?.let { expenseRepository.getById(it) }
+            if (existing == null) linkTarget = prefill?.linkTarget
             if (existing != null) {
                 val shares = expenseRepository.getSharesByExpenseList(existing.id)
                 // AJUSTE 40: se o pagador ou algum participante do rateio já não estiver
@@ -430,7 +447,7 @@ class ExpenseFormViewModel @Inject constructor(
                 )
             }
             try {
-                expenseRepository.save(expense, shares)
+                expenseRepository.save(expense, shares, linkTarget)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

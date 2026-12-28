@@ -34,4 +34,8 @@ interface TravelCarRentalDao {
 
     @Query("DELETE FROM travel_car_rental")
     suspend fun clear()
+
+    /** AJUSTE (Rodada 12, auditoria B18): grava só o vínculo, sem reescrever a linha inteira. */
+    @Query("UPDATE travel_car_rental SET linkedExpenseId = :expenseId WHERE id IN (:ids)")
+    suspend fun setLinkedExpense(ids: List<String>, expenseId: String)
 }

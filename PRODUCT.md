@@ -593,6 +593,12 @@ A janela de check-in é sempre a janela específica da companhia, independente d
 
 **R15 — Restauração de Companhias Aéreas:** se o arquivo importado não contém companhias aéreas (lista vazia), o sistema insere automaticamente as 7 companhias padrão em vez de deixar o banco vazio.
 
+**R16 — Arquivo de backup validado antes de restaurar (v4.0.5).** Arquivo vazio (`{}`), sem `version`, ilegível, acima de 50 MB ou de versão mais nova do app é recusado e nada muda ("Nada foi alterado."). Só são restauradas as seções que existem no arquivo; uma seção ausente não apaga os dados locais dela.
+
+**R17 — Viagens que sumiriam pedem confirmação (v4.0.5).** Se restaurar Viagens apagaria viagens que existem no aparelho e não estão no arquivo, o app lista essas viagens (com o número de despesas de cada uma) e só continua se o usuário confirmar. Vale para backup local e na nuvem. Se uma etapa depois da gravação falhar, o aviso é "restaurado em parte".
+
+**R18 — Privacidade ao exportar (v4.0.5).** Exportar backup avisa que o arquivo traz dados pessoais e de viagem, sem criptografia.
+
 ### Regras de Minhas Viagens (v2.0.0)
 
 **R18 — Data final não pode ser anterior à inicial** em nenhum formulário com intervalo de datas (Viagem, Hospedagem, Aluguel de Carro). O calendário da data final bloqueia a seleção de datas anteriores à inicial já escolhida, e o botão Salvar fica desabilitado como reforço caso a combinação ainda fique inconsistente.

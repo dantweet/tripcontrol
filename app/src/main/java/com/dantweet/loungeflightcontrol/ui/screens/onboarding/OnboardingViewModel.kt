@@ -50,6 +50,8 @@ data class OnboardingUiState(
     val travelId: String? = null,
     val signedInEmail: String = "",
     val signInFailed: Boolean = false,
+    // AJUSTE (Rodada 12, auditoria Q11): falha por não haver conta Google no aparelho.
+    val signInNoAccount: Boolean = false,
     val backupCheck: BackupCheckState = BackupCheckState.Idle
 ) {
     val isSignedIn: Boolean get() = signedInEmail.isNotBlank()
@@ -64,11 +66,12 @@ class OnboardingViewModel @Inject constructor(
     private val flightRepository: FlightRepository
 ) : ViewModel() {
 
-    private val _signInFailed = MutableStateFlow(false)
+    // null = sem erro; false = falha técnica; true = nenhuma conta no aparelho.
+    private val _signInFailure = MutableStateFlow<Boolean?>(null)
     private val _backupCheck = MutableStateFlow<BackupCheckState>(BackupCheckState.Idle)
 
     // Pre-combined so the top-level combine() below stays within the 5-flow typed overload.
-    private val signInExtrasFlow = combine(_signInFailed, _backupCheck) { signInFailed, backupCheck -> signInFailed to backupCheck }
+    private val signInExtrasFlow = combine(_signInFailure, _backupCheck) { failure, backupCheck -> failure to backupCheck }
 
     val uiState: StateFlow<OnboardingUiState> = combine(
         userPreferences.onboardingCompleted,
@@ -76,14 +79,15 @@ class OnboardingViewModel @Inject constructor(
         userPreferences.onboardingTravelId,
         authManager.signedInEmail,
         signInExtrasFlow
-    ) { completed, stepName, travelId, email, (signInFailed, backupCheck) ->
+    ) { completed, stepName, travelId, email, (failure, backupCheck) ->
         OnboardingUiState(
             loaded = true,
             completed = completed,
             step = runCatching { OnboardingStep.valueOf(stepName) }.getOrDefault(OnboardingStep.GOOGLE),
             travelId = travelId.ifBlank { null },
             signedInEmail = email,
-            signInFailed = signInFailed,
+            signInFailed = failure != null,
+            signInNoAccount = failure == true,
             backupCheck = backupCheck
         )
     }.stateIn(
@@ -122,7 +126,7 @@ class OnboardingViewModel @Inject constructor(
      */
     fun connectGoogle(context: Context) {
         viewModelScope.launch {
-            _signInFailed.value = false
+            _signInFailure.value = null
             val wasOnGoogleStep = uiState.value.step == OnboardingStep.GOOGLE
             when (authManager.signIn(context)) {
                 is SignInResult.Success -> {
@@ -130,7 +134,8 @@ class OnboardingViewModel @Inject constructor(
                     _backupCheck.value = BackupCheckState.Checking
                 }
                 is SignInResult.Cancelled -> Unit
-                is SignInResult.Error -> _signInFailed.value = true
+                is SignInResult.NoAccount -> _signInFailure.value = true
+                is SignInResult.Error -> _signInFailure.value = false
             }
         }
     }

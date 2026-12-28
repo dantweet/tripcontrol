@@ -89,7 +89,8 @@ fun PeopleScreen(
                 .padding(bottom = Space40)
         ) {
             OverlineLabel(
-                text = stringResource(R.string.people_section_active),
+                // AJUSTE (Rodada 12): conta todas as linhas da seção, incluindo "Você".
+                text = stringResource(R.string.people_section_active, state.active.size + (if (state.owner != null) 1 else 0)),
                 modifier = Modifier.padding(start = Space20, end = Space20, top = Space8, bottom = Space4)
             )
             GroupedCard {

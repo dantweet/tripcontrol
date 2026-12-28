@@ -1,5 +1,16 @@
 package com.dantweet.loungeflightcontrol.notifications
 
+import com.dantweet.loungeflightcontrol.data.local.dao.TravelDao
+import com.dantweet.loungeflightcontrol.data.local.dao.FlightDao
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineScope
+import dagger.hilt.components.SingletonComponent
+import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.InstallIn
+import dagger.hilt.EntryPoint
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -13,6 +24,13 @@ import com.dantweet.loungeflightcontrol.MainActivity
 import com.dantweet.loungeflightcontrol.R
 
 class FlightAlarmReceiver : BroadcastReceiver() {
+
+    @EntryPoint
+    @InstallIn(SingletonComponent::class)
+    interface AlarmOwnerEntryPoint {
+        fun flightDao(): FlightDao
+        fun travelDao(): TravelDao
+    }
 
     override fun onReceive(context: Context, intent: Intent) {
         val notifId = intent.getIntExtra(EXTRA_NOTIF_ID, 0)
@@ -29,6 +47,36 @@ class FlightAlarmReceiver : BroadcastReceiver() {
             return
         }
 
+        // AJUSTE (Rodada 12, auditoria B16): alarme de um voo/viagem que não existe mais (ex.:
+        // removido por uma restauração) é descartado. Alarmes antigos, sem esses extras, seguem
+        // como antes.
+        val flightId = intent.getStringExtra(EXTRA_FLIGHT_ID)
+        val travelId = intent.getStringExtra(EXTRA_TRAVEL_ID)
+        if (flightId == null && travelId == null) {
+            show(context, intent, notifId, title, body)
+            return
+        }
+        val owners = EntryPointAccessors.fromApplication(context.applicationContext, AlarmOwnerEntryPoint::class.java)
+        val pending = goAsync()
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            try {
+                val stillExists = withTimeoutOrNull(OWNER_CHECK_TIMEOUT_MS) {
+                    (flightId == null || owners.flightDao().getById(flightId) != null) &&
+                        (travelId == null || owners.travelDao().getById(travelId) != null)
+                }
+                // Sem resposta do banco a tempo: mostra (o alerta é o que importa); removido: descarta.
+                if (stillExists != false) {
+                    show(context, intent, notifId, title, body)
+                } else if (BuildConfig.DEBUG) {
+                    Log.d(TAG, "onReceive: notifId=$notifId discarded, owner no longer exists")
+                }
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+
+    private fun show(context: Context, intent: Intent, notifId: Int, title: String, body: String) {
         val deepLinkUri = intent.getStringExtra(EXTRA_DEEP_LINK_URI) ?: "loungeflightcontrol://flights"
         val deepLinkIntent = Intent(Intent.ACTION_VIEW, Uri.parse(deepLinkUri), context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
@@ -62,6 +110,9 @@ class FlightAlarmReceiver : BroadcastReceiver() {
         const val EXTRA_NOTIF_ID = "flight_notif_id"
         const val EXTRA_DEEP_LINK_URI = "flight_notif_deep_link_uri"
         const val EXTRA_EXPIRES_AT_MILLIS = "flight_notif_expires_at_millis"
+        const val EXTRA_FLIGHT_ID = "flight_notif_flight_id"
+        const val EXTRA_TRAVEL_ID = "flight_notif_travel_id"
+        private const val OWNER_CHECK_TIMEOUT_MS = 5_000L
         private const val TAG = "FlightAlarmReceiver"
     }
 }

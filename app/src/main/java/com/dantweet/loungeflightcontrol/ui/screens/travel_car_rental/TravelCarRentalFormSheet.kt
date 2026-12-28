@@ -37,7 +37,6 @@ import com.dantweet.loungeflightcontrol.R
 import com.dantweet.loungeflightcontrol.data.local.entity.TravelCarRentalEntity
 import com.dantweet.loungeflightcontrol.domain.model.AutocompleteCategory
 import com.dantweet.loungeflightcontrol.domain.model.ExpenseCurrency
-import com.dantweet.loungeflightcontrol.domain.util.MoneyFormatter
 import com.dantweet.loungeflightcontrol.domain.util.MoneyInput
 import com.dantweet.loungeflightcontrol.ui.components.AppIcons
 import com.dantweet.loungeflightcontrol.ui.components.AppTextField
@@ -82,7 +81,7 @@ fun TravelCarRentalFormSheet(
     // Despesas — independente de qualquer despesa eventualmente criada a
     // partir dele (ver TravelDetailScreen, integração pós-salvar).
     var paidAmountRawText by remember {
-        mutableStateOf(editing?.paidAmountMinor?.let { MoneyFormatter.formatAmount(it) } ?: "")
+        mutableStateOf(editing?.paidAmountMinor?.let { MoneyInput.fromMinor(it) } ?: "")
     }
     var paidCurrency by remember { mutableStateOf(editing?.paidCurrency?.let { ExpenseCurrency.fromCode(it) } ?: ExpenseCurrency.BRL) }
     var showPickupDatePicker by remember { mutableStateOf(false) }

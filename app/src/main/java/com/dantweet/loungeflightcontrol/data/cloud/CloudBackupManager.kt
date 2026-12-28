@@ -1,5 +1,8 @@
 package com.dantweet.loungeflightcontrol.data.cloud
 
+import com.dantweet.loungeflightcontrol.data.backup.BackupPartiallyRestoredException
+import com.dantweet.loungeflightcontrol.data.backup.TripRemovalNotConfirmedException
+import com.dantweet.loungeflightcontrol.data.backup.TripRemovedByRestore
 import android.app.PendingIntent
 import android.content.Context
 import android.net.ConnectivityManager
@@ -25,6 +28,30 @@ import javax.inject.Singleton
  */
 enum class BackupOrigin { AUTOMATIC, MANUAL, TRAVEL_MODE }
 
+/**
+ * AJUSTE (Rodada 12, auditoria S09): categorias fechadas de erro — o que vai para o log e para
+ * `lastError`. Nunca a mensagem da exceção, que pode conter trecho do arquivo ou da resposta.
+ */
+object CloudErrorCategory {
+    const val OFFLINE = "sem rede"
+    const val AUTH = "sem permissão"
+    const val INVALID_FILE = "arquivo inválido"
+    const val SERVER = "falha no servidor"
+    const val UNKNOWN = "falha"
+
+    fun of(e: Throwable): String = when (e) {
+        is java.net.UnknownHostException, is java.net.SocketTimeoutException,
+        is java.net.ConnectException, is java.net.NoRouteToHostException -> OFFLINE
+        is com.dantweet.loungeflightcontrol.data.backup.InvalidBackupException,
+        is com.dantweet.loungeflightcontrol.data.backup.NewerBackupVersionException,
+        is com.dantweet.loungeflightcontrol.data.backup.BackupFileIo.BackupTooLargeException,
+        is kotlinx.serialization.SerializationException, is org.json.JSONException -> INVALID_FILE
+        is IllegalStateException -> if (e.message.orEmpty().contains("HTTP 401") || e.message.orEmpty().contains("HTTP 403")) AUTH else SERVER
+        is java.io.IOException -> OFFLINE
+        else -> UNKNOWN
+    }
+}
+
 sealed interface CloudSyncResult {
     data object Success : CloudSyncResult
     data object NotSignedIn : CloudSyncResult
@@ -32,6 +59,10 @@ sealed interface CloudSyncResult {
     data object NoBackupFound : CloudSyncResult
     data class NeedsConsent(val pendingIntent: PendingIntent) : CloudSyncResult
     data class Error(val message: String) : CloudSyncResult
+    // AJUSTE (Rodada 12, auditoria B03): restaurar apagaria estas viagens locais — nada foi gravado.
+    data class TripRemovalNeeded(val trips: List<TripRemovedByRestore>) : CloudSyncResult
+    // AJUSTE (Rodada 12, auditoria B06): banco restaurado, mas parte das etapas finais falhou.
+    data class PartiallyRestored(val failedSteps: List<String>) : CloudSyncResult
 }
 
 /** One entry in the cloud backup history, ready for display. */
@@ -107,10 +138,10 @@ class CloudBackupManager @Inject constructor(
                 CloudSyncResult.NeedsConsent(auth.pendingIntent)
             }
             is AuthTokenResult.Error -> {
-                Log.w(TAG, "backupNow failed: auth error — ${auth.message}")
+                Log.w(TAG, "backupNow failed: ${CloudErrorCategory.AUTH}")
                 prefs.setPendingBackup(true)
-                prefs.setLastError(auth.message)
-                CloudSyncResult.Error(auth.message)
+                prefs.setLastError(CloudErrorCategory.AUTH)
+                CloudSyncResult.Error(CloudErrorCategory.AUTH)
             }
             is AuthTokenResult.Token -> {
                 // Guard: never let an empty local snapshot (e.g. right after a fresh
@@ -118,29 +149,40 @@ class CloudBackupManager @Inject constructor(
                 // re-enters anything) overwrite a remote backup that already holds
                 // real user data.
                 if (!backupManager.hasUserData()) {
-                    val remoteHasBackup = runCatching { drive.listBackups(auth.accessToken) }.getOrNull()?.isNotEmpty() == true
-                    if (remoteHasBackup) {
+                    // AJUSTE (Rodada 12, auditoria B19): falha ao listar é erro — nunca "não há
+                    // backup remoto" (o que deixaria um retrato vazio sobrescrever a nuvem).
+                    val remoteBackups = runCatching { drive.listBackups(auth.accessToken) }.getOrElse { e ->
+                        Log.w(TAG, "backupNow: listagem falhou (${e.javaClass.simpleName})")
+                        prefs.setPendingBackup(true)
+                        return CloudSyncResult.Error("list failed")
+                    }
+                    if (remoteBackups.isNotEmpty()) {
                         Log.i(TAG, "backupNow skipped: local data is empty and a remote backup already exists — not overwriting")
                         return CloudSyncResult.Success
                     }
                 }
+                // AJUSTE (Rodada 12, auditoria B05): revisão lida ANTES da captura; uma alteração
+                // feita durante o envio sobe a revisão e mantém o backup pendente.
+                val capturedRevision = prefs.changeRevision.first()
                 runCatching {
                     val json = backupManager.exportToJson()
                     drive.uploadNewBackup(auth.accessToken, json, origin)
                 }.fold(
                     onSuccess = {
                         prefs.setLastBackupAt(System.currentTimeMillis())
-                        prefs.setPendingBackup(false)
+                        prefs.markUploaded(capturedRevision)
                         prefs.setLastError("")
                         Log.i(TAG, "backupNow: upload complete")
                         CloudSyncResult.Success
                     },
                     onFailure = { e ->
-                        val msg = e.message ?: "upload failed"
-                        Log.w(TAG, "backupNow failed: $msg", e)
+                        // AJUSTE (Rodada 12, auditoria S09): só a categoria e a classe do erro, nunca a
+                        // mensagem (pode carregar trecho do conteúdo).
+                        val category = CloudErrorCategory.of(e)
+                        Log.w(TAG, "backupNow failed: $category (${e.javaClass.simpleName})")
                         prefs.setPendingBackup(true)
-                        prefs.setLastError(msg)
-                        CloudSyncResult.Error(msg)
+                        prefs.setLastError(category)
+                        CloudSyncResult.Error(category)
                     }
                 )
             }
@@ -156,15 +198,15 @@ class CloudBackupManager @Inject constructor(
         if (!isOnline()) return CloudBackupListResult.Offline
         return when (val auth = authManager.getAccessToken()) {
             is AuthTokenResult.NeedsConsent -> CloudBackupListResult.NeedsConsent(auth.pendingIntent)
-            is AuthTokenResult.Error -> CloudBackupListResult.Error(auth.message)
+            is AuthTokenResult.Error -> CloudBackupListResult.Error(CloudErrorCategory.AUTH)
             is AuthTokenResult.Token -> runCatching { drive.listBackups(auth.accessToken) }.fold(
                 onSuccess = { files ->
                     val entries = files.mapNotNull { it.toEntry() }.sortedByDescending { it.timestampMillis }
                     CloudBackupListResult.Success(entries)
                 },
                 onFailure = { e ->
-                    Log.w(TAG, "listAvailableBackups failed", e)
-                    CloudBackupListResult.Error(e.message ?: "list failed")
+                    Log.w(TAG, "listAvailableBackups failed: ${CloudErrorCategory.of(e)} (${e.javaClass.simpleName})")
+                    CloudBackupListResult.Error(CloudErrorCategory.of(e))
                 }
             )
         }
@@ -179,22 +221,27 @@ class CloudBackupManager @Inject constructor(
      */
     suspend fun restoreBackup(
         fileId: String,
-        sections: Set<BackupSection> = BackupSection.entries.toSet()
+        sections: Set<BackupSection> = BackupSection.entries.toSet(),
+        confirmedTripRemoval: Boolean = false
     ): CloudSyncResult {
         if (prefs.signedInEmail.first().isBlank()) return CloudSyncResult.NotSignedIn
         if (!isOnline()) return CloudSyncResult.Offline
         return when (val auth = authManager.getAccessToken()) {
             is AuthTokenResult.NeedsConsent -> CloudSyncResult.NeedsConsent(auth.pendingIntent)
-            is AuthTokenResult.Error -> CloudSyncResult.Error(auth.message)
+            is AuthTokenResult.Error -> CloudSyncResult.Error(CloudErrorCategory.AUTH)
             is AuthTokenResult.Token -> {
                 val content = runCatching { drive.downloadBackup(auth.accessToken, fileId) }
                     .getOrElse { e ->
-                        Log.w(TAG, "restore download failed", e)
-                        return CloudSyncResult.Error(e.message ?: "download failed")
+                        Log.w(TAG, "restore download failed: ${CloudErrorCategory.of(e)} (${e.javaClass.simpleName})")
+                        return CloudSyncResult.Error(CloudErrorCategory.of(e))
                     }
                 suppressAutoBackup.set(true)
                 try {
-                    backupManager.importFromJson(content, sections).fold(
+                    val imported = backupManager.importFromJson(content, sections, confirmedTripRemoval)
+                    val failure = imported.exceptionOrNull()
+                    if (failure is TripRemovalNotConfirmedException) return CloudSyncResult.TripRemovalNeeded(failure.trips)
+                    if (failure is BackupPartiallyRestoredException) return CloudSyncResult.PartiallyRestored(failure.failedSteps)
+                    imported.fold(
                         onSuccess = {
                             // AJUSTE (persistência do status/data do último backup):
                             // a restored backup IS the account's last known backup —
@@ -212,8 +259,8 @@ class CloudBackupManager @Inject constructor(
                             CloudSyncResult.Success
                         },
                         onFailure = { e ->
-                            Log.w(TAG, "restoreBackup: import failed", e)
-                            CloudSyncResult.Error(e.message ?: "import failed")
+                            Log.w(TAG, "restoreBackup: import failed: ${CloudErrorCategory.of(e)} (${e.javaClass.simpleName})")
+                            CloudSyncResult.Error(CloudErrorCategory.of(e))
                         }
                     )
                 } finally {
@@ -245,12 +292,12 @@ class CloudBackupManager @Inject constructor(
         if (!isOnline()) return CloudSyncResult.Offline
         return when (val auth = authManager.getAccessToken()) {
             is AuthTokenResult.NeedsConsent -> CloudSyncResult.NeedsConsent(auth.pendingIntent)
-            is AuthTokenResult.Error -> CloudSyncResult.Error(auth.message)
+            is AuthTokenResult.Error -> CloudSyncResult.Error(CloudErrorCategory.AUTH)
             is AuthTokenResult.Token -> runCatching { drive.deleteBackup(auth.accessToken, fileId) }.fold(
                 onSuccess = { CloudSyncResult.Success },
                 onFailure = { e ->
-                    Log.w(TAG, "deleteBackup failed", e)
-                    CloudSyncResult.Error(e.message ?: "delete failed")
+                    Log.w(TAG, "deleteBackup failed: ${CloudErrorCategory.of(e)} (${e.javaClass.simpleName})")
+                    CloudSyncResult.Error(CloudErrorCategory.of(e))
                 }
             )
         }
@@ -266,12 +313,12 @@ class CloudBackupManager @Inject constructor(
         if (!isOnline()) return CloudSyncResult.Offline
         return when (val auth = authManager.getAccessToken()) {
             is AuthTokenResult.NeedsConsent -> CloudSyncResult.NeedsConsent(auth.pendingIntent)
-            is AuthTokenResult.Error -> CloudSyncResult.Error(auth.message)
+            is AuthTokenResult.Error -> CloudSyncResult.Error(CloudErrorCategory.AUTH)
             is AuthTokenResult.Token -> runCatching { drive.setLocked(auth.accessToken, fileId, locked) }.fold(
                 onSuccess = { CloudSyncResult.Success },
                 onFailure = { e ->
-                    Log.w(TAG, "setLocked failed", e)
-                    CloudSyncResult.Error(e.message ?: "update failed")
+                    Log.w(TAG, "setLocked failed: ${CloudErrorCategory.of(e)} (${e.javaClass.simpleName})")
+                    CloudSyncResult.Error(CloudErrorCategory.of(e))
                 }
             )
         }

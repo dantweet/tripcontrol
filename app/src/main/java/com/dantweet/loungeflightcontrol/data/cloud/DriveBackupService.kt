@@ -1,5 +1,7 @@
 package com.dantweet.loungeflightcontrol.data.cloud
 
+import com.dantweet.loungeflightcontrol.data.backup.BackupFileIo
+import android.util.Log
 import android.os.Build
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -37,7 +39,10 @@ data class DriveBackupFile(
     // custom file property ("origin"), mesmo mecanismo de deviceModel/lock —
     // null para backups criados antes desta ajuste (property ausente) ou cujo
     // valor não seja reconhecido, nunca inferido por outro meio.
-    val origin: BackupOrigin? = null
+    val origin: BackupOrigin? = null,
+    // AJUSTE (Rodada 12, auditoria B04): instante de criação informado pelo Drive (não o nome do
+    // arquivo, que usa hora local e minuto). Null se o Drive não informou.
+    val createdAtMillis: Long? = null
 )
 
 /**
@@ -54,7 +59,15 @@ class DriveBackupService @Inject constructor() {
     /** Uploads [json] as a new timestamped backup file, then prunes older ones beyond [MAX_BACKUPS]. */
     suspend fun uploadNewBackup(accessToken: String, json: String, origin: BackupOrigin): Unit = withContext(Dispatchers.IO) {
         createFile(accessToken, buildFileName(), json, deviceModel(), origin)
-        pruneOldBackups(accessToken)
+        // AJUSTE (Rodada 12, auditoria B04): a limpeza nunca derruba um envio que já deu certo;
+        // se a listagem falhar, simplesmente nada é apagado desta vez.
+        try {
+            pruneOldBackups(accessToken)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "pruneOldBackups: limpeza adiada (${e.javaClass.simpleName})")
+        }
     }
 
     /**
@@ -66,34 +79,53 @@ class DriveBackupService @Inject constructor() {
     suspend fun listBackups(accessToken: String): List<DriveBackupFile> =
         listBackupRelatedFiles(accessToken)
             .filter { VALID_NAME_REGEX.matches(it.name) }
-            .sortedByDescending { it.name } // zero-padded date-time prefix sorts lexically = chronologically
+            .sortedWith(NEWEST_FIRST)
 
-    /** Lists every file whose name contains either backup prefix (current or legacy), valid or not — used for cleanup. */
+    /**
+     * Lists every file whose name contains either backup prefix (current or legacy), valid or not.
+     * AJUSTE (Rodada 12, auditoria B04): percorre TODAS as páginas do Drive; qualquer página com
+     * erro derruba a listagem inteira (nunca uma lista parcial tratada como completa).
+     */
     private suspend fun listBackupRelatedFiles(accessToken: String): List<DriveBackupFile> = withContext(Dispatchers.IO) {
         val query = URLEncoder.encode("name contains '$FILE_PREFIX_SEARCH' or name contains '$LEGACY_FILE_PREFIX_SEARCH'", "UTF-8")
-        val conn = open(
-            "$FILES_URL?spaces=appDataFolder&q=$query&fields=files(id,name,size,properties)",
-            "GET", accessToken
-        )
-        try {
-            check(conn.responseCode == 200) { "list failed: HTTP ${conn.responseCode}" }
-            val body = conn.inputStream.bufferedReader().readText()
-            val files = JSONObject(body).optJSONArray("files") ?: return@withContext emptyList()
-            (0 until files.length()).map { i ->
-                val f = files.getJSONObject(i)
-                DriveBackupFile(
-                    id = f.getString("id"),
-                    name = f.getString("name"),
-                    sizeBytes = f.optString("size", "").toLongOrNull(),
-                    deviceModel = f.optJSONObject("properties")?.optString("deviceModel")?.takeIf { it.isNotBlank() },
-                    locked = f.optJSONObject("properties")?.optString("lock") == "true",
-                    origin = f.optJSONObject("properties")?.optString("origin")?.takeIf { it.isNotBlank() }
-                        ?.let { raw -> runCatching { BackupOrigin.valueOf(raw) }.getOrNull() }
-                )
+        val all = mutableListOf<DriveBackupFile>()
+        var pageToken: String? = null
+        var pages = 0
+        do {
+            check(++pages <= MAX_LIST_PAGES) { "list failed: too many pages" }
+            val tokenParam = pageToken?.let { "&pageToken=" + URLEncoder.encode(it, "UTF-8") }.orEmpty()
+            val conn = open(
+                "$FILES_URL?spaces=appDataFolder&q=$query&pageSize=$LIST_PAGE_SIZE" +
+                    "&fields=nextPageToken,files(id,name,size,createdTime,properties)$tokenParam",
+                "GET", accessToken
+            )
+            try {
+                check(conn.responseCode == 200) { "list failed: HTTP ${conn.responseCode}" }
+                val body = conn.inputStream.bufferedReader().readText()
+                val root = JSONObject(body)
+                val files = root.optJSONArray("files")
+                if (files != null) {
+                    (0 until files.length()).forEach { i ->
+                        val f = files.getJSONObject(i)
+                        all += DriveBackupFile(
+                            id = f.getString("id"),
+                            name = f.getString("name"),
+                            sizeBytes = f.optString("size", "").toLongOrNull(),
+                            deviceModel = f.optJSONObject("properties")?.optString("deviceModel")?.takeIf { it.isNotBlank() },
+                            locked = f.optJSONObject("properties")?.optString("lock") == "true",
+                            origin = f.optJSONObject("properties")?.optString("origin")?.takeIf { it.isNotBlank() }
+                                ?.let { raw -> runCatching { BackupOrigin.valueOf(raw) }.getOrNull() },
+                            createdAtMillis = f.optString("createdTime", "").takeIf { it.isNotBlank() }
+                                ?.let { raw -> runCatching { java.time.Instant.parse(raw).toEpochMilli() }.getOrNull() }
+                        )
+                    }
+                }
+                pageToken = root.optString("nextPageToken", "").takeIf { it.isNotBlank() }
+            } finally {
+                conn.disconnect()
             }
-        } finally {
-            conn.disconnect()
-        }
+        } while (pageToken != null)
+        all
     }
 
     /** Deletes a specific backup file by its Drive file id — used by the manual
@@ -126,7 +158,8 @@ class DriveBackupService @Inject constructor() {
         val conn = open("$FILES_URL/$fileId?alt=media", "GET", accessToken)
         try {
             check(conn.responseCode == 200) { "download failed: HTTP ${conn.responseCode}" }
-            conn.inputStream.bufferedReader().readText()
+            // AJUSTE (Rodada 12, auditoria B07): mesmo limite de tamanho da leitura local.
+            conn.inputStream.use { BackupFileIo.readLimited(it) }
         } finally {
             conn.disconnect()
         }
@@ -142,11 +175,11 @@ class DriveBackupService @Inject constructor() {
      * total stored count can exceed [MAX_BACKUPS] when some are locked.
      */
     private suspend fun pruneOldBackups(accessToken: String) {
-        val (locked, unlocked) = listBackups(accessToken).partition { it.locked }
-        val keepIds = (locked + unlocked.take(MAX_BACKUPS)).map { it.id }.toSet()
-        listBackupRelatedFiles(accessToken)
-            .filter { it.id !in keepIds }
-            .forEach { file -> runCatching { deleteFile(accessToken, file.id) } }
+        // AJUSTE (Rodada 12, auditoria B04): UMA listagem completa decide tudo. Só cópias
+        // desbloqueadas e com nome válido, além das MAX_BACKUPS mais novas (pela data de criação
+        // do servidor), são apagadas. Bloqueadas e arquivos de nome desconhecido nunca são tocados.
+        val toDelete = pruneCandidates(listBackupRelatedFiles(accessToken))
+        toDelete.forEach { file -> runCatching { deleteFile(accessToken, file.id) } }
     }
 
     private fun deleteFile(accessToken: String, fileId: String) {
@@ -219,6 +252,22 @@ class DriveBackupService @Inject constructor() {
         }
 
     companion object {
+        private const val TAG = "DriveBackup"
+        private const val LIST_PAGE_SIZE = 100
+        private const val MAX_LIST_PAGES = 50
+
+        /** Mais nova primeiro: data de criação do servidor, depois o nome, depois o id (sem empates). */
+        internal val NEWEST_FIRST: Comparator<DriveBackupFile> =
+            compareByDescending<DriveBackupFile> { it.createdAtMillis ?: Long.MIN_VALUE }
+                .thenByDescending { it.name.removePrefix("tripcontrol-backup-").removePrefix("lfc-backup-") }
+                .thenByDescending { it.id }
+
+        /** AJUSTE (Rodada 12, auditoria B04): cópias que a retenção apaga, a partir de uma listagem completa. */
+        internal fun pruneCandidates(files: List<DriveBackupFile>): List<DriveBackupFile> =
+            files.filter { VALID_NAME_REGEX.matches(it.name) && !it.locked }
+                .sortedWith(NEWEST_FIRST)
+                .drop(MAX_BACKUPS)
+
         // New backups use the current app name ("Trip Control"). The old "lfc-backup"
         // prefix (from the app's original name, Lounge Flight Control) is still
         // recognized below so existing Drive backups keep working.

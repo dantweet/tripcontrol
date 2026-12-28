@@ -48,10 +48,11 @@ class Split2UExporter @Inject constructor(
     suspend fun export(tripId: String, now: Long = System.currentTimeMillis()): Split2UExportOutcome =
         withContext(Dispatchers.IO) {
             val travel = travelRepository.getById(tripId) ?: return@withContext Split2UExportOutcome.TripNotFound
-            val expenses = expenseRepository.getByTripList(tripId)
-            val expenseIds = expenses.map { it.id }.toSet()
-            val shares = expenses.flatMap { expenseRepository.getSharesByExpenseList(it.id) }
-                .filter { it.expenseId in expenseIds }
+            // AJUSTE (Rodada 12, auditoria Q02): rateios da viagem de uma vez, agrupados por
+            // despesa e na mesma ordem das despesas (resultado idêntico ao de antes).
+            val (expenses, tripShares) = expenseRepository.getTripExpensesWithShares(tripId)
+            val sharesByExpense = tripShares.groupBy { it.expenseId }
+            val shares = expenses.flatMap { sharesByExpense[it.id].orEmpty() }
             // Textos (categoria, "Você") no idioma escolhido no app, não no do aparelho.
             val localized = AppLocaleManager.wrap(context, AppLocaleManager.readLanguage(context))
             val result = Split2UExportBuilder.build(

@@ -71,7 +71,7 @@ class GateRefreshRobolectricTest {
 
     private fun provider(gate: String?) = object : FlightLookupProvider {
         var calls = 0
-        override suspend fun lookup(airlineCode: String, flightNumber: String, date: LocalDate, withGate: Boolean): FlightLookupResult {
+        override suspend fun lookup(airlineCode: String, flightNumber: String, date: LocalDate, withGate: Boolean, origin: String?): FlightLookupResult {
             calls++
             assertEquals("LA", airlineCode)
             assertEquals("3456", flightNumber)
@@ -81,7 +81,7 @@ class GateRefreshRobolectricTest {
     }
 
     private val failingProvider = object : FlightLookupProvider {
-        override suspend fun lookup(airlineCode: String, flightNumber: String, date: LocalDate, withGate: Boolean): FlightLookupResult? =
+        override suspend fun lookup(airlineCode: String, flightNumber: String, date: LocalDate, withGate: Boolean, origin: String?): FlightLookupResult? =
             throw java.io.IOException("offline")
     }
 

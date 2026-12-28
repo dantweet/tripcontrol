@@ -66,14 +66,20 @@ class GateRefresher @Inject constructor(
         if (airlineRepository.getByIata(flight.airlineIata) == null) return
 
         val apiGate = provider?.let { fetchGate(it, flight) }
-        val decision = decideGate(alert, flight.gate, apiGate)
-        decision.newStoredGate?.let { flightRepository.updateGate(flight.id, it) }
+        // AJUSTE (Rodada 12, auditoria B17): relê o voo depois da consulta — se ele foi apagado
+        // ou mudou de data, número ou origem enquanto a resposta chegava, nada é gravado.
+        val current = flightRepository.getById(flightId) ?: return
+        if (current.date != flight.date || current.flightNumber != flight.flightNumber ||
+            current.originIata != flight.originIata || current.hiddenFromActive
+        ) return
+        val decision = decideGate(alert, current.gate, apiGate)
+        decision.newStoredGate?.let { flightRepository.updateGate(current.id, it) }
 
         val linkedTravelId = travelRepository.getAllCrossRefs().firstOrNull { it.flightId == flight.id }?.travelId
-        notificationManager.rescheduleBoardingAlert(flight, linkedTravelId, alert, decision.gateForText)
+        notificationManager.rescheduleBoardingAlert(current, linkedTravelId, alert, decision.gateForText)
         decision.newStoredGate?.let { newGate ->
             BoardingAlert.entries.filter { it.ordinal > alert.ordinal }.forEach { later ->
-                notificationManager.rescheduleBoardingAlert(flight, linkedTravelId, later, newGate)
+                notificationManager.rescheduleBoardingAlert(current, linkedTravelId, later, newGate)
             }
         }
         if (BuildConfig.DEBUG) Log.d(TAG, "refresh: flight=$flightId alert=$alert api=$apiGate decision=$decision")
@@ -83,7 +89,10 @@ class GateRefresher @Inject constructor(
         val date = runCatching { LocalDate.parse(flight.date) }.getOrNull() ?: return null
         val result = runCatching {
             // AJUSTE (Rodada 11): um 429 ganha mais uma tentativa depois de 1,5 s.
-            provider.lookupWithGate(flight.airlineIata, flight.flightNumber.removePrefix(flight.airlineIata), date)
+            provider.lookupWithGate(
+                flight.airlineIata, flight.flightNumber.removePrefix(flight.airlineIata), date,
+                origin = flight.originIata
+            )
         }.getOrNull()
         return normalizeGate(result?.gate)
     }

@@ -16,6 +16,7 @@ import com.dantweet.loungeflightcontrol.data.local.entity.TripParticipantEntity
 import com.dantweet.loungeflightcontrol.data.local.entity.isActive
 import com.dantweet.loungeflightcontrol.data.repository.AirlineRepository
 import com.dantweet.loungeflightcontrol.data.repository.AutocompleteRepository
+import com.dantweet.loungeflightcontrol.data.repository.ExpenseLinkTarget
 import com.dantweet.loungeflightcontrol.data.repository.ExpenseRepository
 import com.dantweet.loungeflightcontrol.data.repository.FlightRepository
 import com.dantweet.loungeflightcontrol.data.repository.TravelCarRentalRepository
@@ -51,11 +52,13 @@ import javax.inject.Inject
  * Transporte, então o estado da confirmação precisa sobreviver a essa
  * navegação (o `TravelDetailViewModel` continua vivo, ligado ao mesmo
  * `NavBackStackEntry` da viagem, enquanto `FlightFormScreen` está no topo da
- * pilha). [onLinked] persiste o novo `linkedExpenseId` no registro de
- * origem — só chamado se o usuário confirmar "Sim".
+ * pilha). Desde a Rodada 12, o novo `linkedExpenseId` do registro de origem
+ * só é gravado quando a despesa é salva (ExpensePrefill.linkTarget).
  */
 sealed class PendingExpenseAction {
-    data class Create(val prefill: ExpensePrefill, val onLinked: (expenseId: String) -> Unit) : PendingExpenseAction()
+    // AJUSTE (Rodada 12, auditoria B18): o vínculo com o registro de origem vai
+    // em prefill.linkTarget e só é gravado quando a despesa é salva.
+    data class Create(val prefill: ExpensePrefill) : PendingExpenseAction()
     data class Update(val prefill: ExpensePrefill, val expenseId: String) : PendingExpenseAction()
 }
 
@@ -111,6 +114,9 @@ class TravelDetailViewModel @Inject constructor(
     // sobreviver à navegação até FlightFormScreen e de volta.
     private val _pendingExpenseAction = MutableStateFlow<PendingExpenseAction?>(null)
     val pendingExpenseAction: StateFlow<PendingExpenseAction?> = _pendingExpenseAction.asStateFlow()
+    // AJUSTE (Rodada 12, auditoria B11): voos em mais de uma moeda geram uma
+    // pergunta por moeda; as seguintes esperam aqui até a atual ser respondida.
+    private val queuedExpenseActions = ArrayDeque<PendingExpenseAction>()
 
     private val allFlightsWithAirlineFlow = combine(flightRepository.getAll(), airlineRepository.getAll()) { flights, airlines ->
         val airlineMap = airlines.associateBy { it.iata }
@@ -253,13 +259,12 @@ class TravelDetailViewModel @Inject constructor(
 
     private suspend fun decideExpenseAction(
         prefill: ExpensePrefill,
-        linkedExpenseId: String?,
-        onLinked: (String) -> Unit
+        linkedExpenseId: String?
     ): PendingExpenseAction =
         if (linkedExpenseExists(linkedExpenseId)) {
             PendingExpenseAction.Update(prefill, linkedExpenseId!!)
         } else {
-            PendingExpenseAction.Create(prefill, onLinked)
+            PendingExpenseAction.Create(prefill)
         }
 
     /**
@@ -269,15 +274,17 @@ class TravelDetailViewModel @Inject constructor(
      * TravelDetailScreen.kt. [prefill] nulo (Valor Pago vazio/zero) não faz
      * nada, nenhuma pergunta.
      */
-    fun resolveExpenseAction(prefill: ExpensePrefill?, linkedExpenseId: String?, onLinked: (String) -> Unit) {
+    fun resolveExpenseAction(prefill: ExpensePrefill?, linkedExpenseId: String?, linkTarget: ExpenseLinkTarget) {
         if (prefill == null) return
         viewModelScope.launch {
-            _pendingExpenseAction.value = decideExpenseAction(prefill, linkedExpenseId, onLinked)
+            queuedExpenseActions.clear()
+            _pendingExpenseAction.value = decideExpenseAction(prefill.copy(linkTarget = linkTarget), linkedExpenseId)
         }
     }
 
+    /** Fecha a pergunta atual e, se houver, mostra a próxima da fila (voos em outra moeda). */
     fun clearPendingExpenseAction() {
-        _pendingExpenseAction.value = null
+        _pendingExpenseAction.value = queuedExpenseActions.removeFirstOrNull()
     }
 
     /**
@@ -297,17 +304,23 @@ class TravelDetailViewModel @Inject constructor(
     fun resolveFlightExpenseAction(context: Context, flights: List<FlightEntity>) {
         if (flights.isEmpty()) return
         viewModelScope.launch {
-            val prefill = flightsExpensePrefill(context, flights) ?: return@launch
-            // AJUSTE (prevenção de duplicidade): se qualquer voo desta operação já
-            // carrega um linkedExpenseId (caso de reeditar um trecho isolado depois
-            // que a despesa global já foi criada), reaproveita esse mesmo id — nunca
-            // cria uma segunda despesa para a mesma compra.
-            val existingLinkedExpenseId = flights.firstNotNullOfOrNull { it.linkedExpenseId }
-            _pendingExpenseAction.value = decideExpenseAction(prefill, existingLinkedExpenseId) { newId ->
-                viewModelScope.launch {
-                    flights.forEach { flight -> flightRepository.update(flight.copy(linkedExpenseId = newId)) }
-                }
+            // AJUSTE (Rodada 12, auditoria B11): uma despesa por moeda — nunca soma
+            // USD com BRL. Cada grupo vincula só os seus trechos.
+            val actions = flightExpenseGroups(flights).mapNotNull { group ->
+                val prefill = flightsExpensePrefill(context, group) ?: return@mapNotNull null
+                // AJUSTE (prevenção de duplicidade): se algum voo do grupo já carrega
+                // um linkedExpenseId (reedição de um trecho depois que a despesa já foi
+                // criada), reaproveita esse mesmo id — nunca cria uma segunda despesa
+                // para a mesma compra.
+                val existingLinkedExpenseId = group.firstNotNullOfOrNull { it.linkedExpenseId }
+                decideExpenseAction(
+                    prefill.copy(linkTarget = ExpenseLinkTarget(ExpenseLinkTarget.Kind.FLIGHT, group.map { it.id })),
+                    existingLinkedExpenseId
+                )
             }
+            queuedExpenseActions.clear()
+            queuedExpenseActions.addAll(actions.drop(1))
+            _pendingExpenseAction.value = actions.firstOrNull()
         }
     }
 
@@ -327,6 +340,7 @@ class TravelDetailViewModel @Inject constructor(
      * usuário confirmar, preenche o formulário de despesas.
      */
     private suspend fun flightsExpensePrefill(context: Context, flights: List<FlightEntity>): ExpensePrefill? {
+        // Chamado sempre com voos de uma só moeda (ver flightExpenseGroups).
         if (flights.none { (it.cashAmountMinor ?: 0L) > 0L }) return null
         val travel = travelRepository.getById(travelId) ?: return null
         val travelName = travel.name?.takeIf { it.isNotBlank() } ?: travel.destinationCity
@@ -378,4 +392,19 @@ class TravelDetailViewModel @Inject constructor(
             onDone()
         }
     }
+}
+
+/**
+ * AJUSTE (Rodada 12, auditoria B11): separa os voos da operação por moeda,
+ * na ordem em que cada moeda aparece. Só voos com valor positivo definem um
+ * grupo; os sem valor acompanham o primeiro grupo (como antes, quando toda a
+ * operação ficava ligada à mesma despesa).
+ */
+internal fun flightExpenseGroups(flights: List<FlightEntity>): List<List<FlightEntity>> {
+    val paid = flights.filter { (it.cashAmountMinor ?: 0L) > 0L }
+    if (paid.isEmpty()) return emptyList()
+    val byCurrency = paid.groupBy { it.cashCurrency ?: ExpenseCurrency.BRL.code }.values.toMutableList()
+    val unpaid = flights.filter { (it.cashAmountMinor ?: 0L) <= 0L }
+    byCurrency[0] = byCurrency[0] + unpaid
+    return byCurrency
 }

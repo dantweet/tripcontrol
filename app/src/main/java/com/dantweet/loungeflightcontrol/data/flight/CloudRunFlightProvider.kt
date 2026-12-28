@@ -14,7 +14,8 @@ class CloudRunFlightProvider : FlightLookupProvider {
         airlineCode: String,
         flightNumber: String,
         date: LocalDate,
-        withGate: Boolean
+        withGate: Boolean,
+        origin: String?
     ): FlightLookupResult? = withContext(Dispatchers.IO) {
         val result = runCatching {
             val urlStr = "$BASE_URL/flight" +
@@ -22,11 +23,15 @@ class CloudRunFlightProvider : FlightLookupProvider {
                 "&flightNumber=${URLEncoder.encode(flightNumber, "UTF-8")}" +
                 "&date=${URLEncoder.encode(date.toString(), "UTF-8")}" +
                 // AJUSTE (Rodada 07): pede o portão (FlightAware) só quando necessário.
-                (if (withGate) "&withGate=1" else "")
+                (if (withGate) "&withGate=1" else "") +
+                // AJUSTE (Rodada 12, auditoria B14): trecho que sai deste aeroporto.
+                (origin?.takeIf { it.isNotBlank() }?.let { "&origin=" + URLEncoder.encode(it.uppercase(), "UTF-8") } ?: "")
 
             val conn = URL(urlStr).openConnection() as HttpURLConnection
-            conn.connectTimeout = 10_000
-            conn.readTimeout = 10_000
+            // AJUSTE (Rodada 12, auditoria B17): 4 s para conectar e 6 s para ler — cabem no
+            // orçamento de 8 s da consulta de portão feita pelo alarme.
+            conn.connectTimeout = CONNECT_TIMEOUT_MS
+            conn.readTimeout = READ_TIMEOUT_MS
             conn.setRequestProperty("Content-Type", "application/json")
 
             val body = try {
@@ -42,7 +47,9 @@ class CloudRunFlightProvider : FlightLookupProvider {
                 conn.disconnect()
             }
 
-            parseFlightLookupResult(body)
+            // AJUSTE (Rodada 12, auditorias B14/B15): resposta sem origem, destino ou horário
+            // válido é "não encontrado"; deslocamento fora de −12h..+14h é descartado.
+            parseFlightLookupResult(body).sanitized()
         }
         // Every other failure (network error, malformed JSON, other HTTP codes) keeps
         // collapsing to null exactly as before — only the rate-limit signal propagates.
@@ -51,6 +58,8 @@ class CloudRunFlightProvider : FlightLookupProvider {
     }
 
     companion object {
+        const val CONNECT_TIMEOUT_MS = 4_000
+        const val READ_TIMEOUT_MS = 6_000
         private const val BASE_URL = "https://lounge-flight-control-api-655957581949.southamerica-east1.run.app"
     }
 }
@@ -82,3 +91,24 @@ internal fun parseFlightLookupResult(body: String): FlightLookupResult {
         gate = stringOrEmpty("originGate").trim().ifBlank { null }
     )
 }
+
+/**
+ * AJUSTE (Rodada 12, auditorias B14/B15): só um resultado completo e coerente chega ao
+ * cadastro. Sem origem, destino ou horário de saída válido (HH:mm) = null ("não encontrado").
+ * Deslocamento UTC fora de −12h..+14h vira null (o app usa o fuso do aparelho, como sem a
+ * informação); horário de chegada inválido vira null.
+ */
+internal fun FlightLookupResult.sanitized(): FlightLookupResult? {
+    if (originIata.isBlank() || destinationIata.isBlank()) return null
+    if (!isValidLocalTime(departureTimeLocal)) return null
+    return copy(
+        departureUtcOffsetMinutes = departureUtcOffsetMinutes?.takeIf { it in MIN_UTC_OFFSET_MINUTES..MAX_UTC_OFFSET_MINUTES },
+        arrivalTimeLocal = arrivalTimeLocal?.takeIf { isValidLocalTime(it) }
+    )
+}
+
+private fun isValidLocalTime(text: String): Boolean =
+    text.length == 5 && runCatching { java.time.LocalTime.parse(text) }.isSuccess
+
+internal const val MIN_UTC_OFFSET_MINUTES = -12 * 60
+internal const val MAX_UTC_OFFSET_MINUTES = 14 * 60

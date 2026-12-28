@@ -83,7 +83,8 @@ class CardEditValidadeDateRobolectricTest {
         cardRepository = cardRepository,
         beneficioRepository = beneficioRepository,
         programRepository = programRepository,
-        utilizacaoRepository = utilizacaoRepository
+        utilizacaoRepository = utilizacaoRepository,
+        db = db
     )
 
     private suspend fun CardEditViewModel.saveAndAwait() {

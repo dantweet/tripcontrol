@@ -59,7 +59,7 @@ class ExpensesEmptyStateRobolectricTest {
             .build()
 
         travelRepository = TravelRepository(db.travelDao())
-        expenseRepository = ExpenseRepository(db, db.expenseDao(), db.expenseShareDao(), db.settlementDao())
+        expenseRepository = ExpenseRepository(db, db.expenseDao(), db.expenseShareDao(), db.settlementDao(), db.flightDao(), db.travelLodgingDao(), db.travelCarRentalDao(), db.travelOtherTransportDao())
         tripParticipantRepository = TripParticipantRepository(db.tripParticipantDao())
         userPreferences = UserPreferences(context)
         // O DataStore e um singleton do processo: sem voltar ao padrao aqui, o valor

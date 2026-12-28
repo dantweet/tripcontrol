@@ -51,6 +51,8 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import java.security.MessageDigest
 import java.util.UUID
@@ -104,10 +106,16 @@ class BackupManager @Inject constructor(
                 salas.any { it.id !in seedLoungeIds }
             }
         }
+        // AJUSTE (Rodada 12, auditoria B19): todas as categorias exportáveis contam — inclusive
+        // pessoas cadastradas, guia de viagem e companhias aéreas próprias.
+        val seedAirlineIatas = SeedData.airlines.map { it.iata }.toSet()
         cardDao.getAllList().isNotEmpty() ||
             flightDao.getAllList().isNotEmpty() ||
             utilizacaoDao.getAllList().isNotEmpty() ||
             travelDao.getAllList().isNotEmpty() ||
+            personDao.getAllList().any { !it.isOwner } ||
+            travelGuideDao.getAllList().isNotEmpty() ||
+            airlineDao.getAllList().any { it.isCustom || it.iata !in seedAirlineIatas } ||
             userPreferences.nomeUsuario.first().isNotBlank() ||
             hasCustomProgram ||
             hasCustomLounge
@@ -116,6 +124,13 @@ class BackupManager @Inject constructor(
     suspend fun exportToJson(
         sections: Set<BackupSection> = BackupSection.entries.toSet()
     ): String = withContext(Dispatchers.IO) {
+        // AJUSTE (Rodada 12, auditoria B05): toda a leitura numa única transação — despesas, rateios
+        // e demais tabelas relacionadas saem do mesmo instante (nada intercalado com uma edição).
+        val data = db.withTransaction { buildExportData(sections) }
+        json.encodeToString(data.copy(contentChecksum = sha256Hex(json.encodeToString(data))))
+    }
+
+    private suspend fun buildExportData(sections: Set<BackupSection>): BackupData {
         val allSelected = BackupSection.entries.all { it in sections }
         val salasData = if (BackupSection.SALAS in sections) salaVipDao.getAllList() else emptyList()
         val salaProgramasData = if (BackupSection.SALAS in sections) salaVipDao.getAllCrossRefs() else emptyList()
@@ -125,7 +140,7 @@ class BackupManager @Inject constructor(
         // (em vez de só PROGRAMS) evita que uma restauração futura de CARDS
         // sozinho encontre o campo vazio no arquivo.
         val includeBenefits = BackupSection.CARDS in sections || BackupSection.PROGRAMS in sections
-        val data = BackupData(
+        return BackupData(
             version = CURRENT_VERSION,
             exportedAt = System.currentTimeMillis(),
             // Only write includedSections when not a full export — keeps full backups
@@ -204,15 +219,24 @@ class BackupManager @Inject constructor(
                 null
             }
         )
-        json.encodeToString(data.copy(contentChecksum = sha256Hex(json.encodeToString(data))))
     }
 
+    /**
+     * AJUSTE (Rodada 12, auditoria B03): [confirmedTripRemoval] = o usuário já viu e aceitou a lista
+     * de viagens do aparelho que não estão no arquivo (ver [TripRemovalNotConfirmedException]). Sem
+     * isso, uma restauração de Viagens que apagaria alguma viagem local não grava nada.
+     *
+     * AJUSTE (Rodada 12, auditoria B06): falha antes da troca do banco = nada foi alterado. Depois
+     * da troca, as etapas restantes (preferências, nomes) rodam todas mesmo se uma falhar, e o
+     * resultado é [BackupPartiallyRestoredException] listando as que falharam.
+     */
     suspend fun importFromJson(
         content: String,
-        sections: Set<BackupSection> = BackupSection.entries.toSet()
+        sections: Set<BackupSection> = BackupSection.entries.toSet(),
+        confirmedTripRemoval: Boolean = false
     ): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
-            val data = json.decodeFromString<BackupData>(content)
+            val (data, presentInFile) = parseBackup(content)
 
             // AJUSTE (auditoria de segurança — integridade do backup): verifica o
             // checksum ANTES de tocar no banco — qualquer divergência aborta a
@@ -225,20 +249,21 @@ class BackupManager @Inject constructor(
                 }
             }
 
-            // version is informational metadata, never gated on — but a file from
-            // a newer app version than this one understands is worth a log entry,
-            // since ignoreUnknownKeys will silently drop any field this version
-            // doesn't know about yet.
-            if (data.version > CURRENT_VERSION) {
-                Log.w(TAG, "importFromJson: backup version ${data.version} is newer than this app's ($CURRENT_VERSION) — unknown fields will be ignored")
-            }
-
-            // Categorias realmente presentes no arquivo (ver BackupData.availableSections: formato
-            // anterior agrupava Pessoas/Despesas/Guia em Viagens; campo ausente != lista vazia).
-            val presentInFile: Set<BackupSection> = data.availableSections()
+            // Versão mais nova e categorias realmente presentes: ver parseBackup (AJUSTE Rodada 12, B01).
 
             // Process a section only if the user requested it AND the file contains it.
             fun active(s: BackupSection) = s in sections && s in presentInFile
+
+            // AJUSTE (Rodada 12, auditoria B03): viagens locais fora do arquivo só são apagadas com
+            // confirmação explícita — checado antes de qualquer gravação.
+            if (active(BackupSection.TRAVELS) && !confirmedTripRemoval) {
+                val removed = tripsRemovedBy(data)
+                if (removed.isNotEmpty()) throw TripRemovalNotConfirmedException(removed)
+            }
+
+            // AJUSTE (Rodada 12, auditoria B06): valores das preferências conferidos ANTES da troca
+            // do banco — um valor inválido aborta aqui, sem nada alterado.
+            if (active(BackupSection.SETTINGS)) validateSettings(data)
 
             // Um benefício é um par cartão↔programa: precisa ser limpo e
             // reinserido sob a MESMA condição dos dois lados (clear e insert),
@@ -484,10 +509,11 @@ class BackupManager @Inject constructor(
                     // preserved regardless of whether this backup's file mentions them.
                     val validSalaIds = salaVipDao.getAllList().map { it.id }.toSet()
                     val validBeneficioIds = beneficioDao.getAllList().map { it.id }.toSet()
+                    // AJUSTE (Rodada 12, auditoria B02): nenhuma visita é descartada. Benefício que não
+                    // voltou fica nulo — a identificação do cartão/programa já está gravada no próprio
+                    // registro (mesmo tratamento do cartão excluído e da sala VIP).
                     val restoredUtilizacoes = utilizacoesSnapshot
-                        // beneficioId nulo = histórico de cartão já excluído (identificação gravada no
-                        // próprio registro): continua sendo mantido.
-                        .filter { it.beneficioId == null || it.beneficioId in validBeneficioIds }
+                        .map { u -> if (u.beneficioId != null && u.beneficioId !in validBeneficioIds) u.copy(beneficioId = null) else u }
                         .map { u -> if (u.salaVipId != null && u.salaVipId !in validSalaIds) u.copy(salaVipId = null) else u }
                     // A FK do benefício é SET_NULL desde a v42: as linhas já não somem sozinhas quando os
                     // benefícios são limpos acima, então a tabela é esvaziada antes de regravar o retrato.
@@ -692,16 +718,29 @@ class BackupManager @Inject constructor(
             // ── Non-Room side effects (DataStore): applied only after the DB
             // transaction committed successfully. DataStore is not transactional,
             // so keeping these outside avoids prefs pointing at a rolled-back DB.
-            if (active(BackupSection.SALAS)) {
+            // AJUSTE (Rodada 12, auditoria B06): cada etapa roda mesmo se a anterior falhar; as que
+            // falharem são informadas no fim (o banco já foi trocado — não é "nada foi alterado").
+            val failedSteps = mutableListOf<String>()
+            suspend fun step(name: String, block: suspend () -> Unit) {
+                try {
+                    block()
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w(TAG, "importFromJson: etapa '$name' falhou (${e.javaClass.simpleName})")
+                    failedSteps += name
+                }
+            }
+            if (active(BackupSection.SALAS)) step("salas") {
                 // Prevent the DatabaseSeeder from re-adding lounges the user may have deleted
                 userPreferences.setSalasSeedVersion(SeedData.CURRENT_LOUNGE_SEED_VERSION)
             }
-            if (active(BackupSection.FLIGHTS)) {
+            if (active(BackupSection.FLIGHTS)) step("flights") {
                 data.flightSettings?.let { settings ->
                     flightApiPreferences.setProvider(settings.provider)
                 }
             }
-            if (active(BackupSection.SETTINGS)) {
+            if (active(BackupSection.SETTINGS)) step("settings") {
                 if (data.nomeUsuario.isNotBlank()) userPreferences.setNomeUsuario(data.nomeUsuario)
                 if (data.accentColor.isNotBlank()) userPreferences.setAccentColor(data.accentColor)
                 // Tema: com `themePreferenceSet` o backup distingue Claro/Escuro/"Seguir o sistema" (themeDark
@@ -734,17 +773,19 @@ class BackupManager @Inject constructor(
                 data.loungesOriginFilter?.let { userPreferences.setLoungesOriginFilter(it) }
                 data.expenseValuesHidden?.let { userPreferences.setExpenseValuesHidden(it) }
             }
-            if (active(BackupSection.TRAVELS) || active(BackupSection.SETTINGS) || active(BackupSection.PEOPLE)) {
+            if (active(BackupSection.TRAVELS) || active(BackupSection.SETTINGS) || active(BackupSection.PEOPLE)) step("people") {
                 // O nome do proprietário vem SEMPRE de Configurações: depois de restaurar
                 // viagens e/ou configurações, pessoa e vínculos do proprietário acompanham
                 // o nome que ficou valendo (nunca cria outra pessoa nem muda o id).
                 syncOwnerNames()
             }
-            if (active(BackupSection.AIRLINES)) {
+            if (active(BackupSection.AIRLINES)) step("airlines") {
                 // AJUSTE 2: absent/false on older backups correctly restores to
                 // "not customized" (alphabetical), never inventing a custom order.
                 userPreferences.setAirlinesOrderCustomized(data.airlinesOrderCustomized)
             }
+
+            if (failedSteps.isNotEmpty()) throw BackupPartiallyRestoredException(failedSteps)
 
             Unit
         }
@@ -774,7 +815,55 @@ class BackupManager @Inject constructor(
      * — a importação só oferece essas (ver [availableSections]). Falha se o conteúdo não for um backup.
      */
     suspend fun inspect(content: String): Result<Set<BackupSection>> = withContext(Dispatchers.Default) {
-        runCatching { json.decodeFromString<BackupData>(content).availableSections() }
+        runCatching { parseBackup(content).second }
+    }
+
+    /**
+     * AJUSTE (Rodada 12, auditoria B01): leitura única usada pela prévia e pela restauração.
+     * Recusa: conteúdo que não é um objeto JSON, arquivo sem `version`, versão mais nova que a
+     * deste app e arquivo sem nenhuma categoria presente. Categoria ausente no arquivo nunca vira
+     * "lista vazia para substituir" (ver [fileKeys]). Backups antigos válidos continuam abrindo.
+     */
+    private fun parseBackup(content: String): Pair<BackupData, Set<BackupSection>> {
+        val tree = runCatching { json.parseToJsonElement(content) }.getOrNull() as? JsonObject
+            ?: throw InvalidBackupException("não é um objeto JSON")
+        val versionField = tree["version"] as? JsonPrimitive
+        val version = versionField?.takeIf { !it.isString }?.intOrNull
+            ?: throw InvalidBackupException("sem versão do formato")
+        if (version < 1) throw InvalidBackupException("versão do formato inválida")
+        if (version > CURRENT_VERSION) throw NewerBackupVersionException(version)
+        val data = runCatching { json.decodeFromString<BackupData>(content) }
+            .getOrElse { throw InvalidBackupException("conteúdo ilegível") }
+        val sections = data.availableSections(tree.keys)
+        if (sections.isEmpty()) throw InvalidBackupException("nenhuma categoria no arquivo")
+        return data to sections
+    }
+
+    /** AJUSTE (Rodada 12, auditoria B03): viagens locais que não estão no arquivo, com as despesas de cada uma. */
+    private suspend fun tripsRemovedBy(data: BackupData): List<TripRemovedByRestore> {
+        val fileTripIds = data.travels.map { it.id }.toSet()
+        val removed = travelDao.getAllList().filter { it.id !in fileTripIds }
+        if (removed.isEmpty()) return emptyList()
+        val expensesByTrip = expenseDao.getAllList().groupingBy { it.tripId }.eachCount()
+        return removed.map { travel ->
+            TripRemovedByRestore(
+                tripId = travel.id,
+                label = travel.name?.takeIf { it.isNotBlank() } ?: travel.destinationCity,
+                expenseCount = expensesByTrip[travel.id] ?: 0
+            )
+        }
+    }
+
+    /**
+     * AJUSTE (Rodada 12, auditoria B06): confere os valores de Configurações antes de trocar o
+     * banco. Só recusa o que o próprio app nunca gravaria (o arquivo foi editado ou corrompido).
+     */
+    private fun validateSettings(data: BackupData) {
+        if (data.nomeUsuario.length > MAX_SETTING_LENGTH || data.accentColor.length > MAX_SETTING_LENGTH ||
+            data.appLanguage.length > MAX_SETTING_LENGTH || data.dateFormat.length > MAX_SETTING_LENGTH ||
+            data.timeFormat.length > MAX_SETTING_LENGTH
+        ) throw InvalidBackupException("configuração com valor inválido")
+        if ((data.flightRunnerHighScore ?: 0) < 0) throw InvalidBackupException("recorde inválido")
     }
 
     private suspend fun syncOwnerNames() {
@@ -797,6 +886,7 @@ class BackupManager @Inject constructor(
     private companion object {
         const val TAG = "BackupManager"
         const val CURRENT_VERSION = BackupSection.FORMAT_VERSION
+        const val MAX_SETTING_LENGTH = 200
     }
 }
 

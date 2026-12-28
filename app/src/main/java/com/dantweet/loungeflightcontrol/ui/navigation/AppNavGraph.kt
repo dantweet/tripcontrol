@@ -1,5 +1,7 @@
 package com.dantweet.loungeflightcontrol.ui.navigation
 
+import androidx.navigation.NavHostController
+import androidx.navigation.NavBackStackEntry
 import android.content.Context
 import android.content.Intent
 import androidx.activity.ComponentActivity
@@ -638,7 +640,11 @@ fun AppNavGraph() {
                     // já escopada à rota "flights" — reaproveita os dados já carregados
                     // ali (nenhuma nova consulta ao repositório), e é a mesma instância
                     // que FlightForm espera já ter recebido openEditForm() antes de abrir.
-                    val flightsViewModel: FlightsViewModel = hiltViewModel(navController.getBackStackEntry(Screen.Flights.route))
+                    // AJUSTE (Rodada 12, auditoria Q07): entrada-pai lembrada; se não existir mais
+                    // (ex.: processo recriado), volta em vez de fechar o app.
+                    val flightsEntry = rememberParentEntry(navController, backStackEntry, Screen.Flights.route)
+                        ?: return@composable
+                    val flightsViewModel: FlightsViewModel = hiltViewModel(flightsEntry)
                     val flightsUiState by flightsViewModel.uiState.collectAsStateWithLifecycle()
                     val item = flightsUiState.flights.firstOrNull { it.flight.id == flightId }
                     FlightViewScreen(
@@ -667,9 +673,12 @@ fun AppNavGraph() {
                     // trip's detail screen) so openAddForm/openEditForm called there
                     // before navigating populate exactly the state this screen reads.
                     val parentRoute = if (travelId != null) Screen.TravelDetail.createRoute(travelId) else Screen.Flights.route
-                    val flightsViewModel: FlightsViewModel = hiltViewModel(navController.getBackStackEntry(parentRoute))
+                    // AJUSTE (Rodada 12, auditoria Q07): entrada-pai lembrada; sem ela, volta.
+                    val parentEntry = rememberParentEntry(navController, backStackEntry, parentRoute)
+                        ?: return@composable
+                    val flightsViewModel: FlightsViewModel = hiltViewModel(parentEntry)
                     val travelDetailViewModel: TravelDetailViewModel? = travelId?.let {
-                        hiltViewModel(navController.getBackStackEntry(Screen.TravelDetail.createRoute(it)))
+                        hiltViewModel(parentEntry)
                     }
                     val flightsUiState by flightsViewModel.uiState.collectAsStateWithLifecycle()
                     val editingFlightId = flightsUiState.form.editingFlightId
@@ -861,4 +870,23 @@ fun AppNavGraph() {
             }
         }
     }
+}
+
+/**
+ * AJUSTE (Rodada 12, auditoria Q07): busca a entrada-pai uma vez por entrada atual. Se ela não
+ * estiver mais na pilha, devolve null e volta uma tela, em vez de lançar exceção.
+ */
+@Composable
+private fun rememberParentEntry(
+    navController: NavHostController,
+    current: NavBackStackEntry,
+    parentRoute: String
+): NavBackStackEntry? {
+    val parent = remember(current) {
+        runCatching { navController.getBackStackEntry(parentRoute) }.getOrNull()
+    }
+    if (parent == null) {
+        LaunchedEffect(current) { navController.popBackStack() }
+    }
+    return parent
 }

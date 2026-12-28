@@ -1,5 +1,6 @@
 package com.dantweet.loungeflightcontrol.ui.screens.registrar
 
+import java.util.concurrent.atomic.AtomicBoolean
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -34,12 +35,15 @@ data class RegistrarUiState(
     val loading: Boolean = true
 ) {
     val consumoTotal: Int get() = 1 + acompanhantes
+    /** AJUSTE (Rodada 12, auditoria B12): consumo cabe no saldo (ilimitado = sempre cabe). */
+    val consumoCabeNoSaldo: Boolean
+        get() = selectedOption?.remaining?.let { consumoTotal <= it } ?: true
     val canProceed: Boolean
         get() = when (step) {
             0 -> selectedSala != null
             1 -> selectedOption != null
-            2 -> true
-            else -> selectedOption != null
+            2 -> consumoCabeNoSaldo
+            else -> selectedOption != null && consumoCabeNoSaldo
         }
     val totalSteps: Int get() = 4
 }
@@ -115,9 +119,18 @@ class RegistrarUtilizacaoViewModel @Inject constructor(
         it.copy(salaId = id, beneficioId = null, step = 1)
     }
 
-    fun selectBeneficio(beneficioId: String) = selection.update {
-        it.copy(beneficioId = beneficioId, step = 2)
+    // AJUSTE (Rodada 12, auditoria B12): ao trocar de benefício, os acompanhantes
+    // já escolhidos são limitados ao saldo do novo benefício.
+    fun selectBeneficio(beneficioId: String) {
+        val remaining = uiState.value.options.firstOrNull { it.beneficio.id == beneficioId }?.remaining
+        selection.update {
+            val max = remaining?.let { r -> (r - 1).coerceAtLeast(0) } ?: 10
+            it.copy(beneficioId = beneficioId, step = 2, acompanhantes = it.acompanhantes.coerceAtMost(max))
+        }
     }
+
+    // AJUSTE (Rodada 12, auditoria B12): um toque grava uma vez só.
+    private val confirming = AtomicBoolean(false)
 
     fun setAcompanhantes(value: Int) = selection.update { it.copy(acompanhantes = value.coerceIn(0, 10)) }
 
@@ -129,6 +142,8 @@ class RegistrarUtilizacaoViewModel @Inject constructor(
         val state = uiState.value
         val sala = state.selectedSala ?: return
         val option = state.selectedOption ?: return
+        if (!state.consumoCabeNoSaldo) return
+        if (!confirming.compareAndSet(false, true)) return
         viewModelScope.launch {
             utilizacaoRepository.insert(
                 UtilizacaoEntity(

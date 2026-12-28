@@ -1,5 +1,8 @@
 package com.dantweet.loungeflightcontrol.ui.screens.cards
 
+import java.util.concurrent.atomic.AtomicBoolean
+import com.dantweet.loungeflightcontrol.data.local.db.AppDatabase
+import androidx.room.withTransaction
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -97,8 +100,12 @@ class CardEditViewModel @Inject constructor(
     private val cardRepository: CardRepository,
     private val beneficioRepository: BeneficioRepository,
     private val programRepository: ProgramRepository,
-    private val utilizacaoRepository: UtilizacaoRepository
+    private val utilizacaoRepository: UtilizacaoRepository,
+    private val db: AppDatabase
 ) : ViewModel() {
+
+    // AJUSTE (Rodada 12, auditoria Q01): um salvamento por vez (toque duplo não grava duas vezes).
+    private val saving = AtomicBoolean(false)
 
     private val cardId: String? = savedStateHandle.get<String>(Screen.CardEdit.ARG)
     private var existing: CardEntity? = null
@@ -237,7 +244,9 @@ class CardEditViewModel @Inject constructor(
     fun save(onDone: () -> Unit) {
         val state = _uiState.value
         if (!state.canSave) return
+        if (!saving.compareAndSet(false, true)) return
         viewModelScope.launch {
+          try {
             val enabledProgramIds = state.benefits.filter { it.enabled }.map { it.programId }.toSet()
             val removedWithHistory = existingBeneficios.firstOrNull { beneficio ->
                 beneficio.programId !in enabledProgramIds &&
@@ -252,6 +261,9 @@ class CardEditViewModel @Inject constructor(
                 return@launch
             }
             performSave(state, onDone)
+          } finally {
+            saving.set(false)
+          }
         }
     }
 
@@ -291,52 +303,56 @@ class CardEditViewModel @Inject constructor(
             // Edição mantém a posição escolhida; cartão novo entra no topo da tela de Cartões.
             sortOrder = existing?.sortOrder ?: cardRepository.nextTopSortOrder()
         )
-        // Card: update in place when editing. insert(REPLACE) on an existing row would
-        // DELETE+INSERT under SQLite, firing FK CASCADE (card -> beneficios -> utilizacoes)
-        // and silently wiping the user's visit history.
-        if (existing != null) {
-            cardRepository.update(card)
-        } else {
-            cardRepository.insert(card)
-        }
-
-        // Beneficios: diff by programId, preserving IDs of surviving benefits so that
-        // utilizacoes (FK beneficioId) remain linked across edits.
-        val existingByProgram = existingBeneficios.associateBy { it.programId }
-        val enabledDrafts = state.benefits.filter { it.enabled }
-        val enabledProgramIds = enabledDrafts.map { it.programId }.toSet()
-
-        val toInsert = mutableListOf<BeneficioEntity>()
-        enabledDrafts.forEach { draft ->
-            val current = existingByProgram[draft.programId]
-            val entity = BeneficioEntity(
-                id = current?.id ?: UUID.randomUUID().toString(),
-                cardId = id,
-                programId = draft.programId,
-                tipoBeneficio = if (draft.ilimitado) TIPO_ILIMITADO else TIPO_LIMITADO,
-                quantidadeAcessos = if (draft.ilimitado) null else (draft.quantidade.toIntOrNull() ?: 1),
-                dataVencimento = parseValidade(draft.validade),
-                observacoes = current?.observacoes ?: "",
-                quantidadeAcessosVisitantes = current?.quantidadeAcessosVisitantes
-            )
-            if (current != null) {
-                beneficioRepository.update(entity)
+        // AJUSTE (Rodada 12, auditoria Q01): cartão, benefícios e remoções numa única transação —
+        // uma falha no meio não deixa a edição pela metade.
+        db.withTransaction {
+            // Card: update in place when editing. insert(REPLACE) on an existing row would
+            // DELETE+INSERT under SQLite, firing FK CASCADE (card -> beneficios -> utilizacoes)
+            // and silently wiping the user's visit history.
+            if (existing != null) {
+                cardRepository.update(card)
             } else {
-                toInsert += entity
+                cardRepository.insert(card)
             }
-        }
-        if (toInsert.isNotEmpty()) beneficioRepository.insertAll(toInsert)
 
-        // Delete only benefits the user actually disabled in this edit
-        existingBeneficios
-            .filter { it.programId !in enabledProgramIds }
-            .forEach {
-                // Remover um programa na edição continua apagando o histórico dele (já confirmado no
-                // aviso acima). Explícito porque a FK passou a SET_NULL — só a exclusão do cartão
-                // inteiro preserva o histórico.
-                utilizacaoRepository.deleteByBeneficio(it.id)
-                beneficioRepository.delete(it)
+            // Beneficios: diff by programId, preserving IDs of surviving benefits so that
+            // utilizacoes (FK beneficioId) remain linked across edits.
+            val existingByProgram = existingBeneficios.associateBy { it.programId }
+            val enabledDrafts = state.benefits.filter { it.enabled }
+            val enabledProgramIds = enabledDrafts.map { it.programId }.toSet()
+
+            val toInsert = mutableListOf<BeneficioEntity>()
+            enabledDrafts.forEach { draft ->
+                val current = existingByProgram[draft.programId]
+                val entity = BeneficioEntity(
+                    id = current?.id ?: UUID.randomUUID().toString(),
+                    cardId = id,
+                    programId = draft.programId,
+                    tipoBeneficio = if (draft.ilimitado) TIPO_ILIMITADO else TIPO_LIMITADO,
+                    quantidadeAcessos = if (draft.ilimitado) null else (draft.quantidade.toIntOrNull() ?: 1),
+                    dataVencimento = parseValidade(draft.validade),
+                    observacoes = current?.observacoes ?: "",
+                    quantidadeAcessosVisitantes = current?.quantidadeAcessosVisitantes
+                )
+                if (current != null) {
+                    beneficioRepository.update(entity)
+                } else {
+                    toInsert += entity
+                }
             }
+            if (toInsert.isNotEmpty()) beneficioRepository.insertAll(toInsert)
+
+            // Delete only benefits the user actually disabled in this edit
+            existingBeneficios
+                .filter { it.programId !in enabledProgramIds }
+                .forEach {
+                    // Remover um programa na edição continua apagando o histórico dele (já confirmado no
+                    // aviso acima). Explícito porque a FK passou a SET_NULL — só a exclusão do cartão
+                    // inteiro preserva o histórico.
+                    utilizacaoRepository.deleteByBeneficio(it.id)
+                    beneficioRepository.delete(it)
+                }
+        }
 
         existing = card
         existingBeneficios = beneficioRepository.getAllList().filter { it.cardId == id }

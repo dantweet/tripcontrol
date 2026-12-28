@@ -57,6 +57,10 @@
     <string name="label_howToGetThere">Cómo llegar</string>
     <string name="label_opening_hours">Horario de funcionamiento</string>
     <string name="label_companions">Acompañantes</string>
+    <string name="stepper_decrease">Disminuir %1$s. Valor actual: %2$d</string>
+    <string name="stepper_increase">Aumentar %1$s. Valor actual: %2$d</string>
+    <string name="stepper_label_visits">visitas</string>
+    <string name="stepper_label_companions">acompañantes</string>
     <string name="register_companions_label">¿Cuántas visitas desea registrar?</string>
     <string name="label_access_rules">Notas del Usuario</string>
     <string name="label_flight_number">Número de vuelo</string>
@@ -203,6 +207,7 @@
     <string name="expense_error_date_required">Seleccione una fecha.</string>
     <string name="expense_error_payer_required">Seleccione quién pagó.</string>
     <string name="expense_error_custom_split_mismatch">El valor distribuido debe ser igual al valor del gasto. La diferencia es de %1$s.</string>
+    <string name="expense_error_custom_split_missing">Complete el valor de: %1$s.</string>
 
     <string name="expense_detail_title">Gasto</string>
     <string name="expense_detail_paid_by">Pagado por:</string>
@@ -620,6 +625,7 @@
     <string name="cloud_login_success">Cuenta de Google conectada</string>
     <string name="cloud_login_cancelled">Inicio de sesión cancelado</string>
     <string name="cloud_login_error">Error al iniciar sesión con Google</string>
+    <string name="google_no_account">No hay ninguna cuenta de Google en este dispositivo. Agrega una cuenta en los ajustes de Android o continúa sin iniciar sesión.</string>
     <string name="cloud_logout_success">Cuenta de Google desconectada</string>
     <string name="cloud_backup_success">Copia de seguridad enviada a la nube</string>
     <string name="cloud_backup_error">Error en la copia de seguridad en la nube</string>
@@ -745,7 +751,20 @@
     <string name="settings_export_success">Copia de seguridad exportada con éxito.</string>
     <string name="settings_export_error">Error al exportar la copia de seguridad.</string>
     <string name="settings_import_success">Copia de seguridad importada con éxito.</string>
-    <string name="settings_import_error">Archivo inválido o dañado.</string>
+    <string name="settings_import_error">Archivo inválido o dañado. No se cambió nada.</string>
+    <string name="backup_restore_partial">Datos restaurados, pero parte de la configuración no se aplicó. Revísela en Configuración.</string>
+    <string name="settings_import_newer_version">Esta copia es de una versión más nueva de Trip Control. Actualice la app para restaurarla. No se cambió nada.</string>
+    <string name="settings_import_too_large">Archivo demasiado grande para ser una copia (límite de 50 MB). No se cambió nada.</string>
+    <string name="settings_export_privacy_warning">El archivo no está cifrado. Contiene sus viajes, personas, localizadores, importes y el final de las tarjetas. Guárdelo en un lugar seguro y no lo comparta.</string>
+    <string name="restore_trip_removal_title">Viajes que se eliminarán</string>
+    <string name="restore_trip_removal_body">Estos viajes del dispositivo no están en la copia y se eliminarán junto con sus gastos:</string>
+    <string name="restore_trip_removal_confirm">Eliminar y restaurar</string>
+    <string name="restore_trip_removal_cancelled">Restauración cancelada. No se cambió nada.</string>
+    <plurals name="restore_trip_removal_item">
+        <item quantity="one">%1$s · %2$d gasto</item>
+        <item quantity="many">%1$s · %2$d gastos</item>
+        <item quantity="other">%1$s · %2$d gastos</item>
+    </plurals>
     <string name="settings_import_file_error">No se pudo leer el archivo.</string>
     <string name="settings_export_dialog_title">Exportar copia de seguridad</string>
     <string name="settings_export_dialog_subtitle">Seleccione las categorías a exportar</string>
@@ -860,7 +879,8 @@
     <string name="flight_settings_checkin_nac_label">Check-in Nac (h)</string>
     <string name="flight_settings_checkin_int_label">Check-in Int (h)</string>
     <string name="flight_settings_checkin_url_label">Enlace de check-in (opcional)</string>
-    <string name="flight_settings_url_error">Indique una URL válida (http:// o https://)</string>
+    <string name="flight_settings_url_error">Indique una URL válida que empiece con https://</string>
+    <string name="checkin_no_browser">No se encontró un navegador para abrir el check-in.</string>
 
     <!-- ── Edición de Sala VIP ────────────────────────────── -->
     <string name="sala_edit_title_edit">Editar Sala VIP</string>
@@ -1007,7 +1027,7 @@
     <string name="settings_people_label">Personas</string>
     <string name="settings_people_sub">Registrar, editar y desactivar personas</string>
     <string name="people_title">Personas</string>
-    <string name="people_section_active">Activas</string>
+    <string name="people_section_active">Activas (%1$d)</string>
     <string name="people_section_inactive">Inactivas (%1$d)</string>
     <string name="people_add">Añadir persona</string>
     <string name="people_owner_hint">Tu nombre se gestiona en Configuración</string>

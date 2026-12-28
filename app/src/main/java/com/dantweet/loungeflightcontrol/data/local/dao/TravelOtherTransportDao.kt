@@ -37,4 +37,8 @@ interface TravelOtherTransportDao {
 
     @Query("DELETE FROM travel_other_transport")
     suspend fun clear()
+
+    /** AJUSTE (Rodada 12, auditoria B18): grava só o vínculo, sem reescrever a linha inteira. */
+    @Query("UPDATE travel_other_transport SET linkedExpenseId = :expenseId WHERE id IN (:ids)")
+    suspend fun setLinkedExpense(ids: List<String>, expenseId: String)
 }

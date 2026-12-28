@@ -1,5 +1,6 @@
 package com.dantweet.loungeflightcontrol.ui.screens.travel_detail
 
+import com.dantweet.loungeflightcontrol.data.repository.ExpenseLinkTarget
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -346,9 +347,7 @@ fun TravelDetailScreen(
                 onSave = { entity ->
                     viewModel.saveTransport(entity)
                     activeSheet = null
-                    viewModel.resolveExpenseAction(transportExpensePrefill(context, entity), entity.linkedExpenseId) { newId ->
-                        viewModel.saveTransport(entity.copy(linkedExpenseId = newId))
-                    }
+                    viewModel.resolveExpenseAction(transportExpensePrefill(context, entity), entity.linkedExpenseId, ExpenseLinkTarget(ExpenseLinkTarget.Kind.TRANSPORT, listOf(entity.id)))
                 },
                 onDelete = null,
                 onDismiss = { activeSheet = null }
@@ -365,9 +364,7 @@ fun TravelDetailScreen(
                 onSave = { entity ->
                     viewModel.saveTransport(entity)
                     activeSheet = null
-                    viewModel.resolveExpenseAction(transportExpensePrefill(context, entity), entity.linkedExpenseId) { newId ->
-                        viewModel.saveTransport(entity.copy(linkedExpenseId = newId))
-                    }
+                    viewModel.resolveExpenseAction(transportExpensePrefill(context, entity), entity.linkedExpenseId, ExpenseLinkTarget(ExpenseLinkTarget.Kind.TRANSPORT, listOf(entity.id)))
                 },
                 onDelete = { id ->
                     activeSheet = null
@@ -404,9 +401,7 @@ fun TravelDetailScreen(
                 onSave = { entity ->
                     viewModel.saveLodging(entity)
                     activeSheet = null
-                    viewModel.resolveExpenseAction(lodgingExpensePrefill(context, entity), entity.linkedExpenseId) { newId ->
-                        viewModel.saveLodging(entity.copy(linkedExpenseId = newId))
-                    }
+                    viewModel.resolveExpenseAction(lodgingExpensePrefill(context, entity), entity.linkedExpenseId, ExpenseLinkTarget(ExpenseLinkTarget.Kind.LODGING, listOf(entity.id)))
                 },
                 onDelete = null,
                 onDismiss = { activeSheet = null }
@@ -421,9 +416,7 @@ fun TravelDetailScreen(
                 onSave = { entity ->
                     viewModel.saveLodging(entity)
                     activeSheet = null
-                    viewModel.resolveExpenseAction(lodgingExpensePrefill(context, entity), entity.linkedExpenseId) { newId ->
-                        viewModel.saveLodging(entity.copy(linkedExpenseId = newId))
-                    }
+                    viewModel.resolveExpenseAction(lodgingExpensePrefill(context, entity), entity.linkedExpenseId, ExpenseLinkTarget(ExpenseLinkTarget.Kind.LODGING, listOf(entity.id)))
                 },
                 onDelete = { id ->
                     activeSheet = null
@@ -443,9 +436,7 @@ fun TravelDetailScreen(
                 onSave = { entity ->
                     viewModel.saveCarRental(entity)
                     activeSheet = null
-                    viewModel.resolveExpenseAction(carRentalExpensePrefill(context, entity), entity.linkedExpenseId) { newId ->
-                        viewModel.saveCarRental(entity.copy(linkedExpenseId = newId))
-                    }
+                    viewModel.resolveExpenseAction(carRentalExpensePrefill(context, entity), entity.linkedExpenseId, ExpenseLinkTarget(ExpenseLinkTarget.Kind.CAR_RENTAL, listOf(entity.id)))
                 },
                 onDelete = null,
                 onDismiss = { activeSheet = null }
@@ -460,9 +451,7 @@ fun TravelDetailScreen(
                 onSave = { entity ->
                     viewModel.saveCarRental(entity)
                     activeSheet = null
-                    viewModel.resolveExpenseAction(carRentalExpensePrefill(context, entity), entity.linkedExpenseId) { newId ->
-                        viewModel.saveCarRental(entity.copy(linkedExpenseId = newId))
-                    }
+                    viewModel.resolveExpenseAction(carRentalExpensePrefill(context, entity), entity.linkedExpenseId, ExpenseLinkTarget(ExpenseLinkTarget.Kind.CAR_RENTAL, listOf(entity.id)))
                 },
                 onDelete = { id ->
                     activeSheet = null
@@ -888,8 +877,9 @@ fun PendingExpenseActionDialogs(
                 TextButton(onClick = {
                     onDismiss()
                     scope.launch {
+                        // AJUSTE (Rodada 12, auditoria B18): o vínculo com a origem só é
+                        // gravado quando a despesa for salva (prefill.linkTarget).
                         val newExpenseId = UUID.randomUUID().toString()
-                        pendingAction.onLinked(newExpenseId)
                         ExpenseFormViewModel.pendingPrefill = pendingAction.prefill.copy(expenseId = newExpenseId)
                         onOpenExpenseForm(travelId, null)
                     }

@@ -1,5 +1,6 @@
 package com.dantweet.loungeflightcontrol.ui.screens.backup_cloud
 
+import com.dantweet.loungeflightcontrol.ui.screens.backup_local.TripRemovalConfirmDialog
 import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
@@ -234,6 +235,16 @@ fun BackupCloudScreen(
     // OnboardingScreen.kt's BackupCheckState.Found) — "Sim" restaura o backup
     // mais recente pelo mecanismo já existente (restoreSelectedBackup);
     // "Não" só fecha o diálogo, sem alterar nada.
+    // AJUSTE (Rodada 12, auditoria B03): restaurar apagaria viagens do aparelho — pede confirmação.
+    val tripRemovalPrompt by viewModel.tripRemovalPrompt.collectAsStateWithLifecycle()
+    tripRemovalPrompt?.let { pending ->
+        TripRemovalConfirmDialog(
+            trips = pending.trips,
+            onConfirm = viewModel::confirmTripRemoval,
+            onDismiss = viewModel::declineTripRemoval
+        )
+    }
+
     backupRestorePrompt?.let {
         AlertDialog(
             onDismissRequest = viewModel::declineBackupRestore,
