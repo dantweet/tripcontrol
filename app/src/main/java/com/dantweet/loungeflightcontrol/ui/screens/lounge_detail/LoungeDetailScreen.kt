@@ -1,5 +1,6 @@
 package com.dantweet.loungeflightcontrol.ui.screens.lounge_detail
 
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
@@ -104,6 +105,7 @@ fun LoungeDetailScreen(
     var showDelete by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val sala = state.sala
+    val context = LocalContext.current
 
     Column(
         modifier = Modifier
@@ -115,6 +117,9 @@ fun LoungeDetailScreen(
             iata = sala?.sala?.codigoIATA.orEmpty(),
             isFavorite = sala?.sala?.isFavorita == true,
             showDelete = sala?.sala?.isCustom == true,
+            // AJUSTE (Rodada 13, item 2): só nas salas padrão.
+            showReport = sala != null && !sala.sala.isCustom,
+            onReport = { sala?.let { LoungeErrorReport.open(context, it.sala.nome, it.sala.id) } },
             onBack = onBack,
             onBookmark = viewModel::toggleFavorite,
             onEdit = { sala?.let { onEdit(it.sala.id) } },
@@ -211,6 +216,8 @@ private fun DetailTopBar(
     iata: String,
     isFavorite: Boolean,
     showDelete: Boolean,
+    showReport: Boolean,
+    onReport: () -> Unit,
     onBack: () -> Unit,
     onBookmark: () -> Unit,
     onEdit: () -> Unit,
@@ -259,6 +266,28 @@ private fun DetailTopBar(
                     style = AppTextStyles.iataBadge,
                     color = MaterialTheme.colorScheme.primary
                 )
+            }
+            if (showReport) {
+                Spacer(Modifier.width(Space6))
+                Box(
+                    modifier = Modifier
+                        .size(IconButton40)
+                        .clip(CircleShape)
+                        .border(BorderThin, MaterialTheme.colorScheme.outline, CircleShape)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = onReport
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = AppIcons.Flag,
+                        contentDescription = stringResource(R.string.lounge_report_error),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(Icon18)
+                    )
+                }
             }
             Spacer(Modifier.width(Space6))
             Box(

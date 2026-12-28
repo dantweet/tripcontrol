@@ -133,7 +133,7 @@ class Round05WPremiumSeedRobolectricTest {
      *  sincronização seguinte (agora a 14, da Rodada 07) deixa a sala igual ao catálogo. */
     @Test
     fun `instalacao na versao 12 com PP e LK devolvidos por restauracao e corrigida`() = runBlocking {
-        assertEquals(14, SeedData.CURRENT_LOUNGE_SEED_VERSION)
+        assertEquals(15, SeedData.CURRENT_LOUNGE_SEED_VERSION)
         userPreferences.setOnboarded(true)
         userPreferences.setProgramsSeedVersion(SeedData.CURRENT_PROGRAM_SEED_VERSION)
         userPreferences.setSalasSeedVersion(12)

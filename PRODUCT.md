@@ -100,6 +100,7 @@ O app é organizado em 7 módulos funcionais com entrada própria na navegação
 - Avaliar a sala de 0 a 5 estrelas
 - Marcar como favorita (tela de detalhe: tocar na estrela dispara uma animação de "pop" + partículas — v3.1.2)
 - Cadastrar quais programas de acesso a sala aceita (ex: só Priority Pass e Dragon Pass)
+- **Reportar erro (v4.1.0):** nas salas padrão, o botão de bandeira ao lado de Editar abre o aplicativo de e-mail para `tripcontrol@dantweet.com.br`, com o assunto "Erro na sala: <nome> [<id>]". O usuário escreve e envia pelo próprio aplicativo; nada é enviado sozinho. Não aparece em sala criada pelo usuário.
 - Registrar amenidades disponíveis: Wi-Fi, alimentação, bar, chuveiro, área silenciosa, café, business center, área infantil (v3.3.83)
 
 **O que o app calcula automaticamente:**
@@ -112,7 +113,7 @@ O app é organizado em 7 módulos funcionais com entrada própria na navegação
 - A HomeScreen exibe as salas favoritas com badge "Acesso" quando há cobertura ativa
 - "Salas VIP para o próximo voo" (Home) e o filtro "Próximo voo" mostram só as salas acessíveis do **aeroporto de partida** do próximo voo, na categoria do voo (Nacional/Internacional); passam para o voo seguinte sozinhos após a decolagem (v3.3.84)
 
-**Dados pré-cadastrados (seed):** conjunto de salas brasileiras pré-instaladas via assets JSON, cobrindo aeroportos como BSB, GRU, CGH, VCP, GIG, SDU, CNF e outros — prontas para uso imediato sem cadastro manual. O catálogo cresce a cada versão do seed (264 salas em 179 aeroportos desde a v4.0.0, com o catálogo auditado: as 127 anteriores revisadas — horários, localização, terminal, comodidades e programas; 15 W Premium voltaram a aceitar Priority Pass — e 137 novas, 37 no Brasil e 100 no exterior; na v3.3.84 as W Premium Lounge passaram a aceitar só Dragon Pass, mais Amex nas 4 que já aceitavam; a v3.3.83 que incluiu Nubank Ultravioleta, Casa BB e Pedra Preta no T3 de GRU, Inter Lounge em FOR, W Premium Congonhas, Harmony no SDU, Zenith em São José do Rio Preto e Amaní em Salvador).
+**Dados pré-cadastrados (seed):** conjunto de salas brasileiras pré-instaladas via assets JSON, cobrindo aeroportos como BSB, GRU, CGH, VCP, GIG, SDU, CNF e outros — prontas para uso imediato sem cadastro manual. O catálogo cresce a cada versão do seed (275 salas desde a v4.1.0, com 11 novas no Brasil — BRT Cuiabá, BRT Confins Sala Terra, Break Curitiba, Blue Lounge Noronha, duas AMAE em Florianópolis, Admirals Club e Star Alliance no Galeão, Visa Infinite Privilege em GRU, Emerald em Foz do Iguaçu e BRT Viracopos; 264 salas em 179 aeroportos desde a v4.0.0, com o catálogo auditado: as 127 anteriores revisadas — horários, localização, terminal, comodidades e programas; 15 W Premium voltaram a aceitar Priority Pass — e 137 novas, 37 no Brasil e 100 no exterior; na v3.3.84 as W Premium Lounge passaram a aceitar só Dragon Pass, mais Amex nas 4 que já aceitavam; a v3.3.83 que incluiu Nubank Ultravioleta, Casa BB e Pedra Preta no T3 de GRU, Inter Lounge em FOR, W Premium Congonhas, Harmony no SDU, Zenith em São José do Rio Preto e Amaní em Salvador).
 
 ---
 

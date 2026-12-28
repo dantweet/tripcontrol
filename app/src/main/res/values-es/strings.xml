@@ -515,6 +515,8 @@
     <!-- ── Detalle de la Sala ─────────────────────────────── -->
     <string name="detail_edit_lounge">Editar sala</string>
     <string name="detail_delete_lounge">Eliminar sala</string>
+    <string name="lounge_report_error">Reportar un error en la sala</string>
+    <string name="lounge_report_no_email_app">No se encontró ninguna aplicación de correo.</string>
     <string name="detail_favorite">Marcar como favorita</string>
     <string name="detail_amenities">COMODIDADES</string>
     <string name="detail_check_access">Verificar Acceso</string>

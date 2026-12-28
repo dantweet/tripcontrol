@@ -118,7 +118,7 @@ class Round04LoungesSeedRobolectricTest {
     @Test
     fun `seed real traz as 8 salas novas com os dados informados`() {
         val lounges = loader.loadLounges()
-        assertEquals(264, lounges.size)
+        assertEquals(275, lounges.size)
         assertEquals("ids sem duplicata", lounges.size, lounges.map { it.id }.toSet().size)
         val byId = lounges.associateBy { it.id }
         expected.forEach { e ->
@@ -220,7 +220,7 @@ class Round04LoungesSeedRobolectricTest {
     }
 
     @Test
-    fun `instalacao nova recebe os 11 programas e as 264 salas`() = runBlocking {
+    fun `instalacao nova recebe os 11 programas e as 275 salas`() = runBlocking {
         userPreferences.setOnboarded(false)
         userPreferences.setProgramsSeedVersion(0)
         userPreferences.setSalasSeedVersion(0)
@@ -230,7 +230,7 @@ class Round04LoungesSeedRobolectricTest {
         seeder.seedIfNeeded()
 
         assertEquals(11, db.programDao().getAllList().size)
-        assertEquals(264, db.salaVipDao().getAllList().count { !it.isCustom })
+        assertEquals(275, db.salaVipDao().getAllList().count { !it.isCustom })
     }
 
     @Test

@@ -2,6 +2,67 @@
 
 Registro central das rodadas de ajustes. A rodada mais nova fica no topo; as anteriores ficam abaixo como histórico.
 
+## Rodada 13 (implementada na 4.1.0; base: 4.0.5)
+
+> Implementada em 28/12/2026 na 4.1.0 (`versionCode` 196). Itens 1 e 2 conforme as decisões abaixo. Testes: `Round13LoungeCatalogRobolectricTest` (2) e `Round13LoungeReportRobolectricTest` (3); suíte completa 492 testes, 0 falhas.
+
+### 1. Mais 11 salas VIP no Brasil (planilha 07)
+
+**Pedido:** "Analise a planilha 07_Novas_salas_brasil na pasta dados\Referencias\DadosBrutos\salasvip e inclua nas salas padrao do aplicativo."
+
+**Material (`07_Novas_salas_brasil.xlsx`, pesquisa de 28/12/2026):** abas Brasil (11 salas, 27 colunas no formato da lista 04), Conferência (por que cada sala é diferente das já cadastradas), Fontes (49 fontes) e Critérios.
+
+**Conferência no código:** nenhuma das 11 existe hoje em `lounges_seed.json` (264 salas). Comparei pelo aeroporto e pelo nome com todas as salas de CGB, CNF, CWB, FEN, FLN, GIG, GRU, IGU e VCP. Os 9 aeroportos já estão na base do app; não há aeroporto novo.
+
+**Funcionamento atual:** as salas padrão vêm de três arquivos em `app/src/main/assets` (salas, programas, comodidades). Quando `CURRENT_LOUNGE_SEED_VERSION` (hoje 14, em `SeedData.kt`) sobe, o app atualiza as salas padrão na abertura e acrescenta as novas. Favoritas, avaliações, notas e salas do usuário não mudam. A sala só tem classificação Nacional ou Internacional, os 11 programas e as 8 comodidades do app.
+
+**Proposta:**
+
+| # | Sala | Aeroporto | Classif. | Terminal | Horário | Programas | Comodidades |
+|---|---|---|---|---|---|---|---|
+| 1a | BRT Lounges Cuiabá | CGB | Nacional | Terminal principal – Área pública | 24h | Dragon Pass | Wi-Fi, Refeições |
+| 1b | BRT Lounges Confins – Sala Terra | CNF | Nacional | Terminal 1 – Área pública | 24h | Dragon Pass | Refeições, Trabalho, Silencioso, Ducha |
+| 1c | Break Travel Lounge | CWB | Nacional | Terminal principal – Área pública | 24h | Dragon Pass | Wi-Fi, Café, Refeições, Trabalho |
+| 1d | Blue Lounge Noronha | FEN | Nacional | Terminal principal – Área externa | 09:30–17:30 | nenhum | Refeições |
+| 1e | AMAE Lounge – Área pública | FLN | Nacional | Terminal principal – Área pública | 24h | Dragon Pass | Wi-Fi, Refeições, Silencioso, Ducha |
+| 1f | AMAE Lounge – Embarque doméstico | FLN | Nacional | Terminal principal | 08:00–20:00 | Dragon Pass | Refeições, Trabalho, Silencioso |
+| 1g | American Airlines Admirals Club | GIG | Internacional | Terminal 2 Internacional | 14:00–23:30 | nenhum | Wi-Fi, Refeições, Bar, Ducha, Área infantil |
+| 1h | Star Alliance Lounge | GIG | Internacional | Terminal 2 Internacional | 12:00–01:00 | nenhum | Refeições, Ducha |
+| 1i | Visa Infinite Privilege Lounge | GRU | Internacional | Terminal 3 | 24h | nenhum | Refeições, Bar |
+| 1j | Emerald Lounge – Foz do Iguaçu | IGU | Nacional | Terminal principal | 03:00–21:00 | Dragon Pass | Wi-Fi, Refeições |
+| 1k | BRT Lounges Viracopos | VCP | Internacional | Terminal internacional – Píer A | 07:00–22:00 | Dragon Pass | Refeições, Bar, Trabalho, Silencioso, Área infantil |
+
+- País: Brasil. Cidade igual à das salas já cadastradas no aeroporto (CNF → Belo Horizonte, VCP → Campinas). Localização física: a da planilha, resumida. IDs: os da planilha (`seed_cgb_brt_lounges_cuiaba` etc.), todos inéditos.
+- **Regras para os dados incertos (as mesmas das Rodadas 04 e 07):**
+  - Só entram programas que o app já tem e que a planilha confirma. Ficam de fora Visa Airport Companion (FLN ×2, IGU), Mastercard Airport Experiences (FEN), Admirals Club/oneworld (GIG), Star Alliance (GIG) e Visa Infinite Privilege (GRU). Por isso 1d, 1g, 1h e 1i entram sem programa, como já acontece com o Admirals Club, a LATAM e a Visa Infinite Lounge de GRU. O usuário pode completar na edição da sala.
+  - Comodidades: só as que o texto de serviços cita. "Bebidas" sozinho não vira Bar; Bar só com bar ou coquetelaria. Ducha entra mesmo quando é cobrada à parte (1e). Sala de reunião, estação de trabalho e cabines viram Trabalho; área de descanso, área silenciosa e poltronas acústicas viram Silencioso.
+  - Horário divergente: vale o da operadora da sala (1e AMAE: 24h, o aeroporto informa 05:00–22:00; 1k BRT: 07:00–22:00, o DragonPass informa 06:00).
+- `CURRENT_LOUNGE_SEED_VERSION` 14 → 15. Total de salas 264 → 275.
+- Testes: as 11 salas presentes com programas e comodidades válidos, IDs antigos todos mantidos, sincronização preservando favorita.
+- **O que não muda:** as 264 salas atuais, telas, filtros, backup e salas criadas pelo usuário. Os casos que a própria planilha deixou de fora também ficam de fora: a segunda W Premium de Fortaleza (falta identificar qual é a sala atual), a mudança da Urban de GRU T2 para o T3, a Emerald de SDU e a antiga BRB de GYN. Preço avulso, permanência, crianças, contato e fontes não têm campo no app.
+
+**Decisão do usuário (28/12/2026):** aprovado. As 5 salas de área pública (1a–1e) ficam como **Nacional**, com "– Área pública" (ou "– Área externa", em FEN) no terminal. A Emerald de IGU (1j) **entra**, como na planilha. Regras para dados incertos aceitas sem objeção.
+
+### 2. Botão "Reportar erro" na sala VIP
+
+**Pedido:** "Dentro de uma sala vip, um botão de reportar erro, onde ao clicar, abre para enviar por email, para o endereço tripcontrol@dantweet.com.br com o assunto o nome e id a sala. O botao ficar no lado superior direito do lado do botao editar."
+
+**Funcionamento atual:** no detalhe da sala (`ui/screens/lounge_detail/LoungeDetailScreen.kt`, `DetailTopBar`), a barra de cima tem, da esquerda para a direita: voltar, espaço, selo do aeroporto (IATA), Editar (lápis), Excluir (lixeira, só em sala criada pelo usuário) e Favorita. O app não tem hoje nenhum envio de e-mail.
+
+**Proposta:**
+- Botão novo, redondo e com borda, igual ao Editar (40 dp, ícone de bandeira `Icons.Rounded.Flag`, cor `onSurfaceVariant`), **logo à esquerda do Editar**. Ordem: IATA · Reportar erro · Editar · (Excluir) · Favorita.
+- Ao tocar, abre o aplicativo de e-mail (`Intent.ACTION_SENDTO` com `mailto:`) já preenchido:
+  - Para: `tripcontrol@dantweet.com.br`
+  - Assunto: `Erro na sala: <nome da sala> [<id>]`, sempre em português, para facilitar a busca na caixa de entrada (ex.: `Erro na sala: Break Travel Lounge [seed_cwb_break_travel_lounge]`).
+  - Corpo: vazio; o usuário escreve o erro.
+- Nada é enviado sozinho: o usuário revisa e envia pelo próprio aplicativo de e-mail. Sem app de e-mail no aparelho, aparece o aviso "Nenhum aplicativo de e-mail encontrado." (PT/EN/ES), sem fechar o app.
+- Leitor de tela: "Reportar erro na sala" / "Report an error in this lounge" / "Reportar un error en la sala".
+- Aparece **só nas salas padrão** (do catálogo do app). Em sala criada pelo usuário (`isCustom`), a barra fica como hoje.
+- Teste: o intent montado tem `mailto:`, o destinatário e o assunto com nome e id.
+- **O que não muda:** Editar, Excluir, Favorita, o resto da tela e os dados da sala. Nenhuma permissão nova.
+
+**Decisão do usuário (28/12/2026):** aprovado, com o botão só nas salas padrão.
+
 ## Rodada 12 (implementada na 4.0.5; base: 4.0.4)
 
 ### 1. Lista de pessoas: número de ativas no título da seção

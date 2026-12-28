@@ -1,5 +1,6 @@
 package com.dantweet.loungeflightcontrol.ui.components
 
+import androidx.compose.material.icons.rounded.Flag
 import android.content.Context
 import androidx.compose.material.icons.Icons
 import com.dantweet.loungeflightcontrol.R
@@ -184,6 +185,8 @@ object AppIcons {
     val Restore = Icons.Rounded.Restore
     val Delete = Icons.Rounded.DeleteOutline
     val Edit = Icons.Rounded.Edit
+    // AJUSTE (Rodada 13): "Reportar erro" no detalhe da sala.
+    val Flag = Icons.Rounded.Flag
     val Explore = Icons.Rounded.Explore
     val Visibility = Icons.Rounded.Visibility
     val VisibilityOff = Icons.Rounded.VisibilityOff

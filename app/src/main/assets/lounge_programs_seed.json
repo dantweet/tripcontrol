@@ -1120,6 +1120,34 @@
     "programId": "priority_pass"
   },
   {
+    "loungeId": "seed_cgb_brt_lounges_cuiaba",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_cnf_brt_lounges_confins_sala_terra",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_cwb_break_travel_lounge",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_fln_amae_lounge_area_publica",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_fln_amae_lounge_embarque_domestico",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_igu_emerald_lounge_foz_do_iguacu",
+    "programId": "dragon_pass"
+  },
+  {
+    "loungeId": "seed_vcp_brt_lounges_viracopos",
+    "programId": "dragon_pass"
+  },
+  {
     "loungeId": "seed_cpt_bidvest_premier_lounge",
     "programId": "priority_pass"
   },

@@ -3036,6 +3036,142 @@
     "amenityType": "kids"
   },
   {
+    "loungeId": "seed_cgb_brt_lounges_cuiaba",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_cgb_brt_lounges_cuiaba",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_cnf_brt_lounges_confins_sala_terra",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_cnf_brt_lounges_confins_sala_terra",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_cnf_brt_lounges_confins_sala_terra",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_cnf_brt_lounges_confins_sala_terra",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_cwb_break_travel_lounge",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_cwb_break_travel_lounge",
+    "amenityType": "coffee"
+  },
+  {
+    "loungeId": "seed_cwb_break_travel_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_cwb_break_travel_lounge",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_fen_blue_lounge_noronha",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_fln_amae_lounge_area_publica",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_fln_amae_lounge_area_publica",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_fln_amae_lounge_area_publica",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_fln_amae_lounge_area_publica",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_fln_amae_lounge_embarque_domestico",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_fln_amae_lounge_embarque_domestico",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_fln_amae_lounge_embarque_domestico",
+    "amenityType": "quiet"
+  },
+  {
+    "loungeId": "seed_gig_american_airlines_admirals_club",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_gig_american_airlines_admirals_club",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_gig_american_airlines_admirals_club",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_gig_american_airlines_admirals_club",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_gig_american_airlines_admirals_club",
+    "amenityType": "kids"
+  },
+  {
+    "loungeId": "seed_gig_star_alliance_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_gig_star_alliance_lounge",
+    "amenityType": "shower"
+  },
+  {
+    "loungeId": "seed_gru_visa_infinite_privilege_lounge",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_gru_visa_infinite_privilege_lounge",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_igu_emerald_lounge_foz_do_iguacu",
+    "amenityType": "wifi"
+  },
+  {
+    "loungeId": "seed_igu_emerald_lounge_foz_do_iguacu",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_vcp_brt_lounges_viracopos",
+    "amenityType": "kids"
+  },
+  {
+    "loungeId": "seed_vcp_brt_lounges_viracopos",
+    "amenityType": "business"
+  },
+  {
+    "loungeId": "seed_vcp_brt_lounges_viracopos",
+    "amenityType": "food"
+  },
+  {
+    "loungeId": "seed_vcp_brt_lounges_viracopos",
+    "amenityType": "bar"
+  },
+  {
+    "loungeId": "seed_vcp_brt_lounges_viracopos",
+    "amenityType": "quiet"
+  },
+  {
     "loungeId": "seed_cpt_bidvest_premier_lounge",
     "amenityType": "wifi"
   },

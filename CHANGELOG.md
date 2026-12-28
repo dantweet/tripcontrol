@@ -23,6 +23,19 @@ O versionamento segue o padrão [Semantic Versioning](https://semver.org/):
 
 > **Nota de lacuna documental (adicionada nesta rodada):** entre a v3.3.23 (`versionCode` 127) e o início desta rodada, o ícone do Lock de backup foi renomeado de ❄️/"Freeze" para 🔒/"Lock" em código e documentação (sem build/versão própria, a pedido explícito) — a entrada abaixo já reflete a nomenclatura "Lock" desde o início.
 
+## [4.1.0] — 2026-12-28
+
+Rodada 13 (`docs/Ajustes.md`). `versionCode` 196. Versão MINOR: o botão "Reportar erro" é funcionalidade nova.
+
+### Adicionado
+- **Reportar erro na sala VIP:** nas salas padrão, um botão de bandeira à esquerda de Editar abre o aplicativo de e-mail para `tripcontrol@dantweet.com.br`, com o assunto "Erro na sala: <nome> [<id>]" (sempre em português). O usuário escreve e envia pelo próprio aplicativo. Sem aplicativo de e-mail, aparece "Nenhum aplicativo de e-mail encontrado." Não aparece em sala criada pelo usuário. Nenhuma permissão nova.
+- **11 salas padrão novas no Brasil** (planilha 07, pesquisa de 28/12/2026): BRT Lounges Cuiabá (CGB), BRT Lounges Confins – Sala Terra (CNF), Break Travel Lounge (CWB), Blue Lounge Noronha (FEN), AMAE Lounge – Área pública e AMAE Lounge – Embarque doméstico (FLN), American Airlines Admirals Club e Star Alliance Lounge (GIG), Visa Infinite Privilege Lounge (GRU), Emerald Lounge – Foz do Iguaçu (IGU) e BRT Lounges Viracopos (VCP). O catálogo passa de 264 para 275 salas (`CURRENT_LOUNGE_SEED_VERSION` 14 → 15); favoritas, avaliações, notas e salas do usuário não mudam.
+  - Salas antes da segurança ficam como Nacional, com "– Área pública" (ou "– Área externa", em Noronha) no terminal.
+  - Só entram programas que o app já tem (Dragon Pass, em 7 salas). Visa Airport Companion, Mastercard Airport Experiences, Admirals Club, Star Alliance e Visa Infinite Privilege não são programas do app; essas salas entram sem programa, e o usuário pode completar na edição.
+
+### Testes
+- Novos: `Round13LoungeCatalogRobolectricTest` (2) e `Round13LoungeReportRobolectricTest` (3). `Round04LoungesSeedRobolectricTest`, `Round05WPremiumSeedRobolectricTest` e `Round07LoungeCatalogRobolectricTest` ajustados ao catálogo de 275 salas.
+
 ## [4.0.5] — 2026-12-28
 
 Rodada 12 (`docs/Ajustes.md`): item 1 e os 40 achados da auditoria técnica externa de 28/12/2026 (itens 2 a 41). `versionCode` 195. Versão PATCH: são correções; os novos avisos (confirmação ao restaurar viagens, aviso de privacidade ao exportar) fazem parte delas.

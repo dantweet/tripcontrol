@@ -515,6 +515,8 @@
     <!-- ── Lounge Detail ──────────────────────────────────── -->
     <string name="detail_edit_lounge">Edit lounge</string>
     <string name="detail_delete_lounge">Delete lounge</string>
+    <string name="lounge_report_error">Report an error in this lounge</string>
+    <string name="lounge_report_no_email_app">No email app found.</string>
     <string name="detail_favorite">Favorite</string>
     <string name="detail_amenities">AMENITIES</string>
     <string name="detail_check_access">Check Access</string>

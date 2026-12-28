@@ -33,7 +33,8 @@ object SeedData {
     // (v4.0.0): audited catalog — 127 lounges revised (hours, location, terminal,
     // amenities, programs; 15 W Premium take Priority Pass again) + 137 new ones
     // (37 Brazil, 100 abroad) = 264. Every previous ID kept.
-    const val CURRENT_LOUNGE_SEED_VERSION = 14
+    // (v4.1.0): +11 Brazilian lounges from spreadsheet 07 (Rodada 13) = 275.
+    const val CURRENT_LOUNGE_SEED_VERSION = 15
 
     // Bump when a new cities.json is shipped so DatabaseSeeder re-runs the
     // (append-only) import. 1 = initial catalog (IBGE + GeoNames, ~26,829 cities).

@@ -1804,6 +1804,127 @@
     "classification": "NACIONAL"
   },
   {
+    "id": "seed_cgb_brt_lounges_cuiaba",
+    "name": "BRT Lounges Cuiabá",
+    "airportCode": "CGB",
+    "city": "Cuiabá",
+    "country": "Brasil",
+    "terminal": "Terminal principal – Área pública",
+    "horarios": "24h",
+    "localizacaoFisica": "Piso superior, na praça de alimentação, em frente à escada rolante do piso 1. Antes da segurança.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_cnf_brt_lounges_confins_sala_terra",
+    "name": "BRT Lounges Confins – Sala Terra",
+    "airportCode": "CNF",
+    "city": "Belo Horizonte",
+    "country": "Brasil",
+    "terminal": "Terminal 1 – Área pública",
+    "horarios": "24h",
+    "localizacaoFisica": "Segundo pavimento, em frente ao raio X central do embarque doméstico, antes da inspeção.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_cwb_break_travel_lounge",
+    "name": "Break Travel Lounge",
+    "airportCode": "CWB",
+    "city": "Curitiba",
+    "country": "Brasil",
+    "terminal": "Terminal principal – Área pública",
+    "horarios": "24h",
+    "localizacaoFisica": "Segundo piso, na praça de alimentação, antes da segurança.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_fen_blue_lounge_noronha",
+    "name": "Blue Lounge Noronha",
+    "airportCode": "FEN",
+    "city": "Fernando de Noronha",
+    "country": "Brasil",
+    "terminal": "Terminal principal – Área externa",
+    "horarios": "09:30–17:30",
+    "localizacaoFisica": "Área externa, a cerca de 20 metros da entrada principal do terminal.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_fln_amae_lounge_area_publica",
+    "name": "AMAE Lounge – Área pública",
+    "airportCode": "FLN",
+    "city": "Florianópolis",
+    "country": "Brasil",
+    "terminal": "Terminal principal – Área pública",
+    "horarios": "24h",
+    "localizacaoFisica": "Térreo do desembarque, antes da segurança, abaixo do check-in e junto ao restaurante Riviera.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_fln_amae_lounge_embarque_domestico",
+    "name": "AMAE Lounge – Embarque doméstico",
+    "airportCode": "FLN",
+    "city": "Florianópolis",
+    "country": "Brasil",
+    "terminal": "Terminal principal",
+    "horarios": "08:00–20:00",
+    "localizacaoFisica": "Após o raio X, à esquerda, na direção dos portões 2 a 5. Subir pelo elevador.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_gig_american_airlines_admirals_club",
+    "name": "American Airlines Admirals Club",
+    "airportCode": "GIG",
+    "city": "Rio de Janeiro",
+    "country": "Brasil",
+    "terminal": "Terminal 2 Internacional",
+    "horarios": "14:00–23:30",
+    "localizacaoFisica": "Terceiro piso do píer sul, na área internacional. Seguir as placas de salas VIP.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_gig_star_alliance_lounge",
+    "name": "Star Alliance Lounge",
+    "airportCode": "GIG",
+    "city": "Rio de Janeiro",
+    "country": "Brasil",
+    "terminal": "Terminal 2 Internacional",
+    "horarios": "12:00–01:00",
+    "localizacaoFisica": "Terceiro piso da área de embarque internacional.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_gru_visa_infinite_privilege_lounge",
+    "name": "Visa Infinite Privilege Lounge",
+    "airportCode": "GRU",
+    "city": "São Paulo",
+    "country": "Brasil",
+    "terminal": "Terminal 3",
+    "horarios": "24h",
+    "localizacaoFisica": "Área restrita de embarque internacional, no térreo, próxima à loja Vivara.",
+    "classification": "INTERNACIONAL"
+  },
+  {
+    "id": "seed_igu_emerald_lounge_foz_do_iguacu",
+    "name": "Emerald Lounge – Foz do Iguaçu",
+    "airportCode": "IGU",
+    "city": "Foz do Iguaçu",
+    "country": "Brasil",
+    "terminal": "Terminal principal",
+    "horarios": "03:00–21:00",
+    "localizacaoFisica": "Área restrita. Após a inspeção e o Duty Free, seguir até o fim do corredor de embarque.",
+    "classification": "NACIONAL"
+  },
+  {
+    "id": "seed_vcp_brt_lounges_viracopos",
+    "name": "BRT Lounges Viracopos",
+    "airportCode": "VCP",
+    "city": "Campinas",
+    "country": "Brasil",
+    "terminal": "Terminal internacional – Píer A",
+    "horarios": "07:00–22:00",
+    "localizacaoFisica": "Após o controle de passaportes, em frente aos portões 6 e 8 do píer A.",
+    "classification": "INTERNACIONAL"
+  },
+  {
     "id": "seed_cpt_bidvest_premier_lounge",
     "name": "Bidvest Premier Lounge",
     "airportCode": "CPT",

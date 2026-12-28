@@ -195,10 +195,10 @@ class Round07LoungeCatalogRobolectricTest {
     }
 
     @Test
-    fun `catalogo tem 264 salas, IDs unicos e todos os 127 anteriores`() {
+    fun `catalogo tem 275 salas, IDs unicos e todos os 127 anteriores`() {
         val ids = loader.loadLounges().map { it.id }
         assertEquals(127, previousIds.toSet().size)
-        assertEquals(264, ids.size)
+        assertEquals(275, ids.size)
         assertEquals(ids.size, ids.toSet().size)
         assertTrue("IDs anteriores ausentes: ${previousIds - ids.toSet()}", ids.containsAll(previousIds))
         assertTrue(ids.all { Regex("[a-z0-9_]+").matches(it) })
@@ -213,8 +213,8 @@ class Round07LoungeCatalogRobolectricTest {
             assertNotNull("${l.id}: aeroporto ${l.airportCode} fora da base", findAirportByIata(context, l.airportCode))
         }
         assertEquals("Berlin Brandenburg Airport", findAirportByIata(context, "BER")?.name)
-        assertEquals(147, lounges.count { it.classification == "INTERNACIONAL" })
-        assertEquals(117, lounges.count { it.classification == "NACIONAL" })
+        assertEquals(151, lounges.count { it.classification == "INTERNACIONAL" })
+        assertEquals(124, lounges.count { it.classification == "NACIONAL" })
     }
 
     @Test
@@ -222,8 +222,8 @@ class Round07LoungeCatalogRobolectricTest {
         val ids = loader.loadLounges().map { it.id }.toSet()
         val programs = loader.loadLoungePrograms()
         val amenities = loader.loadLoungeAmenities()
-        assertEquals(380, programs.size)
-        assertEquals(939, amenities.size)
+        assertEquals(387, programs.size)
+        assertEquals(973, amenities.size)
         assertTrue(programs.all { it.loungeId in ids && it.programId in SeedData.programs.map { p -> p.id } })
         assertTrue(amenities.all { it.loungeId in ids && it.amenityType in SalaEditUiState.AMENITY_CATALOG })
         assertEquals(programs.size, programs.map { it.loungeId to it.programId }.toSet().size)
@@ -261,7 +261,7 @@ class Round07LoungeCatalogRobolectricTest {
         seeder.seedIfNeeded()
 
         val salas = db.salaVipDao().getAllList()
-        assertEquals(264, salas.count { !it.isCustom })
+        assertEquals(275, salas.count { !it.isCustom })
         val aju = salas.first { it.id == old.id }
         assertEquals("AMBAAR Lounge Aracaju", aju.nome)
         assertTrue(aju.isFavorita)
@@ -274,6 +274,6 @@ class Round07LoungeCatalogRobolectricTest {
         assertEquals("Minha sala", custom.nome)
         assertEquals(listOf(SeedData.DP), db.salaVipDao().getAllCrossRefs().filter { it.salaVipId == "custom_1" }.map { it.programaId })
         assertTrue(salas.any { it.id == "seed_cpt_bidvest_premier_lounge" })
-        assertEquals(14, userPreferences.salasSeedVersion.first())
+        assertEquals(15, userPreferences.salasSeedVersion.first())
     }
 }
